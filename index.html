@@ -1509,6 +1509,185 @@ body,button,input,#app{touch-action:manipulation;}
   #auth-panel .peek-lili{height:130px;transform:translateY(11px);}
   #auth-panel .peek-gab{height:125px;transform:translateY(10px);}
 }
+
+/* ===== Memory éducatif progressif, maquette de Franck =====
+   Manche 1 : les fruits, 4 paires. Manche 2 : les légumes, 6 paires.
+   Manche 3 : le petit-déjeuner, 8 paires. Puis on recommence mélangé.
+   Lili et Gab dépassent du bas de l'écran, têtes entières, comme la
+   maquette. Chaque paire apprend le nom et la couleur, un petit défi
+   doux sépare les manches, jamais de punition ni de chrono. */
+.memory-meta{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:9px;flex-wrap:wrap;}
+.memory-theme{background:#16324f;color:#fff;border-radius:999px;padding:7px 15px;white-space:nowrap;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:17px;font-weight:800;line-height:1;
+  box-shadow:0 6px 14px rgba(29,39,57,.20);}
+.memory-meta .memory-count{margin:0;}
+.memory-panel{margin-bottom:56px;}
+.memory-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.memory-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.memory-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;}
+.mem-front{flex-direction:column;padding:6px 4px 4px;}
+.mem-front img{width:84%;height:76%;object-fit:contain;}
+.mem-name{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:16px;line-height:1;
+  color:#16324f;background:#fff;border-radius:999px;padding:4px 11px;margin-top:2px;
+  box-shadow:0 3px 8px rgba(29,39,57,.14);white-space:nowrap;}
+.cols-4 .mem-name{font-size:13px;padding:3px 8px;}
+.cols-2 .mem-name{font-size:19px;padding:5px 14px;}
+.memory-corner{height:122px;bottom:-30px;}
+.corner-left{left:-8px;}
+.corner-right{right:-8px;}
+.mem-learn{position:absolute;left:50%;bottom:74px;transform:translate(-50%,16px) scale(.92);
+  z-index:20;display:flex;align-items:center;gap:12px;width:min(364px,calc(100% - 16px));
+  background:#fff8ec;border:3.5px solid #f4765f;border-radius:26px;padding:10px 18px 10px 12px;
+  box-shadow:0 16px 34px rgba(29,39,57,.28);opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;}
+.mem-learn.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;}
+.mem-learn .learn-food{height:78px;width:auto;max-width:92px;object-fit:contain;flex:none;}
+.mem-learn .learn-text{flex:1;min-width:0;}
+.mem-learn .learn-phrase{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;
+  font-size:24px;line-height:1.14;color:#16324f;}
+.mem-learn .learn-phrase .learn-color{display:inline-block;width:19px;height:19px;border-radius:50%;
+  vertical-align:-2px;margin-right:7px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(29,39,57,.30);}
+.mem-learn .learn-bravo{font-weight:900;font-size:15.5px;color:#0b8f7a;margin-top:3px;}
+.mem-learn .learn-char{height:86px;width:auto;flex:none;margin:-18px -6px -10px 0;
+  filter:drop-shadow(0 7px 10px rgba(29,39,57,.25));}
+.mem-challenge{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  padding:14px;background:rgba(22,50,79,.38);}
+.mem-challenge.show{display:flex;}
+.challenge-card{background:#fff8ec;border:4px solid #fff;border-radius:32px;width:100%;max-width:400px;
+  padding:20px 18px 18px;text-align:center;box-shadow:0 22px 48px rgba(22,50,79,.40);
+  animation:challenge-in .35s ease;}
+@keyframes challenge-in{from{transform:translateY(22px) scale(.95);opacity:0;}to{transform:none;opacity:1;}}
+.challenge-char{height:104px;width:auto;margin:-64px auto 0;display:block;
+  filter:drop-shadow(0 9px 13px rgba(29,39,57,.28));}
+.challenge-title{font-family:"Baloo 2","Nunito",sans-serif;font-size:31px;font-weight:800;
+  line-height:1.08;color:#16324f;margin:4px 0 2px;}
+.challenge-stars{display:flex;justify-content:center;gap:3px;margin:7px 0 2px;flex-wrap:wrap;}
+.challenge-stars svg{width:25px;height:25px;}
+.challenge-stars .off{opacity:.20;}
+.challenge-question{font-family:"Baloo 2","Nunito",sans-serif;font-size:23px;font-weight:800;
+  line-height:1.2;color:#16324f;margin:12px 0 4px;}
+.challenge-show{display:flex;justify-content:center;gap:4px;min-height:0;}
+.challenge-show img{height:64px;width:auto;object-fit:contain;}
+.challenge-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:13px;}
+.challenge-choice{background:#fff;border:4px solid #f0dcbc;border-radius:24px;min-height:104px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px;
+  box-shadow:0 8px 18px rgba(29,39,57,.12);transition:transform .12s,border-color .12s;}
+.challenge-choice:active{transform:scale(.96);}
+.challenge-choice img{height:66px;width:auto;max-width:100%;object-fit:contain;pointer-events:none;}
+.challenge-choice .choice-name{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;
+  font-size:16px;color:#16324f;line-height:1;}
+.challenge-choice .choice-num{font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;
+  font-size:46px;line-height:1;color:#16324f;}
+.challenge-choice .choice-dots{display:flex;gap:4px;}
+.challenge-choice .choice-dots i{width:11px;height:11px;border-radius:50%;background:#f4765f;display:block;}
+.challenge-choice.good{border-color:#0b8f7a;background:#e4f4ef;animation:pop .5s ease;}
+.challenge-choice.wiggle{animation:wiggle .45s ease;}
+.challenge-feedback{min-height:27px;font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;
+  font-size:19px;color:#0b8f7a;margin-top:11px;line-height:1.25;}
+.challenge-next{display:none;margin:8px auto 2px;background:#f4765f;color:#fff;
+  font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:23px;line-height:1;
+  padding:16px 32px;border-radius:999px;box-shadow:0 7px 0 #cf3c1f;min-height:58px;}
+.challenge-next.show{display:block;}
+.challenge-next:active{transform:translateY(4px);box-shadow:0 3px 0 #cf3c1f;}
+@media (max-height:760px){
+  .memory-panel{margin-bottom:42px;}
+  .memory-corner{height:100px;bottom:-26px;}
+  .mem-learn{bottom:58px;}
+  .mem-learn .learn-food{height:62px;}
+  .mem-learn .learn-phrase{font-size:21px;}
+  .mem-learn .learn-char{height:70px;}
+  .challenge-char{height:84px;margin-top:-52px;}
+  .challenge-title{font-size:27px;}
+  .challenge-choice{min-height:90px;}
+  .challenge-choice img{height:54px;}
+}
+
+/* ===== Bouton caché sous les personnages : chatouille =====
+   Tous les Gab et Lili affichés sont touchables : petit saut rigolo,
+   bulle « Hi hi ! » ou « Ça chatouille ! », rire coquin doux si le
+   parent a activé le son. Le toucher passe aussi au bouton situé
+   dessous, rien n'est bloqué, le minuteur et les jeux continuent. */
+.pokeable{pointer-events:auto!important;cursor:pointer;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.poke-jump{animation:poke-jump .55s ease;}
+@keyframes poke-jump{
+  0%{translate:0 0;rotate:0deg;}
+  30%{translate:0 -16px;rotate:-4deg;}
+  55%{translate:0 0;rotate:3.5deg;}
+  75%{translate:0 -7px;rotate:-2deg;}
+  100%{translate:0 0;rotate:0deg;}
+}
+.poke-bubble{position:fixed;z-index:300;pointer-events:none;background:#fff;color:#16324f;
+  font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:20px;line-height:1;
+  padding:10px 16px;border-radius:999px;border:3px solid #ffd93c;
+  box-shadow:0 10px 22px rgba(29,39,57,.28);transform:translate(-50%,-100%);
+  animation:poke-bubble-in 1.25s ease forwards;white-space:nowrap;}
+@keyframes poke-bubble-in{
+  0%{opacity:0;transform:translate(-50%,-70%) scale(.7) rotate(-4deg);}
+  18%{opacity:1;transform:translate(-50%,-115%) scale(1.06) rotate(2deg);}
+  30%{transform:translate(-50%,-108%) scale(1) rotate(0deg);}
+  78%{opacity:1;}
+  100%{opacity:0;transform:translate(-50%,-132%) scale(.96);}
+}
+@media (prefers-reduced-motion:reduce){
+  .poke-jump,.challenge-card{animation:none;}
+  .poke-bubble{animation-duration:.01s;}
+}
+
+/* ===== Attrape Gab et Lili ! : 9 trous, 45 secondes, score et record ===== */
+.card-attrape{background:#8b7cf0;}
+.card-attrape .a-name{font-size:21.5px;}
+.attrape-badge{border-color:#8b7cf0;font-size:23px;padding:8px 22px;}
+.attrape-meta{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:9px;flex-wrap:wrap;}
+.attrape-pill{display:flex;align-items:center;gap:7px;background:#fff8ec;border-radius:999px;
+  padding:7px 15px;font-family:"Baloo 2","Nunito",sans-serif;font-size:19px;font-weight:800;
+  color:#16324f;box-shadow:0 6px 14px rgba(29,39,57,.14);line-height:1;}
+.attrape-pill svg{width:22px;height:22px;}
+.attrape-timebar{height:14px;border-radius:999px;background:rgba(255,255,255,.65);
+  margin:11px 4px 0;overflow:hidden;box-shadow:inset 0 2px 5px rgba(29,39,57,.16);}
+.attrape-timebar i{display:block;height:100%;width:100%;background:#2fbfa5;border-radius:999px;
+  transition:width .25s linear,background .4s;}
+.attrape-timebar i.low{background:#f4765f;}
+.attrape-panel{flex:0 1 auto;height:min(55dvh,500px);min-height:330px;margin-top:11px;margin-bottom:54px;
+  background:rgba(255,255,255,.42);border:2px solid rgba(255,255,255,.75);border-radius:30px;
+  padding:14px;box-shadow:0 16px 34px rgba(29,39,57,.14);display:flex;}
+.attrape-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(3,minmax(0,1fr));gap:11px;}
+.trou{position:relative;overflow:hidden;border-radius:24px;background:rgba(255,248,236,.72);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);padding:0;touch-action:none;}
+.trou-hole{position:absolute;left:6%;right:6%;bottom:8%;height:30%;background:#5b4632;
+  border-radius:50%;box-shadow:inset 0 7px 0 rgba(0,0,0,.28);}
+.trou-head{position:absolute;left:50%;bottom:15%;width:92%;max-height:94%;object-fit:contain;
+  transform:translate(-50%,118%);transition:transform .24s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;filter:drop-shadow(0 7px 9px rgba(29,39,57,.25));z-index:2;}
+.trou.up .trou-head{transform:translate(-50%,4%);}
+.trou.caught .trou-head{transition:transform .16s ease-in;transform:translate(-50%,118%) rotate(-7deg);}
+.trou-front{position:absolute;left:9%;right:9%;bottom:4.5%;height:15%;z-index:3;pointer-events:none;
+  border-bottom:9px solid #8a6d4f;border-radius:50%;}
+.trou-star{position:absolute;left:50%;top:8%;width:44px;height:44px;z-index:4;pointer-events:none;
+  transform:translate(-50%,0);animation:trou-star .65s ease forwards;}
+@keyframes trou-star{
+  0%{opacity:0;transform:translate(-50%,16px) scale(.4) rotate(-20deg);}
+  35%{opacity:1;transform:translate(-50%,-8px) scale(1.2) rotate(10deg);}
+  100%{opacity:0;transform:translate(-50%,-38px) scale(.9) rotate(24deg);}
+}
+.attrape-end{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  padding:14px;background:rgba(22,50,79,.38);}
+.attrape-end.show{display:flex;}
+.attrape-score-big{font-family:"Baloo 2","Nunito",sans-serif;font-size:58px;font-weight:800;
+  line-height:1;color:#16324f;margin:8px 0 2px;}
+.attrape-record{font-weight:900;font-size:17px;color:#0b8f7a;margin-top:4px;}
+.attrape-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;}
+.attrape-menu-btn{background:#fff;border:3px solid #f0dcbc;color:#16324f;border-radius:999px;
+  font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:19px;padding:12px 28px;min-height:52px;}
+@media (max-height:760px){
+  .attrape-panel{margin-bottom:40px;}
+  .attrape-pill{font-size:17px;padding:6px 12px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .trou-head{transition:none;}
+  .trou-star{animation:none;opacity:0;}
+}
 </style>
 </head>
 <body>
@@ -1751,6 +1930,11 @@ body,button,input,#app{touch-action:manipulation;}
           <span class="a-text"><span class="a-name">Tri des courses</span></span>
           <span class="a-arrow" aria-hidden="true">▶</span>
         </button>
+        <button class="activity-card card-attrape" data-activity="attrape">
+          <span class="a-icon"><svg viewBox="0 0 100 100"><ellipse cx="26" cy="34" rx="17" ry="8" fill="#5b4632"/><ellipse cx="72" cy="34" rx="17" ry="8" fill="#5b4632"/><ellipse cx="26" cy="76" rx="17" ry="8" fill="#5b4632"/><ellipse cx="72" cy="76" rx="17" ry="8" fill="#5b4632"/><circle cx="49" cy="52" r="19" fill="#f2c49b"/><path d="M33 44q3-16 16-16t16 16q-8-7-16-7t-16 7z" fill="#8a5a33"/><circle cx="42" cy="52" r="3" fill="#16324f"/><circle cx="56" cy="52" r="3" fill="#16324f"/><path d="M41 61q8 7 16 0" fill="none" stroke="#16324f" stroke-width="4" stroke-linecap="round"/><ellipse cx="49" cy="76" rx="19" ry="9" fill="#5b4632"/></svg></span>
+          <span class="a-text"><span class="a-name">Attrape Gab et Lili !</span></span>
+          <span class="a-arrow" aria-hidden="true">▶</span>
+        </button>
         <div class="menu-bottom" aria-hidden="true"><img class="menu-lili" src="assets/lili-montre.webp" alt=""><img class="menu-carton" src="assets/gab-carton.webp" alt=""></div>
       </div>
 
@@ -1801,18 +1985,41 @@ body,button,input,#app{touch-action:manipulation;}
           <button class="btn-home btn-back memory-back" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
           <img class="memory-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
           <span class="memory-badge">Memory</span>
-          <span class="memory-count">
-            <svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ffc93c"/></svg>
-            <span id="memory-count">0 / 6</span>
-          </span>
+          <div class="memory-meta">
+            <span class="memory-theme" id="memory-theme">Les fruits</span>
+            <span class="memory-count">
+              <svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ffc93c"/></svg>
+              <span id="memory-count">0 / 4</span>
+            </span>
+          </div>
           <div class="stars-row" id="memory-stars" hidden></div>
         </div>
         <div class="memory-panel">
-          <div class="memory-grid" id="memory-grid"></div>
+          <div class="memory-grid cols-2" id="memory-grid"></div>
         </div>
-        <button class="again-btn" id="memory-again">Encore !</button>
-        <img class="memory-corner corner-left" src="assets/lili-montre.webp" alt="" aria-hidden="true">
-        <img class="memory-corner corner-right" src="assets/gab-carte-memory.webp" alt="" aria-hidden="true">
+        <div class="mem-learn" id="mem-learn" role="status" aria-live="polite">
+          <img class="learn-food" id="learn-food" src="assets/jeu-pomme.webp" alt="">
+          <div class="learn-text">
+            <div class="learn-phrase" id="learn-phrase">La pomme est rouge</div>
+            <div class="learn-bravo" id="learn-bravo">Bravo, tu as trouvé la paire !</div>
+          </div>
+          <img class="learn-char" id="learn-char" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+        </div>
+        <div class="mem-challenge" id="mem-challenge" role="dialog" aria-modal="true" aria-label="Petit défi">
+          <div class="challenge-card">
+            <img class="challenge-char" id="challenge-char" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+            <div class="challenge-title" id="challenge-title">Manche réussie !</div>
+            <div class="challenge-stars" id="challenge-stars"></div>
+            <div class="challenge-question" id="challenge-question">Trouve l'aliment jaune !</div>
+            <div class="challenge-show" id="challenge-show"></div>
+            <div class="challenge-choices" id="challenge-choices"></div>
+            <div class="challenge-feedback" id="challenge-feedback" aria-live="polite"></div>
+            <button class="challenge-next" id="challenge-next" type="button">Manche suivante ▶</button>
+          </div>
+        </div>
+        <button class="again-btn" id="memory-again" hidden>Encore !</button>
+        <img class="memory-corner corner-left" src="assets/lili-tete.webp" alt="" aria-hidden="true">
+        <img class="memory-corner corner-right" src="assets/gab-tete.webp" alt="" aria-hidden="true">
       </div>
 
       <div class="activity-view" id="view-sort">
@@ -1838,6 +2045,44 @@ body,button,input,#app{touch-action:manipulation;}
           <img class="sort-friend friend-right" src="assets/gab-carotte.webp" alt="" aria-hidden="true">
         </div>
         <button class="again-btn" id="sort-again">Encore !</button>
+      </div>
+
+      <div class="activity-view" id="view-attrape">
+        <div class="memory-head">
+          <button class="btn-home btn-back memory-back" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+          <img class="memory-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+          <span class="memory-badge attrape-badge">Attrape Gab et Lili !</span>
+          <div class="attrape-meta">
+            <span class="attrape-pill">
+              <svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ffc93c"/></svg>
+              <span id="attrape-score">0</span>
+            </span>
+            <span class="attrape-pill">Record : <span id="attrape-record">0</span></span>
+            <span class="attrape-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>
+              <span id="attrape-time">45</span>
+            </span>
+          </div>
+          <div class="attrape-timebar"><i id="attrape-timefill"></i></div>
+        </div>
+        <div class="attrape-panel">
+          <div class="attrape-grid" id="attrape-grid"></div>
+        </div>
+        <div class="attrape-end" id="attrape-end" role="dialog" aria-modal="true" aria-label="Fin de partie">
+          <div class="challenge-card">
+            <img class="challenge-char" id="attrape-end-char" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+            <div class="challenge-title" id="attrape-end-title">Bravo, champion !</div>
+            <div class="challenge-stars" id="attrape-end-stars"></div>
+            <div class="attrape-score-big"><span id="attrape-final-score">0</span> ⭐</div>
+            <div class="attrape-record" id="attrape-final-record">Record : 0</div>
+            <div class="attrape-actions">
+              <button class="challenge-next show" id="attrape-replay" type="button">Rejouer ▶</button>
+              <button class="attrape-menu-btn" id="attrape-menu" type="button">Menu Jeux</button>
+            </div>
+          </div>
+        </div>
+        <img class="memory-corner corner-left" src="assets/lili-tete.webp" alt="" aria-hidden="true">
+        <img class="memory-corner corner-right" src="assets/gab-tete.webp" alt="" aria-hidden="true">
       </div>
     </div>
     <div id="wind-wrap" aria-hidden="true">
@@ -2095,6 +2340,103 @@ function praise(){
   pop(760); setTimeout(function(){ pop(980); },140);
 }
 function say(text){ $('#bubble').textContent = text; }
+/* Voix douce pour apprendre les mots, uniquement si le parent a
+   activé le son dans les réglages. */
+function speak(text){
+  if(!state.sound) return;
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='fr-FR'; u.rate=0.92; u.pitch=1.12; u.volume=0.9;
+    var voices=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang && voices[i].lang.toLowerCase().indexOf('fr')===0){ u.voice=voices[i]; break; }
+    }
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- Bouton caché sous les personnages : chatouille ----------
+   Tous les Gab et Lili affichés réagissent au toucher : petit saut
+   rigolo, bulle « Hi hi ! » / « Ça chatouille ! » en rotation, et
+   petit rire coquin synthétisé, doux et court, uniquement si le
+   parent a activé le son. Aucun effet sur le minuteur ni les jeux,
+   et le toucher est transmis au bouton situé dessous pour ne jamais
+   bloquer l'écran. */
+var POKE_PHRASES=['Hi hi !','Ça chatouille !','Hi hi hi !','Encore, ça chatouille !'];
+var pokeIndex=0;
+function giggle(){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    for(var i=0;i<3;i++){
+      (function(i){
+        var t0=audioCtx.currentTime+i*0.13;
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type='sine';
+        o.frequency.setValueAtTime(820+i*90,t0);
+        o.frequency.exponentialRampToValueAtTime(1240+i*90,t0+0.055);
+        o.frequency.exponentialRampToValueAtTime(900+i*70,t0+0.105);
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(0.045,t0+0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.115);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0+0.13);
+      })(i);
+    }
+  }catch(e){}
+}
+function pokeCharacter(img,clientX,clientY){
+  img.classList.remove('poke-jump'); void img.offsetWidth; img.classList.add('poke-jump');
+  setTimeout(function(){ img.classList.remove('poke-jump'); },600);
+  var rect=img.getBoundingClientRect();
+  $$('.poke-bubble').forEach(function(b){ if(b.parentNode) b.parentNode.removeChild(b); });
+  var bubble=document.createElement('div');
+  bubble.className='poke-bubble';
+  bubble.textContent=POKE_PHRASES[pokeIndex%POKE_PHRASES.length];
+  pokeIndex++;
+  document.body.appendChild(bubble);
+  var half=bubble.offsetWidth/2+6;
+  var x=(typeof clientX==='number' && clientX>0)?clientX:rect.left+rect.width/2;
+  x=Math.max(half,Math.min(window.innerWidth-half,x));
+  bubble.style.left=x+'px';
+  bubble.style.top=Math.max(54,rect.top+14)+'px';
+  setTimeout(function(){ if(bubble.parentNode) bubble.parentNode.removeChild(bubble); },1300);
+  giggle();
+}
+(function(){
+  var selectors=[
+    '.welcome-duo','.hero-friend img','.auth-peek img','.peek-lili','.peek-gab',
+    '.char-card img','#registered-img','.print-char','.menu-lili','.menu-carton',
+    '.gallery-char','.palette-char','.memory-corner','.sort-friend',
+    '.learn-char','.challenge-char','#wind-char','.end-char','.end-photo',
+    '.settings-choice img','.char-wrap img'
+  ].join(',');
+  $$(selectors).forEach(function(img){
+    img.classList.add('pokeable');
+    img.setAttribute('draggable','false');
+    img.addEventListener('click',function(e){
+      pokeCharacter(img,e.clientX,e.clientY);
+      /* Transmettre le toucher au bouton situé dessous, sauf si le
+         personnage est déjà dans ce bouton (le clic y remonte seul). */
+      try{
+        var under=document.elementsFromPoint(e.clientX,e.clientY)||[];
+        for(var i=0;i<under.length;i++){
+          var el=under[i];
+          if(el===img || el.classList.contains('poke-bubble')) continue;
+          var target=el.closest?el.closest('button,a,input,select,textarea'):null;
+          if(!target) continue;
+          if(target.contains(img)) break;
+          if(target.tagName==='INPUT'||target.tagName==='SELECT'||target.tagName==='TEXTAREA') target.focus();
+          else target.click();
+          break;
+        }
+      }catch(err){}
+    });
+  });
+})();
 
 
 /* ---------- Compte parent Supabase ---------- */
@@ -2644,6 +2986,7 @@ function showScreen(id){
   $('#lock-btn').style.display = (id==='screen-parent') ? 'none' : 'flex';
 }
 function showMenu(){
+  if(typeof attrape!=='undefined' && attrape.playing) stopAttrape();
   $('#menu-cards').style.display='flex';
   $$('.activity-view').forEach(function(v){ v.classList.remove('active'); });
   $('#char-wrap').classList.add('big');
@@ -2654,10 +2997,12 @@ function openActivity(name){
   $$('.activity-view').forEach(function(v){ v.classList.toggle('active', v.id==='view-'+name); });
   $('#char-wrap').classList.remove('big');
   /* Maquettes coloriage et memory : plein écran, sans le soleil ni la bulle. */
-  $('#screen-child').classList.toggle('in-activity', name==='color' || name==='memory' || name==='sort');
+  $('#screen-child').classList.toggle('in-activity', name==='color' || name==='memory' || name==='sort' || name==='attrape');
+  if(name!=='attrape' && typeof attrape!=='undefined' && attrape.playing) stopAttrape();
   if(name==='color'){ openColorGallery(); say('Choisis ton dessin !'); }
-  if(name==='memory') say('Retrouve les deux mêmes images !');
+  if(name==='memory') say('Les fruits ! Retrouve les deux mêmes images !');
   if(name==='sort') say('Mets les aliments dans le panier !');
+  if(name==='attrape') startAttrape();
 }
 $$('.activity-card').forEach(function(c){
   c.addEventListener('click',function(){ openActivity(c.dataset.activity); pop(620); });
@@ -2985,8 +3330,40 @@ $('#color-back').addEventListener('click',function(){
   else{ showMenu(); say('À quoi on joue maintenant ?'); }
 });
 
-/* ---------- Memory ---------- */
-var MEM_ITEMS=['pomme','banane','carotte','lait','pain','cookie'];
+/* ---------- Memory éducatif et progressif ----------
+   Manche 1 : les fruits, 4 paires. Manche 2 : les légumes, 6 paires.
+   Manche 3 : le petit-déjeuner, 8 paires. Puis on recommence avec
+   d'autres aliments mélangés. Chaque paire trouvée apprend le nom et
+   la couleur en grand, prononcés si le son est activé. Entre les
+   manches, un petit défi doux : couleur, nombre, catégorie ou nom.
+   Jamais d'échec, jamais de chrono, toujours des encouragements. */
+var MEM_FOODS={
+  pomme:{name:'Pomme',phrase:'La pomme est rouge',color:'rouge',hex:'#e94f30',border:'#f4765f',cat:'fruits'},
+  banane:{name:'Banane',phrase:'La banane est jaune',color:'jaune',hex:'#f5b301',border:'#f5b301',cat:'fruits'},
+  orange:{name:'Orange',phrase:"L'orange est orange",color:'orange',hex:'#ff9f1c',border:'#ff9f1c',cat:'fruits'},
+  fraise:{name:'Fraise',phrase:'La fraise est rouge',color:'rouge',hex:'#e94f30',border:'#f27bb1',cat:'fruits'},
+  poire:{name:'Poire',phrase:'La poire est verte',color:'verte',hex:'#57b368',border:'#57b368',cat:'fruits'},
+  citron:{name:'Citron',phrase:'Le citron est jaune',color:'jaune',hex:'#f5b301',border:'#e8c832',cat:'fruits'},
+  raisin:{name:'Raisin',phrase:'Le raisin est violet',color:'violet',hex:'#6c5ce7',border:'#6c5ce7',cat:'fruits'},
+  peche:{name:'Pêche',phrase:'La pêche est orange',color:'orange',hex:'#ff9f1c',border:'#f49cbb',cat:'fruits'},
+  carotte:{name:'Carotte',phrase:'La carotte est orange',color:'orange',hex:'#ff9f1c',border:'#ff9f1c',cat:'legumes'},
+  tomate:{name:'Tomate',phrase:'La tomate est rouge',color:'rouge',hex:'#e94f30',border:'#e94f30',cat:'legumes'},
+  brocoli:{name:'Brocoli',phrase:'Le brocoli est vert',color:'vert',hex:'#2f9e44',border:'#2f9e44',cat:'legumes'},
+  concombre:{name:'Concombre',phrase:'Le concombre est vert',color:'vert',hex:'#2f9e44',border:'#57b8c9',cat:'legumes'},
+  champignon:{name:'Champignon',phrase:'Le champignon est rouge et blanc',color:'rouge',hex:'#e94f30',border:'#d9a05b',cat:'legumes'},
+  courgette:{name:'Courgette',phrase:'La courgette est verte',color:'verte',hex:'#2f9e44',border:'#3ec6a7',cat:'legumes'},
+  lait:{name:'Lait',phrase:'Le lait est blanc',color:'blanc',hex:'#dbe7f3',border:'#57b8c9',cat:'petitdej'},
+  pain:{name:'Pain',phrase:'Le pain est doré',color:'doré',hex:'#d9a05b',border:'#3ec6a7',cat:'petitdej'},
+  cookie:{name:'Cookie',phrase:'Le cookie est marron',color:'marron',hex:'#a9743f',border:'#d9a05b',cat:'petitdej'},
+  croissant:{name:'Croissant',phrase:'Le croissant est doré',color:'doré',hex:'#d9a05b',border:'#e8a558',cat:'petitdej'},
+  oeuf:{name:'Œuf',phrase:"L'œuf est jaune et blanc",color:'jaune',hex:'#f5b301',border:'#f2b705',cat:'petitdej'},
+  fromage:{name:'Fromage',phrase:'Le fromage est jaune',color:'jaune',hex:'#f5b301',border:'#f5b301',cat:'petitdej'}
+};
+var MEM_ROUNDS=[
+  {cat:'fruits',label:'Les fruits',pairs:4,cols:2,pool:['pomme','banane','orange','fraise','poire','citron','raisin','peche']},
+  {cat:'legumes',label:'Les légumes',pairs:6,cols:3,pool:['carotte','tomate','brocoli','concombre','champignon','courgette']},
+  {cat:'petitdej',label:'Le petit-déjeuner',pairs:8,cols:4,pool:['lait','pain','cookie','croissant','oeuf','fromage','banane','orange']}
+];
 function shuffle(a){
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   return a;
@@ -3000,62 +3377,345 @@ function renderStars(el,total,got){
   }
 }
 var memFirst=null, memLock=false, memPairs=0;
-var MEM_BORDERS={pomme:'#f4765f',banane:'#f5b301',carotte:'#ff9f1c',lait:'#57b8c9',pain:'#3ec6a7',cookie:'#d9a05b'};
-var MEM_BACK='<svg viewBox="0 0 100 100" aria-hidden="true">'
-  +'<circle cx="18" cy="16" r="17" fill="#f6c9a8" opacity=".75"/><circle cx="88" cy="82" r="19" fill="#f6c9a8" opacity=".75"/>'
-  +'<circle cx="86" cy="14" r="13" fill="#f9dcc2" opacity=".8"/><circle cx="12" cy="88" r="14" fill="#f9dcc2" opacity=".8"/>'
-  +'<g fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".9">'
-  +'<path d="M24 30h18l-2.4 13H27zM28 30l5-8M38 30l-5-8M30 35v5M36 35v5"/>'
-  +'<path d="M62 66h18l-2.4 13H65zM66 66l5-8M76 66l-5-8M68 71v5M74 71v5"/>'
-  +'<circle cx="50" cy="50" r="9"/><path d="M50 44a6 6 0 1 1-6 6 4 4 0 1 0 4-4"/></g>'
-  +'<g fill="#ffe9a8"><path d="M70 24l2.2 5 5.3.7-3.9 3.7 1 5.2-4.6-2.6-4.6 2.6 1-5.2-3.9-3.7 5.3-.7z"/>'
-  +'<path d="M26 62l1.8 4 4.2.6-3.1 3 .8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-3 4.2-.6z"/></g>'
-  +'<path d="M84 44c-1.6-3-6-3-7.4.6C75.4 48 79 53 84 55c5-2 8.6-7 7.4-10.4C90 41.6 85.6 41 84 44z" fill="#ffffff" opacity=".85"/>'
-  +'</svg>';
+var memRound=0, memCycle=0, memStars=0, memItems=[], memLastPick={}, memLearnTimer=null, memBravoFlip=false;
+function memRoundDef(){ return MEM_ROUNDS[memRound]; }
 function updateMemoryCount(){
-  $('#memory-count').textContent=memPairs+' / '+MEM_ITEMS.length;
+  $('#memory-count').textContent=memPairs+' / '+memItems.length;
 }
-function startMemory(){
+function pickMemItems(def){
+  var pool=shuffle(def.pool.slice());
+  var last=memLastPick[def.cat]||[];
+  /* Au recommencement, éviter de resservir exactement les mêmes
+     aliments quand le panier permet de varier. */
+  if(def.pairs<def.pool.length && last.length){
+    pool.sort(function(a,b){
+      return (last.indexOf(a)>=0?1:0)-(last.indexOf(b)>=0?1:0);
+    });
+  }
+  var items=pool.slice(0,def.pairs);
+  memLastPick[def.cat]=items.slice();
+  return items;
+}
+function hideLearn(){
+  $('#mem-learn').classList.remove('show');
+  if(memLearnTimer){ clearTimeout(memLearnTimer); memLearnTimer=null; }
+}
+function showLearn(item){
+  var food=MEM_FOODS[item];
+  memBravoFlip=!memBravoFlip;
+  $('#learn-food').src='assets/jeu-'+item+'.webp';
+  $('#learn-food').alt=food.name;
+  $('#learn-phrase').innerHTML='<span class="learn-color" style="background:'+food.hex+'"></span>'
+    +food.phrase.replace(/&/g,'&amp;').replace(/</g,'&lt;')+' !';
+  $('#learn-bravo').textContent=(memBravoFlip?'Lili':'Gab')+' dit : bravo, paire trouvée !';
+  $('#learn-char').src=memBravoFlip?'assets/mila-bravo.webp':'assets/milo-bravo.webp';
+  var banner=$('#mem-learn');
+  banner.classList.add('show');
+  speak(food.phrase+' ! Bravo !');
+  if(memLearnTimer) clearTimeout(memLearnTimer);
+  memLearnTimer=setTimeout(hideLearn,2300);
+}
+$('#mem-learn').addEventListener('click',hideLearn);
+function startMemoryRound(){
+  var def=memRoundDef();
   memFirst=null; memLock=false; memPairs=0;
-  renderStars($('#memory-stars'),MEM_ITEMS.length,0);
+  memItems=pickMemItems(def);
+  hideLearn();
+  $('#mem-challenge').classList.remove('show');
+  $('#memory-theme').textContent='Manche '+(memRound+1)+' · '+def.label.replace('Le petit-déjeuner','Petit-déjeuner');
+  renderStars($('#memory-stars'),memItems.length,0);
   updateMemoryCount();
-  $('#memory-again').classList.remove('show');
-  var deck=shuffle(MEM_ITEMS.concat(MEM_ITEMS));
-  var grid=$('#memory-grid'); grid.innerHTML='';
-  deck.forEach(function(item,idx){
+  var grid=$('#memory-grid');
+  grid.className='memory-grid cols-'+def.cols;
+  grid.style.gridTemplateRows='repeat('+(memItems.length*2/def.cols)+',minmax(0,1fr))';
+  grid.innerHTML='';
+  shuffle(memItems.concat(memItems)).forEach(function(item,idx){
+    var food=MEM_FOODS[item];
     var card=document.createElement('button');
+    card.type='button';
     card.className='mem-card'; card.dataset.item=item;
-    card.setAttribute('aria-label','Carte memory');
+    card.setAttribute('aria-label','Carte memory retournée');
     card.innerHTML='<span class="mem-inner">'
       +'<span class="mem-face mem-back"><img src="assets/jeu-dos-carte-'+(idx%2+1)+'.webp" alt=""></span>'
-      +'<span class="mem-face mem-front" style="border-color:'+MEM_BORDERS[item]+'"><img src="assets/jeu-'+item+'.webp" alt=""></span></span>';
+      +'<span class="mem-face mem-front" style="border-color:'+food.border+'">'
+      +'<img src="assets/jeu-'+item+'.webp" alt="">'
+      +'<span class="mem-name">'+food.name+'</span></span></span>';
     card.addEventListener('click',function(){
       if(memLock || card.classList.contains('flipped')) return;
-      card.classList.add('flipped'); pop(600);
-      if(!memFirst){ memFirst=card; return; }
+      card.classList.add('flipped');
+      card.setAttribute('aria-label',food.name);
+      pop(600);
+      if(!memFirst){
+        memFirst=card;
+        speak(food.name);
+        return;
+      }
       if(memFirst.dataset.item===card.dataset.item){
         memFirst.classList.add('matched'); card.classList.add('matched');
-        memFirst=null; memPairs++;
-        renderStars($('#memory-stars'),MEM_ITEMS.length,memPairs);
+        memFirst=null; memPairs++; memStars++;
+        renderStars($('#memory-stars'),memItems.length,memPairs);
         updateMemoryCount();
         praise();
-        if(memPairs===MEM_ITEMS.length){
-          setTimeout(function(){ say('Tu as tout retrouvé, champion !'); },700);
-          $('#memory-again').classList.add('show');
+        showLearn(item);
+        if(memPairs===memItems.length){
+          memLock=true;
+          setTimeout(showMemChallenge,1500);
         }
       }else{
         memLock=true;
         var a=memFirst; memFirst=null;
         setTimeout(function(){
           a.classList.remove('flipped'); card.classList.remove('flipped');
+          a.setAttribute('aria-label','Carte memory retournée');
+          card.setAttribute('aria-label','Carte memory retournée');
           memLock=false;
-        },950);
+        },1050);
       }
     });
     grid.appendChild(card);
   });
+  say(def.label+' ! Retrouve les deux mêmes images !');
 }
-$('#memory-again').addEventListener('click',function(){ startMemory(); say('On recommence !'); });
+function startMemory(){
+  memRound=0; memCycle=0; memStars=0; memLastPick={};
+  startMemoryRound();
+}
+/* Petit défi doux entre les manches : couleur, nombre, catégorie, nom.
+   Toujours trois grosses réponses, encouragement si ce n'est pas la
+   bonne, étoile bonus quand c'est trouvé, puis manche suivante. */
+var memChallengeType=0;
+function memAllIds(){ return Object.keys(MEM_FOODS); }
+function buildMemChallenge(){
+  var type=memChallengeType%4; memChallengeType++;
+  var def=memRoundDef();
+  var inRound=memItems.slice();
+  if(type===0){
+    /* Trouve l'aliment de telle couleur */
+    var colors={};
+    inRound.forEach(function(id){ colors[MEM_FOODS[id].color]=colors[MEM_FOODS[id].color]||[]; colors[MEM_FOODS[id].color].push(id); });
+    var colorNames=Object.keys(colors);
+    var color=colorNames[Math.floor(Math.random()*colorNames.length)];
+    var good=colors[color][Math.floor(Math.random()*colors[color].length)];
+    var others=shuffle(memAllIds().filter(function(id){ return MEM_FOODS[id].color!==color; })).slice(0,2);
+    return {question:'Trouve l\u2019aliment '+color+' !',show:[],choices:shuffle([good].concat(others)),good:good,
+      praise:'Oui ! '+MEM_FOODS[good].phrase+' !'};
+  }
+  if(type===1){
+    /* Combien de... ? */
+    var item=inRound[Math.floor(Math.random()*inRound.length)];
+    var n=2+Math.floor(Math.random()*3);
+    var nums=shuffle([n,n+1,Math.max(1,n-1)]);
+    return {question:'Combien de '+MEM_FOODS[item].name.toLowerCase()+'s vois-tu ?',
+      show:Array(n).fill(item),choices:nums,good:n,numbers:true,
+      praise:'Oui, il y en a '+n+' ! Tu sais compter !'};
+  }
+  if(type===2){
+    /* Lequel est un fruit / un légume / du petit-déjeuner ? */
+    var next=MEM_ROUNDS[(memRound+1)%MEM_ROUNDS.length];
+    var good2=next.pool[Math.floor(Math.random()*next.pool.length)];
+    var others2=shuffle(memAllIds().filter(function(id){ return next.pool.indexOf(id)<0; })).slice(0,2);
+    var ask=next.cat==='fruits'?'Lequel est un fruit ?':(next.cat==='legumes'?'Lequel est un légume ?':'Lequel mange-t-on au petit-déjeuner ?');
+    return {question:ask,show:[],choices:shuffle([good2].concat(others2)),good:good2,
+      praise:'Oui ! '+MEM_FOODS[good2].phrase+' !'};
+  }
+  /* Où est... ? le nom de l'aliment */
+  var target=inRound[Math.floor(Math.random()*inRound.length)];
+  var others3=shuffle(memAllIds().filter(function(id){ return id!==target; })).slice(0,2);
+  return {question:'Où est '+MEM_FOODS[target].name.toLowerCase()+' ?',show:[],
+    choices:shuffle([target].concat(others3)),good:target,
+    praise:'Oui ! '+MEM_FOODS[target].phrase+' !'};
+}
+function showMemChallenge(){
+  hideLearn();
+  var def=memRoundDef();
+  var last=memRound===MEM_ROUNDS.length-1;
+  $('#challenge-title').textContent=last?'Tu as tout réussi !':'Manche '+(memRound+1)+' réussie !';
+  $('#challenge-char').src=memBravoFlip?'assets/milo-bravo.webp':'assets/mila-bravo.webp';
+  renderStars($('#challenge-stars'),Math.min(10,memStars),Math.min(10,memStars));
+  $('#challenge-feedback').textContent='';
+  var nextBtn=$('#challenge-next');
+  nextBtn.classList.remove('show');
+  nextBtn.textContent=last?'On recommence, mélangé ! ▶':'Manche suivante ▶';
+  var ch=buildMemChallenge();
+  $('#challenge-question').textContent='Petit défi : '+ch.question;
+  var show=$('#challenge-show'); show.innerHTML='';
+  ch.show.forEach(function(id){
+    var im=document.createElement('img');
+    im.src='assets/jeu-'+id+'.webp'; im.alt=MEM_FOODS[id].name;
+    show.appendChild(im);
+  });
+  var box=$('#challenge-choices'); box.innerHTML='';
+  var solved=false;
+  ch.choices.forEach(function(choice){
+    var b=document.createElement('button');
+    b.type='button'; b.className='challenge-choice';
+    if(ch.numbers){
+      b.setAttribute('aria-label',String(choice));
+      var dots='';
+      for(var d=0;d<choice;d++) dots+='<i></i>';
+      b.innerHTML='<span class="choice-num">'+choice+'</span><span class="choice-dots">'+dots+'</span>';
+    }else{
+      b.setAttribute('aria-label',MEM_FOODS[choice].name);
+      b.innerHTML='<img src="assets/jeu-'+choice+'.webp" alt=""><span class="choice-name">'+MEM_FOODS[choice].name+'</span>';
+    }
+    b.addEventListener('click',function(){
+      if(solved) return;
+      if(choice===ch.good){
+        solved=true; memStars++;
+        b.classList.add('good');
+        $('#challenge-feedback').textContent=ch.praise+' ⭐';
+        renderStars($('#challenge-stars'),Math.min(10,memStars),Math.min(10,memStars));
+        praise(); speak(ch.praise);
+        nextBtn.classList.add('show');
+      }else{
+        b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+        $('#challenge-feedback').textContent='Essaie encore, tu vas trouver !';
+        pop(420);
+      }
+    });
+    box.appendChild(b);
+  });
+  $('#mem-challenge').classList.add('show');
+  say('Bravo ! Petit défi : '+ch.question);
+  speak('Bravo ! Petit défi. '+ch.question);
+}
+$('#challenge-next').addEventListener('click',function(){
+  pop(760);
+  if(memRound>=MEM_ROUNDS.length-1){ memRound=0; memCycle++; }
+  else memRound++;
+  startMemoryRound();
+});
+$('#memory-again').addEventListener('click',function(){ startMemory(); });
+
+/* ---------- Attrape Gab et Lili ! ----------
+   9 trous, les têtes sortent au hasard, l'enfant tape dessus.
+   Partie de 45 secondes dans le temps parent global, vitesse qui
+   augmente doucement, score et record conservé sur l'appareil.
+   Aucun échec ni pénalité : raté, ils replongent en rigolant. */
+var attrape={playing:false,score:0,record:0,endAt:0,spawnTimer:null,tickTimer:null,holes:[]};
+try{
+  attrape.record=parseInt(window.localStorage.getItem('cplc-attrape-record')||'0',10)||0;
+}catch(e){ attrape.record=0; }
+function saveAttrapeRecord(){
+  try{ window.localStorage.setItem('cplc-attrape-record',String(attrape.record)); }catch(e){}
+}
+function buildAttrapeGrid(){
+  var grid=$('#attrape-grid');
+  if(grid.children.length===9) return;
+  grid.innerHTML=''; attrape.holes=[];
+  for(var i=0;i<9;i++){
+    (function(i){
+      var hole=document.createElement('button');
+      hole.type='button'; hole.className='trou';
+      hole.setAttribute('aria-label','Trou '+(i+1));
+      var who=i%2===0?'lili':'gab';
+      hole.innerHTML='<span class="trou-hole"></span>'
+        +'<img class="trou-head" src="assets/'+who+'-tete.webp" alt="" draggable="false">'
+        +'<span class="trou-front"></span>';
+      var state={el:hole,up:false,who:who,timer:null};
+      hole.addEventListener('click',function(e){
+        if(!attrape.playing || !state.up) return;
+        state.up=false;
+        hole.classList.remove('up'); hole.classList.add('caught');
+        if(state.timer){ clearTimeout(state.timer); state.timer=null; }
+        attrape.score++;
+        $('#attrape-score').textContent=String(attrape.score);
+        var star=document.createElement('span');
+        star.className='trou-star'; star.innerHTML=STAR;
+        hole.appendChild(star);
+        setTimeout(function(){ if(star.parentNode) star.parentNode.removeChild(star); },700);
+        pokeCharacter(hole.querySelector('.trou-head'),e.clientX,e.clientY);
+        pop(920);
+        setTimeout(function(){ hole.classList.remove('caught'); },220);
+      });
+      grid.appendChild(hole);
+      attrape.holes.push(state);
+    })(i);
+  }
+}
+function attrapeProgress(){
+  var total=45000;
+  var left=Math.max(0,attrape.endAt-Date.now());
+  return {left:left,p:1-left/total};
+}
+function spawnAttrape(){
+  if(!attrape.playing) return;
+  var prog=attrapeProgress();
+  var free=attrape.holes.filter(function(h){ return !h.up; });
+  var upCount=attrape.holes.length-free.length;
+  var maxUp=prog.p>0.55?2:1;
+  if(free.length && upCount<maxUp){
+    var h=free[Math.floor(Math.random()*free.length)];
+    h.who=Math.random()<0.5?'lili':'gab';
+    h.el.querySelector('.trou-head').src='assets/'+h.who+'-tete.webp';
+    h.el.classList.remove('caught');
+    h.up=true;
+    h.el.classList.add('up');
+    var upMs=1350-prog.p*520;
+    h.timer=setTimeout(function(){
+      if(!h.up) return;
+      h.up=false; h.el.classList.remove('up');
+      /* Raté : aucun échec, ils replongent en rigolant. */
+      if(attrape.playing && Math.random()<0.4) giggle();
+    },upMs);
+  }
+  var next=980-prog.p*430;
+  attrape.spawnTimer=setTimeout(spawnAttrape,next);
+}
+function stopAttrape(){
+  attrape.playing=false;
+  if(attrape.spawnTimer){ clearTimeout(attrape.spawnTimer); attrape.spawnTimer=null; }
+  if(attrape.tickTimer){ clearInterval(attrape.tickTimer); attrape.tickTimer=null; }
+  attrape.holes.forEach(function(h){
+    h.up=false; h.el.classList.remove('up');
+    if(h.timer){ clearTimeout(h.timer); h.timer=null; }
+  });
+}
+function endAttrape(){
+  stopAttrape();
+  var isRecord=attrape.score>attrape.record;
+  if(isRecord){ attrape.record=attrape.score; saveAttrapeRecord(); }
+  $('#attrape-record').textContent=String(attrape.record);
+  $('#attrape-final-score').textContent=String(attrape.score);
+  $('#attrape-final-record').textContent=isRecord
+    ?'Nouveau record ! Tu es le champion !'
+    :'Record : '+attrape.record;
+  $('#attrape-end-title').textContent=attrape.score>=18?'Incroyable, champion !'
+    :(attrape.score>=10?'Bravo, champion !':'Bravo, bien joué !');
+  $('#attrape-end-char').src=(attrape.score%2===0)?'assets/mila-bravo.webp':'assets/milo-bravo.webp';
+  renderStars($('#attrape-end-stars'),Math.min(10,attrape.score),Math.min(10,attrape.score));
+  $('#attrape-end').classList.add('show');
+  praise();
+  speak('Bravo ! Tu as attrapé Gab et Lili '+attrape.score+' fois !');
+  say('Bravo ! Score : '+attrape.score+' étoiles !');
+}
+function startAttrape(){
+  buildAttrapeGrid();
+  stopAttrape();
+  attrape.score=0;
+  attrape.endAt=Date.now()+45000;
+  attrape.playing=true;
+  $('#attrape-score').textContent='0';
+  $('#attrape-record').textContent=String(attrape.record);
+  $('#attrape-time').textContent='45';
+  var fill=$('#attrape-timefill');
+  fill.style.width='100%'; fill.classList.remove('low');
+  $('#attrape-end').classList.remove('show');
+  say('Tape sur Gab et Lili quand ils sortent !');
+  speak('Tape sur Gab et Lili quand ils sortent des trous !');
+  attrape.tickTimer=setInterval(function(){
+    var prog=attrapeProgress();
+    $('#attrape-time').textContent=String(Math.ceil(prog.left/1000));
+    fill.style.width=(prog.left/450)+'%';
+    fill.classList.toggle('low',prog.left<10000);
+    if(prog.left<=0) endAttrape();
+  },200);
+  attrape.spawnTimer=setTimeout(spawnAttrape,450);
+}
+$('#attrape-replay').addEventListener('click',function(){ pop(760); startAttrape(); });
+$('#attrape-menu').addEventListener('click',function(){
+  stopAttrape(); showMenu(); say('À quoi on joue maintenant ?'); pop(520);
+});
 
 /* ---------- Tri des courses : étal et panier ---------- */
 var SORT_FOODS=[
