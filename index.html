@@ -1449,6 +1449,66 @@ body,button,input,#app{touch-action:manipulation;}
   .end-char{height:118px;}
 }
 
+
+/* ===== Poses bêtises de Franck : un personnage vivant sur chaque page =====
+   Memory : Lili montre les cartes, Gab tient sa carte étoilée.
+   Coloriage et bibliothèque : Lili au gros crayon rouge.
+   Tri : Lili montre le panier, Gab arrive avec sa carotte.
+   Menu Jeux : Lili montre les jeux, Gab dépasse de son carton.
+   Temps : personnage enregistré qui salue, inchangé. */
+.menu-bottom{flex:1 1 0;min-height:170px;width:100%;padding-bottom:2px;
+  display:flex;align-items:flex-end;justify-content:center;pointer-events:none;}
+.menu-lili{height:min(34dvh,292px);width:auto;object-fit:contain;flex:none;
+  filter:drop-shadow(0 10px 16px rgba(29,39,57,.25));}
+.menu-carton{height:min(30dvh,258px);width:auto;object-fit:contain;flex:none;margin-left:-24px;
+  filter:drop-shadow(0 10px 16px rgba(29,39,57,.25));}
+.gallery-char{height:108px;}
+.palette-char{height:76px;}
+.memory-panel{margin-bottom:100px;}
+.memory-corner{height:148px;bottom:0;}
+.corner-left{left:-2px;}
+.corner-right{right:-2px;}
+#view-memory .again-btn{bottom:66px;}
+.sort-friend{height:208px;z-index:3;}
+.sort-friend.friend-left{left:-6px;transform:none;}
+.sort-friend.friend-right{right:-16px;}
+.sort-basket{width:min(48vw,190px);}
+.print-head{position:relative;}
+.print-char{position:absolute;right:-2px;top:-8px;height:118px;width:auto;pointer-events:none;
+  transform:scaleX(-1);filter:drop-shadow(0 8px 12px rgba(29,39,57,.22));}
+.print-head h2{padding-right:84px;}
+.print-head .lib-count{position:relative;z-index:2;}
+.print-head p{padding-right:78px;}
+@media (max-height:760px){
+  .menu-bottom{min-height:118px;}
+  .gallery-char{height:78px;}
+  .palette-char{height:58px;}
+  .memory-corner{height:112px;}
+  .memory-panel{margin-bottom:64px;}
+  .sort-friend{height:168px;}
+  .print-char{height:104px;}
+}
+
+/* Connexion / inscription, maquette de Franck : logo en grand, titre,
+   Lili à gauche et Gab à droite dépassent derrière la carte blanche,
+   têtes entières, mains de Lili sur le bord, Gab main levée. Les doigts
+   passent par-dessus le bord supérieur de la carte, champs inchangés. */
+#auth-panel .auth-logo{width:min(84%,332px);margin-top:44px;}
+#auth-panel h2{font-size:36px;margin-top:6px;}
+#auth-panel .auth-peek-duo{height:162px;overflow:visible;margin-top:0;z-index:3;
+  display:flex;align-items:flex-end;justify-content:center;pointer-events:none;}
+#auth-panel .auth-peek-duo img{width:auto;display:block;margin:0;
+  filter:drop-shadow(0 8px 12px rgba(29,39,57,.20));}
+#auth-panel .peek-lili{height:178px;transform:translateY(14px);}
+#auth-panel .peek-gab{height:172px;margin-left:-20px;transform:translateY(12px);}
+#auth-panel .auth-card{margin-top:0;}
+@media (max-height:760px){
+  #auth-panel .auth-logo{width:min(68%,268px);margin-top:38px;}
+  #auth-panel h2{font-size:31px;}
+  #auth-panel .auth-peek-duo{height:116px;}
+  #auth-panel .peek-lili{height:130px;transform:translateY(11px);}
+  #auth-panel .peek-gab{height:125px;transform:translateY(10px);}
+}
 </style>
 </head>
 <body>
@@ -1500,7 +1560,7 @@ body,button,input,#app{touch-action:manipulation;}
       <button class="auth-back" id="auth-back" type="button" aria-label="Retour à l’accueil">← Retour</button>
       <img class="auth-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
       <h2 id="auth-title">Inscription</h2>
-      <div class="auth-peek" aria-hidden="true"><img src="assets/gab-lili-duo.webp" alt=""></div>
+      <div class="auth-peek auth-peek-duo" aria-hidden="true"><img class="peek-lili" src="assets/lili-depasse.webp" alt=""><img class="peek-gab" src="assets/gab-depasse.webp" alt=""></div>
       <div class="auth-card">
         <label class="field">
           <span>Adresse e-mail</span>
@@ -1613,6 +1673,7 @@ body,button,input,#app{touch-action:manipulation;}
 
     <div class="print-section" id="print-section" hidden>
       <div class="print-head">
+        <img class="print-char" src="assets/lili-crayon.webp" alt="" aria-hidden="true">
         <h2>Coloriages<br>à <span class="accent">imprimer</span></h2>
         <span class="lib-count" id="lib-count">La bibliothèque se prépare…</span>
         <p>26 modèles à imprimer : 14 dessins aux traits fins, simples et doux, plus les 12 scènes de Gab et Lili fournies par Franck, déguisements, spaghettis, feuilles, salle de bain, peinture, lit, jardin, pile de livres, cabane de coussins, café, crêpes et supermarché. À imprimer en A4 pour la maison, sans écran. Touchez un dessin pour le voir en grand, choisissez-en plusieurs et téléchargez le livret.</p>
@@ -1690,7 +1751,7 @@ body,button,input,#app{touch-action:manipulation;}
           <span class="a-text"><span class="a-name">Tri des courses</span></span>
           <span class="a-arrow" aria-hidden="true">▶</span>
         </button>
-        <img class="menu-duo" src="assets/gab-lili-duo.webp" alt="Lili et Gab">
+        <div class="menu-bottom" aria-hidden="true"><img class="menu-lili" src="assets/lili-montre.webp" alt=""><img class="menu-carton" src="assets/gab-carton.webp" alt=""></div>
       </div>
 
       <div class="activity-view" id="view-color">
@@ -1705,7 +1766,7 @@ body,button,input,#app{touch-action:manipulation;}
         <div id="color-gallery">
           <div class="gallery-head">
             <h3 class="color-gallery-title">Choisis ton dessin !</h3>
-            <img class="gallery-char" id="gallery-char" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
+            <img class="gallery-char" id="gallery-char" src="assets/lili-crayon.webp" alt="" aria-hidden="true">
           </div>
           <div class="color-themes-wrap">
             <div class="color-themes" id="color-themes" role="group" aria-label="Thèmes de coloriage"></div>
@@ -1721,7 +1782,7 @@ body,button,input,#app{touch-action:manipulation;}
             </div>
             <div class="sheet-loading" id="sheet-loading" hidden>Je prépare ton dessin…</div>
           </div>
-          <div class="palette" id="palette"><img class="palette-char" id="palette-char" src="assets/milo-bravo.webp" alt="" aria-hidden="true"></div>
+          <div class="palette" id="palette"><img class="palette-char" id="palette-char" src="assets/lili-crayon.webp" alt="" aria-hidden="true"></div>
           <div class="color-tools">
             <button class="tool-btn" id="btn-other-drawing">
               <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
@@ -1750,8 +1811,8 @@ body,button,input,#app{touch-action:manipulation;}
           <div class="memory-grid" id="memory-grid"></div>
         </div>
         <button class="again-btn" id="memory-again">Encore !</button>
-        <img class="memory-corner corner-left" src="assets/mila.webp" alt="" aria-hidden="true">
-        <img class="memory-corner corner-right" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
+        <img class="memory-corner corner-left" src="assets/lili-montre.webp" alt="" aria-hidden="true">
+        <img class="memory-corner corner-right" src="assets/gab-carte-memory.webp" alt="" aria-hidden="true">
       </div>
 
       <div class="activity-view" id="view-sort">
@@ -1768,13 +1829,13 @@ body,button,input,#app{touch-action:manipulation;}
         <p class="sort-prompt" id="sort-prompt">Mets la pomme dans le panier !</p>
         <div class="sort-stall" id="sort-stall"></div>
         <div class="sort-basket-zone">
-          <img class="sort-friend friend-left" src="assets/mila.webp" alt="" aria-hidden="true">
+          <img class="sort-friend friend-left" src="assets/lili-montre.webp" alt="" aria-hidden="true">
           <div class="sort-basket" id="sort-basket">
             <div class="basket-rim"></div>
             <div class="basket-body"><span class="basket-label">Fruits &amp;<br>Légumes</span></div>
             <div class="basket-wheels"><span></span><span></span></div>
           </div>
-          <img class="sort-friend friend-right" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
+          <img class="sort-friend friend-right" src="assets/gab-carotte.webp" alt="" aria-hidden="true">
         </div>
         <button class="again-btn" id="sort-again">Encore !</button>
       </div>
@@ -2151,8 +2212,6 @@ function applyProfile(profile,preserveCodeToggle){
     $('#code-switch').setAttribute('aria-checked','true');
   }
   $('#registered-img').src='assets/'+state.character+'-bravo.webp';
-  $('#gallery-char').src='assets/'+state.character+'-bravo.webp';
-  $('#palette-char').src='assets/'+state.character+'-bravo.webp';
   $('#wind-char').src='assets/'+state.character+'-dodo.webp';
   $('#end-char').src='assets/'+state.character+'-dort.webp';
   $('#registered-img').alt=NAMES[state.character];
@@ -3156,8 +3215,6 @@ function releaseWakeLock(){
 /* ---------- Démarrage ---------- */
 $('#btn-start').addEventListener('click',function(){
   if(!state.user || !state.profile) return;
-  $('#gallery-char').src='assets/'+state.character+'-bravo.webp';
-  $('#palette-char').src='assets/'+state.character+'-bravo.webp';
   $('#wind-char').src='assets/'+state.character+'-dodo.webp';
   $('#end-char').src='assets/'+state.character+'-dort.webp';
   $('#wind-wrap').style.opacity='0';
