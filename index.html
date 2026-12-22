@@ -31,7 +31,7 @@
   var cache={}, mode=null, decide;
   var decided=new Promise(function(r){decide=r;});
   function nameOf(src){
-    var m=String(src||'').match(/(?:^|\/)assets\/([^/?#]+\.(?:webp|mp4))(?:[?#].*)?$/);
+    var m=String(src||'').match(/(?:^|\/)assets\/([^/?#]+\.(?:webp|mp4|mp3))(?:[?#].*)?$/);
     return m?m[1]:null;
   }
   function blobOf(name){
@@ -43,7 +43,7 @@
         var bin=atob(text.replace(/\s/g,''));
         var bytes=new Uint8Array(bin.length);
         for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-        return new Blob([bytes],{type:/\.mp4$/.test(name)?'video/mp4':'image/webp'});
+        return new Blob([bytes],{type:/\.mp4$/.test(name)?'video/mp4':/\.mp3$/.test(name)?'audio/mpeg':'image/webp'});
       });
       cache[name].catch(function(){delete cache[name];});
     }
@@ -2460,7 +2460,7 @@ body,button,input,#app{touch-action:manipulation;}
           </span>
           <span class="parents-head-text">
             <span class="parents-head-title">Espace Parents</span>
-            <span class="parents-head-sub">Code pour quitter · Version 1.0.6 build 7 · <span id="age-head-label">3-6 ans</span></span>
+            <span class="parents-head-sub">Code pour quitter · Version 1.0.7 build 8 · <span id="age-head-label">3-6 ans</span></span>
           </span>
           <svg class="parents-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
         </button>
@@ -2525,7 +2525,7 @@ body,button,input,#app{touch-action:manipulation;}
         <img class="print-char" src="assets/lili-crayon.webp" alt="" aria-hidden="true">
         <h2>Coloriages<br>à <span class="accent">imprimer</span></h2>
         <span class="lib-count" id="lib-count">La bibliothèque se prépare…</span>
-        <p>26 coloriages à imprimer en A4 pour la maison, sans écran : des dessins aux traits fins, simples et doux, et les scènes de Gab et Lili. Touchez un dessin pour le voir en grand, choisissez-en plusieurs et téléchargez le livret.</p>
+        <p>26 coloriages à imprimer en A4 pour la maison, sans écran : des dessins aux traits fins, simples et doux, et les scènes de Gab et Lili. Touchez un dessin pour le voir en grand, choisissez-en plusieurs et imprimez le livret.</p>
       </div>
       <input class="lib-search" id="lib-search" type="search" placeholder="Chercher : licorne, astronaute, Gab…" aria-label="Chercher un coloriage">
       <div class="lib-chips" id="lib-chips" role="group" aria-label="Thèmes de coloriage"></div>
@@ -2534,14 +2534,15 @@ body,button,input,#app{touch-action:manipulation;}
       <button class="lib-more" id="lib-more" style="display:none">Voir plus de coloriages</button>
       <div class="selection-bar" id="selection-bar">
         <div class="sel-title" id="sel-title">0 coloriage choisi</div>
-        <p class="sel-sub">Le livret se télécharge en un fichier : ouvrez-le, puis imprimez. Un dessin par page A4, fond blanc, sans l'application autour.</p>
+        <p class="sel-sub">Le livret s'ouvre directement pour imprimer : un dessin par page A4, fond blanc, sans l'application autour.</p>
         <button class="dl-btn" id="sel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10L12 15.5 17.5 10"/><path d="M4 19h16"/></svg>
-          Télécharger le livret à imprimer
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+          Imprimer le livret
         </button>
+        <button class="sel-clear" id="sel-pdf" type="button">Télécharger le PDF</button>
         <button class="sel-clear" id="sel-clear">Tout décocher</button>
       </div>
-      <p class="print-note">Chaque dessin peut aussi se télécharger seul, en image A4, avec le bouton flèche de sa carte.</p>
+      <p class="print-note">Chaque dessin peut aussi s'imprimer seul, en A4, avec le bouton imprimante de sa carte.</p>
     </div>
   </section>
 
@@ -2898,16 +2899,17 @@ body,button,input,#app{touch-action:manipulation;}
   <div class="overlay" id="print-overlay" role="dialog" aria-modal="true" aria-label="Coloriage en grand">
     <div class="sheet">
       <h2 id="print-big-title">Coloriage</h2>
-      <p>Téléchargez l'image, puis imprimez-la depuis votre téléphone ou votre ordinateur, en format A4.</p>
+      <p>Touchez Imprimer : la feuille d'impression s'ouvre directement, en A4, sans téléchargement préalable.</p>
       <div class="print-big" id="print-big"></div>
       <button class="dl-btn" id="print-big-dl">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10L12 15.5 17.5 10"/><path d="M4 19h16"/></svg>
-        Télécharger ce coloriage
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+        Imprimer ce coloriage
       </button>
       <button class="choose-btn" id="print-big-choose" style="width:100%; margin-top:10px">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         Ajouter à ma sélection
       </button>
+      <button class="cancel-link" id="print-big-pdf" type="button">Télécharger le PDF</button>
       <button class="cancel-link" id="print-big-close">Fermer</button>
     </div>
   </div>
@@ -5372,7 +5374,7 @@ function cardHtml(it){
       ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Choisi'
       :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Choisir')
     +'</button>'
-    +'<button class="icon-dl" data-act="dl" aria-label="Télécharger '+esc(it.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10L12 15.5 17.5 10"/><path d="M4 19h16"/></svg></button>'
+    +'<button class="icon-dl" data-act="dl" aria-label="Imprimer '+esc(it.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button>'
     +'</div></article>';
 }
 function render(){
@@ -5413,7 +5415,7 @@ grid.addEventListener('click',function(e){
   var it=LIB[+card.getAttribute('data-id')];
   var act=(e.target.closest('[data-act]')||{}).getAttribute?e.target.closest('[data-act]').getAttribute('data-act'):'view';
   if(act==='choose')toggleChoose(it.id);
-  else if(act==='dl')downloadPng(it);
+  else if(act==='dl')printItems([it],e.target.closest('[data-act]'),false);
   else openPreview(it);
 });
 function syncOverlayChoose(){
@@ -5436,7 +5438,8 @@ document.getElementById('print-big-close').addEventListener('click',function(){
 document.getElementById('print-overlay').addEventListener('click',function(e){
   if(e.target===this)this.classList.remove('open');
 });
-document.getElementById('print-big-dl').addEventListener('click',function(){if(current)downloadPng(current);});
+document.getElementById('print-big-dl').addEventListener('click',function(){if(current)printItems([current],this,false);});
+document.getElementById('print-big-pdf').addEventListener('click',function(){if(current)printItems([current],this,true);});
 document.getElementById('print-big-choose').addEventListener('click',function(){if(current)toggleChoose(current.id);});
 document.getElementById('sel-clear').addEventListener('click',function(){selected={};updateSel();render();});
 function openPrintLibrary(){
@@ -5548,24 +5551,1020 @@ function bookletHtml(items,dataUrls){
 }
 document.getElementById('sel-download').addEventListener('click',function(){
   var items=Object.keys(selected).map(function(id){return LIB[+id];});
-  if(!items.length)return;
-  document.getElementById('print-sheet').innerHTML=items.map(function(it){
-    return '<section class="print-page"><h2>'+esc(it.title)+'</h2>'+mediaHtml(it)
-      +'<p class="print-foot">Casse pas les courses · '+esc(it.label)+'</p></section>';
-  }).join('');
-  var dataUrls={};
-  Promise.all(items.filter(function(it){return it.img;}).map(function(it){
-    return imageDataUrl(it.img).then(function(url){dataUrls[it.id]=url;});
-  })).then(function(){
-    saveBlob(new Blob([bookletHtml(items,dataUrls)],{type:'text/html;charset=utf-8'}),
-      'livret-coloriages-'+items.length+'-pages.html');
-  });
+  if(items.length)printItems(items,this,false);
 });
+document.getElementById('sel-pdf').addEventListener('click',function(){
+  var items=Object.keys(selected).map(function(id){return LIB[+id];});
+  if(items.length)printItems(items,this,true);
+});
+/* ===== Impression directe 1.0.7 : PDF A4 en mémoire, feuille
+   d'impression / partage native, aucun téléchargement préalable.
+   Sur iPhone (Capacitor), le PDF passe par le pont natif existant
+   (Filesystem + Share) : la feuille iOS propose Imprimer en premier
+   parmi les actions du document. Sur le web, partage natif du
+   navigateur si disponible, sinon ouverture du PDF. Le téléchargement
+   reste en option secondaire. */
+function printText(s){ return window.__cplcT?window.__cplcT(s):s; }
+function loadPrintImage(it){
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    img.onload=function(){resolve(img);};
+    img.onerror=reject;
+    if(window.__assetURL) window.__assetURL(it.img).then(function(u){img.src=u;}).catch(function(){img.src=it.img;});
+    else img.src=it.img;
+  });
+}
+function pageJpeg(it){
+  return loadPrintImage(it).then(function(img){
+    var c=document.createElement('canvas'); c.width=992; c.height=1403;
+    var x=c.getContext('2d');
+    x.fillStyle='#fff'; x.fillRect(0,0,992,1403);
+    x.fillStyle='#161e2e'; x.textAlign='center';
+    x.font='800 44px "Plus Jakarta Sans",system-ui,sans-serif';
+    x.fillText(printText(it.title),496,88,900);
+    var bw=864,bh=1080,s=Math.min(bw/img.naturalWidth,bh/img.naturalHeight);
+    var w=img.naturalWidth*s,h=img.naturalHeight*s;
+    x.drawImage(img,64+(bw-w)/2,128+(bh-h)/2,w,h);
+    x.fillStyle='#5b6577'; x.font='700 27px "Plus Jakarta Sans",system-ui,sans-serif';
+    x.fillText('Casse pas les courses · '+printText(it.label),496,1288);
+    return new Promise(function(resolve){
+      c.toBlob(function(b){
+        b.arrayBuffer().then(function(buf){ resolve(new Uint8Array(buf)); });
+      },'image/jpeg',0.85);
+    });
+  });
+}
+function buildPdf(jpegs){
+  var enc=new TextEncoder();
+  var chunks=[], offsets=[], pos=0;
+  function push(data){
+    var bytes=typeof data==='string'?enc.encode(data):data;
+    chunks.push(bytes); pos+=bytes.length;
+  }
+  function obj(num,body){
+    offsets[num]=pos;
+    push(num+' 0 obj\n'); push(body); push('\nendobj\n');
+  }
+  push('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+  var n=jpegs.length;
+  var pageIds=[], contentIds=[], imageIds=[];
+  for(var i=0;i<n;i++){ pageIds.push(3+i*3); contentIds.push(4+i*3); imageIds.push(5+i*3); }
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R';}).join(' ')+'] /Count '+n+' >>');
+  for(var j=0;j<n;j++){
+    obj(pageIds[j],'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] '
+      +'/Resources << /XObject << /Im'+j+' '+imageIds[j]+' 0 R >> >> '
+      +'/Contents '+contentIds[j]+' 0 R >>');
+    var content='q 595 0 0 842 0 0 cm /Im'+j+' Do Q';
+    obj(contentIds[j],'<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
+    offsets[imageIds[j]]=pos;
+    push(imageIds[j]+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 992 /Height 1403 '
+      +'/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '
+      +jpegs[j].length+' >>\nstream\n');
+    push(jpegs[j]);
+    push('\nendstream\nendobj\n');
+  }
+  var xrefPos=pos, total=3+n*3;
+  var xref='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(var k=1;k<total;k++)
+    xref+=('0000000000'+offsets[k]).slice(-10)+' 00000 n \n';
+  push(xref+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+function sharePdf(blob,name){
+  if(window.__nativeSaveBlob){ window.__nativeSaveBlob(blob,name); return Promise.resolve(true); }
+  try{
+    var file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      return navigator.share({files:[file],title:name}).then(function(){return true;})
+        .catch(function(e){ return e&&e.name==='AbortError'?true:'retry'; });
+    }
+  }catch(e){}
+  var url=URL.createObjectURL(blob);
+  var win=window.open(url,'_blank');
+  if(win){ setTimeout(function(){URL.revokeObjectURL(url);},60000); return Promise.resolve(true); }
+  var a=document.createElement('a');
+  a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  return Promise.resolve(true);
+}
+var printCache={sig:'',blob:null,name:''};
+function printItems(items,btn,downloadOnly){
+  if(!items.length) return;
+  var sig=items.map(function(it){return it.id;}).join(',')+(downloadOnly?'-dl':'');
+  var name=items.length===1?'coloriage-'+slug(items[0].title)+'.pdf'
+    :'livret-coloriages-'+items.length+'-pages.pdf';
+  function deliver(blob){
+    if(downloadOnly&&!window.__nativeSaveBlob){
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download=name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},4000);
+      return Promise.resolve(true);
+    }
+    return sharePdf(blob,name);
+  }
+  if(printCache.sig===sig&&printCache.blob){
+    deliver(printCache.blob);
+    return;
+  }
+  var oldLabel=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.setAttribute('aria-busy','true'); }
+  Promise.all(items.map(pageJpeg)).then(function(jpegs){
+    var blob=buildPdf(jpegs);
+    printCache={sig:sig,blob:blob,name:name};
+    return deliver(blob);
+  }).then(function(result){
+    if(!btn) return;
+    btn.disabled=false; btn.removeAttribute('aria-busy');
+    if(result==='retry'){
+      btn.textContent=printText('Imprimer / partager le PDF');
+    }else if(oldLabel){
+      btn.textContent=oldLabel;
+    }
+  }).catch(function(){
+    if(btn){ btn.disabled=false; btn.removeAttribute('aria-busy'); if(oldLabel) btn.textContent=oldLabel; }
+  });
+}
+window.__cplcPrintItems=printItems;
+
 renderChips();render();updateSel();
 window.__libCounts={total:LIB.length,perTheme:counts};
 window.__coloringLib=LIB;
 })();
 })();
 </script>
+<style>
+.lang-choices{grid-template-columns:repeat(4,minmax(0,1fr));}
+.lang-choice{font-size:15px;padding:8px 2px;}
+.lang-row-settings{margin:18px 0 4px;text-align:left;}
+.lang-row-settings .lbl{font-weight:800;font-size:15.5px;color:#16324f;}
+.lang-row-settings .hint{color:#5b6577;font-size:12.5px;font-weight:600;line-height:1.35;margin:2px 0 10px;}
+</style>
+<script>
+var DICT={
+"Se connecter":["Entrar","Log in","Iniciar sesión"],
+"Inscription":["Inscrever-se","Sign up","Registrarse"],
+"Créer mon compte":["Criar a minha conta","Create my account","Crear mi cuenta"],
+"L'écran qui a une fin":["O ecrã que tem um fim","The screen with an ending","La pantalla que tiene un final"],
+"Créez votre compte, choisissez garçon ou fille une seule fois, puis lancez le temps accordé à votre enfant.":["Crie a sua conta, escolha menino ou menina uma só vez e depois inicie o tempo do seu filho.","Create your account, choose boy or girl just once, then start your child's time.","Cree su cuenta, elija niño o niña una sola vez y luego inicie el tiempo de su hijo."],
+"Encore une petite étape : le personnage et votre code parent seront enregistrés sur votre compte.":["Só mais um passo: a personagem e o seu código de pai/mãe ficam guardados na sua conta.","One small step: the character and your parent code will be saved to your account.","Un paso más: el personaje y su código de padres se guardarán en su cuenta."],
+"Choisissez le temps, puis touchez Commencer. À la fin, le personnage va dormir en douceur.":["Escolha o tempo e toque em Começar. No fim, a personagem vai dormir calmamente.","Choose the time, then tap Start. At the end, the character goes gently to sleep.","Elija el tiempo y toque Empezar. Al final, el personaje se va a dormir tranquilamente."],
+"Chargement de votre compte…":["A carregar a sua conta…","Loading your account…","Cargando su cuenta…"],
+"Réessayer":["Tentar outra vez","Try again","Intentar de nuevo"],
+"← Retour":["← Voltar","← Back","← Volver"],
+"Adresse e-mail":["Endereço de e-mail","Email address","Dirección de correo"],
+"Mot de passe":["Palavra-passe","Password","Contraseña"],
+"Confirmer le mot de passe":["Confirmar a palavra-passe","Confirm password","Confirmar la contraseña"],
+"Déjà un compte ?":["Já tem conta?","Already have an account?","¿Ya tiene cuenta?"],
+"Pas encore de compte ?":["Ainda não tem conta?","No account yet?","¿Aún no tiene cuenta?"],
+"Choisis ton personnage":["Escolhe a tua personagem","Choose your character","Elige tu personaje"],
+"Lili (Fille)":["Lili (Menina)","Lili (Girl)","Lili (Niña)"],
+"Gab (Garçon)":["Gab (Menino)","Gab (Boy)","Gab (Niño)"],
+"Continuer":["Continuar","Continue","Continuar"],
+"Code parent":["Código de pai/mãe","Parent code","Código de padres"],
+"Créez votre code à 4 chiffres. Il sera demandé pour sortir du jeu ou prolonger le temps.":["Crie o seu código de 4 dígitos. Será pedido para sair do jogo ou prolongar o tempo.","Create your 4-digit code. It will be asked to leave the game or extend the time.","Cree su código de 4 dígitos. Se pedirá para salir del juego o prolongar el tiempo."],
+"Code parent à 4 chiffres":["Código de 4 dígitos","4-digit parent code","Código de 4 dígitos"],
+"Confirmez le code parent":["Confirme o código","Confirm the parent code","Confirme el código"],
+"Confirmation du code parent":["Confirmação do código","Parent code confirmation","Confirmación del código"],
+"Enregistrer":["Guardar","Save","Guardar"],
+"Combien de temps ?":["Quanto tempo?","How long?","¿Cuánto tiempo?"],
+"Choisis ton compagnon !":["Escolhe o teu companheiro!","Choose your buddy!","¡Elige tu compañero!"],
+"Choisis ton compagnon":["Escolhe o teu companheiro","Choose your buddy","Elige tu compañero"],
+"Commencer":["Começar","Start","Empezar"],
+"Espace Parents":["Área dos Pais","Parents Area","Zona de padres"],
+"Espace parent":["Área dos pais","Parents area","Zona de padres"],
+"Code pour quitter · Version 1.0.7 build 8 ·":["Código para sair · Versão 1.0.7 build 8 ·","Code to exit · Version 1.0.7 build 8 ·","Código para salir · Versión 1.0.7 build 8 ·"],
+"3-6 ans":["3-6 anos","ages 3-6","3-6 años"],
+"6-9 ans":["6-9 anos","ages 6-9","6-9 años"],
+"Fermer":["Fechar","Close","Cerrar"],
+"Activer le code parent":["Ativar o código de pai/mãe","Turn on the parent code","Activar el código de padres"],
+"Le code sera demandé pour sortir du jeu ou prolonger de 5 minutes.":["O código será pedido para sair do jogo ou prolongar 5 minutos.","The code will be asked to leave the game or extend by 5 minutes.","El código se pedirá para salir del juego o prolongar 5 minutos."],
+"Petits sons doux":["Sons suaves","Soft little sounds","Sonidos suaves"],
+"Voix féminine douce et petits sons. Coupés par défaut.":["Voz feminina suave e sons pequeninos. Desligados por defeito.","Soft female voice and little sounds. Off by default.","Voz femenina suave y soniditos. Desactivados por defecto."],
+"Sans pub, sans chiffres pour votre enfant.":["Sem publicidade, sem números para o seu filho.","No ads, no numbers for your child.","Sin publicidad, sin números para su hijo."],
+"Réglages parent":["Definições dos pais","Parent settings","Ajustes de padres"],
+"26 coloriages à imprimer":["26 desenhos para imprimir","26 coloring pages to print","26 dibujos para imprimir"],
+"Brosse tes dents ! · 2 minutes":["Escova os dentes! · 2 minutos","Brush your teeth! · 2 minutes","¡Cepíllate los dientes! · 2 minutos"],
+"Âge de l'enfant":["Idade da criança","Child's age","Edad del niño"],
+"Memory, tri, attrape, coloriages et brossage s'adaptent tout seuls.":["Memory, triagem, apanha, desenhos e escovagem adaptam-se sozinhos.","Memory, sorting, catch, coloring and brushing adapt on their own.","Memory, clasificación, atrapa, dibujos y cepillado se adaptan solos."],
+"Coloriages":["Desenhos","Coloring","Dibujos"],
+"à":["para","pages to","para"],
+"imprimer":["imprimir","print","imprimir"],
+"La bibliothèque se prépare…":["A biblioteca está a preparar-se…","The library is getting ready…","La biblioteca se está preparando…"],
+"26 coloriages à imprimer en A4 pour la maison, sans écran : des dessins aux traits fins, simples et doux, et les scènes de Gab et Lili. Touchez un dessin pour le voir en grand, choisissez-en plusieurs et téléchargez le livret.":["26 desenhos para imprimir em A4 em casa, sem ecrã: desenhos de traços finos, simples e suaves, e as cenas do Gab e da Lili. Toque num desenho para o ver em grande, escolha vários e imprima o livrinho.","26 coloring pages to print on A4 at home, screen-free: fine-line, simple, gentle drawings, plus Gab and Lili scenes. Tap a drawing to see it big, choose several and print the booklet.","26 dibujos para imprimir en A4 en casa, sin pantalla: dibujos de trazos finos, simples y suaves, y las escenas de Gab y Lili. Toque un dibujo para verlo en grande, elija varios e imprima el librito."],
+"Voir plus de coloriages":["Ver mais desenhos","See more coloring pages","Ver más dibujos"],
+"0 coloriage choisi":["0 desenhos escolhidos","0 coloring pages chosen","0 dibujos elegidos"],
+"Le livret se télécharge en un fichier : ouvrez-le, puis imprimez. Un dessin par page A4, fond blanc, sans l'application autour.":["O livrinho abre diretamente para imprimir: um desenho por página A4, fundo branco, sem a aplicação à volta.","The booklet opens straight to print: one drawing per A4 page, white background, without the app around it.","El librito se abre directamente para imprimir: un dibujo por página A4, fondo blanco, sin la aplicación alrededor."],
+"Télécharger le livret à imprimer":["Imprimir o livrinho","Print the booklet","Imprimir el librito"],
+"Imprimer le livret":["Imprimir o livrinho","Print the booklet","Imprimir el librito"],
+"Télécharger le PDF":["Guardar o PDF","Save the PDF","Guardar el PDF"],
+"Tout décocher":["Desmarcar tudo","Uncheck all","Desmarcar todo"],
+"Chaque dessin peut aussi se télécharger seul, en image A4, avec le bouton flèche de sa carte.":["Cada desenho também pode ser impresso sozinho, em A4, com o botão da impressora no seu cartão.","Each drawing can also be printed on its own, on A4, with the printer button on its card.","Cada dibujo también puede imprimirse solo, en A4, con el botón de impresora de su tarjeta."],
+"Chercher : licorne, astronaute, Gab…":["Procurar: unicórnio, astronauta, Gab…","Search: unicorn, astronaut, Gab…","Buscar: unicornio, astronauta, Gab…"],
+"Chercher un coloriage":["Procurar um desenho","Search a coloring page","Buscar un dibujo"],
+"Thèmes de coloriage":["Temas dos desenhos","Coloring themes","Temas de dibujos"],
+"Salut ! On joue ensemble ?":["Olá! Vamos brincar juntos?","Hi! Shall we play together?","¡Hola! ¿Jugamos juntos?"],
+"Menu Jeux":["Menu de Jogos","Games Menu","Menú de juegos"],
+"Coloriage":["Desenhos para colorir","Coloring","Dibujos para colorear"],
+"▶ Jouer":["▶ Jogar","▶ Play","▶ Jugar"],
+"Tri des courses":["Triagem das compras","Grocery Sorting","Clasifica la compra"],
+"Attrape Gab et Lili !":["Apanha o Gab e a Lili!","Catch Gab and Lili!","¡Atrapa a Gab y a Lili!"],
+"Brosse tes dents !":["Escova os dentes!","Brush your teeth!","¡Cepíllate los dientes!"],
+"Brosse tes dents":["Escova os dentes","Brush your teeth","Cepíllate los dientes"],
+"Choisis ton dessin !":["Escolhe o teu desenho!","Choose your picture!","¡Elige tu dibujo!"],
+"Je prépare ton dessin…":["Estou a preparar o teu desenho…","Getting your picture ready…","Estoy preparando tu dibujo…"],
+"Autre dessin":["Outro desenho","Another picture","Otro dibujo"],
+"Tout effacer":["Apagar tudo","Erase everything","Borrar todo"],
+"Les fruits":["As frutas","Fruit","Las frutas"],
+"Les légumes":["Os legumes","Vegetables","Las verduras"],
+"Le petit-déjeuner":["O pequeno-almoço","Breakfast","El desayuno"],
+"Petit-déjeuner":["Pequeno-almoço","Breakfast","Desayuno"],
+"Le grand mélange":["A grande mistura","The big mix","La gran mezcla"],
+"La pomme est rouge":["A maçã é vermelha","The apple is red","La manzana es roja"],
+"Bravo, tu as trouvé la paire !":["Muito bem, encontraste o par!","Well done, you found the pair!","¡Muy bien, has encontrado la pareja!"],
+"Manche réussie !":["Ronda conseguida!","Round complete!","¡Ronda conseguida!"],
+"Trouve l'aliment jaune !":["Encontra o alimento amarelo!","Find the yellow food!","¡Encuentra el alimento amarillo!"],
+"Manche suivante ▶":["Ronda seguinte ▶","Next round ▶","Ronda siguiente ▶"],
+"Encore !":["Outra vez!","Again!","¡Otra vez!"],
+"Mets la pomme dans le panier !":["Põe a maçã no cesto!","Put the apple in the basket!","¡Pon la manzana en la cesta!"],
+"Fruits &":["Frutas e","Fruit &","Frutas y"],
+"Légumes":["Legumes","Vegetables","Verduras"],
+"Record :":["Recorde:","Record:","Récord:"],
+"Bravo, champion !":["Muito bem, campeão!","Well done, champion!","¡Muy bien, campeón!"],
+"Record : 0":["Recorde: 0","Record: 0","Récord: 0"],
+"Rejouer ▶":["Jogar outra vez ▶","Play again ▶","Jugar otra vez ▶"],
+"Je commence à avoir sommeil…":["Estou a começar a ficar com sono…","I am starting to feel sleepy…","Empiezo a tener sueño…"],
+"Bravo ! À bientôt !":["Muito bem! Até já!","Well done! See you soon!","¡Muy bien! ¡Hasta pronto!"],
+"C'est l'heure de dormir":["Está na hora de dormir","It's time to sleep","Es hora de dormir"],
+"Bonne nuit…":["Boa noite…","Good night…","Buenas noches…"],
+"Quitter":["Sair","Quit","Salir"],
+"Entrez votre code à 4 chiffres.":["Introduza o seu código de 4 dígitos.","Enter your 4-digit code.","Introduzca su código de 4 dígitos."],
+"Entrez votre code parent actuel pour ouvrir les réglages.":["Introduza o seu código atual para abrir as definições.","Enter your current parent code to open the settings.","Introduzca su código actual para abrir los ajustes."],
+"Annuler":["Cancelar","Cancel","Cancelar"],
+"Session en cours":["Sessão em curso","Session in progress","Sesión en curso"],
+"Temps terminé":["Tempo terminado","Time is up","Tiempo terminado"],
+"Prolonger de 5 minutes":["Prolongar 5 minutos","Extend by 5 minutes","Prolongar 5 minutos"],
+"Reprendre le jeu":["Continuar o jogo","Resume the game","Seguir jugando"],
+"Terminer et revenir aux réglages":["Terminar e voltar às definições","Finish and back to settings","Terminar y volver a los ajustes"],
+"Changez le personnage ou le code parent. Tout est enregistré sur votre compte.":["Mude a personagem ou o código. Tudo fica guardado na sua conta.","Change the character or the parent code. Everything is saved to your account.","Cambie el personaje o el código. Todo se guarda en su cuenta."],
+"Garçon · Gab":["Menino · Gab","Boy · Gab","Niño · Gab"],
+"Fille · Lili":["Menina · Lili","Girl · Lili","Niña · Lili"],
+"Nouveau code parent (laissez vide pour garder l’actuel)":["Novo código (deixe vazio para manter o atual)","New parent code (leave empty to keep the current one)","Nuevo código (déjelo vacío para mantener el actual)"],
+"Confirmez le nouveau code":["Confirme o novo código","Confirm the new code","Confirme el nuevo código"],
+"Enregistrer les réglages":["Guardar as definições","Save settings","Guardar los ajustes"],
+"La voix de Gab et Lili":["A voz do Gab e da Lili","The voice of Gab and Lili","La voz de Gab y Lili"],
+"Recherche d'une voix féminine douce sur cet appareil…":["A procurar a voz gravada neste aparelho…","Looking for the recorded voice on this device…","Buscando la voz grabada en este dispositivo…"],
+"Écouter la voix":["Ouvir a voz","Listen to the voice","Escuchar la voz"],
+"Astuce iPhone : Réglages, Accessibilité, Contenu énoncé, Voix, Français. Une voix Premium ou Améliorée téléchargée sonne encore plus doux.":["A voz é gravada e faz parte da aplicação: a mesma voz feminina suave em todas as línguas, sem a voz robótica do telefone.","The voice is recorded and part of the app: the same soft female voice in every language, never the phone's robotic voice.","La voz está grabada y forma parte de la aplicación: la misma voz femenina suave en todos los idiomas, sin la voz robótica del teléfono."],
+"Tester la fin":["Testar o fim","Test the ending","Probar el final"],
+"Lance une session d'1 minute pour voir le personnage aller dormir en douceur.":["Inicia uma sessão de 1 minuto para ver a personagem ir dormir calmamente.","Start a 1-minute session to see the character go gently to sleep.","Inicia una sesión de 1 minuto para ver al personaje irse a dormir tranquilamente."],
+"Tester la fin : 1 minute":["Testar o fim: 1 minuto","Test the ending: 1 minute","Probar el final: 1 minuto"],
+"Se déconnecter":["Terminar sessão","Log out","Cerrar sesión"],
+"Supprimer mon compte":["Apagar a minha conta","Delete my account","Eliminar mi cuenta"],
+"Suppression définitive de votre compte, de votre profil parent et du personnage enregistré. Cette action est irréversible.":["Apagar definitivamente a sua conta, o seu perfil e a personagem guardada. Esta ação é irreversível.","Permanently delete your account, your parent profile and the saved character. This cannot be undone.","Eliminar definitivamente su cuenta, su perfil y el personaje guardado. Esta acción es irreversible."],
+"Êtes-vous sûr ?":["Tem a certeza?","Are you sure?","¿Está seguro?"],
+"Votre compte et toutes ses données seront supprimés immédiatement. Vous devrez créer un nouveau compte pour réutiliser l'application.":["A sua conta e todos os dados serão apagados imediatamente. Terá de criar uma nova conta para voltar a usar a aplicação.","Your account and all its data will be deleted immediately. You will need a new account to use the app again.","Su cuenta y todos sus datos se eliminarán inmediatamente. Tendrá que crear una cuenta nueva para volver a usar la aplicación."],
+"Oui, supprimer définitivement":["Sim, apagar definitivamente","Yes, delete permanently","Sí, eliminar definitivamente"],
+"Annuler, garder mon compte":["Cancelar, manter a minha conta","Cancel, keep my account","Cancelar, mantener mi cuenta"],
+"On brosse pendant 2 minutes, tout doucement, en petits cercles.":["Escovamos durante 2 minutos, devagarinho, em círculos pequeninos.","We brush for 2 minutes, nice and gently, in little circles.","Cepillamos durante 2 minutos, despacito, en círculos pequeños."],
+"Commencer le brossage":["Começar a escovar","Start brushing","Empezar a cepillar"],
+"Téléchargez l'image, puis imprimez-la depuis votre téléphone ou votre ordinateur, en format A4.":["Toque em Imprimir: a folha de impressão abre diretamente, em A4, sem descarregar nada antes.","Tap Print: the print sheet opens right away, on A4, with no download first.","Toque Imprimir: la hoja de impresión se abre directamente, en A4, sin descargar nada antes."],
+"Télécharger ce coloriage":["Imprimir este desenho","Print this coloring page","Imprimir este dibujo"],
+"Imprimer ce coloriage":["Imprimir este desenho","Print this coloring page","Imprimir este dibujo"],
+"Ajouter à ma sélection":["Juntar à minha seleção","Add to my selection","Añadir a mi selección"],
+"Dans ma sélection (toucher pour retirer)":["Na minha seleção (toque para retirar)","In my selection (tap to remove)","En mi selección (toque para quitar)"],
+"Coloriage en grand":["Desenho em grande","Coloring page, large","Dibujo en grande"],
+"Langue":["Língua","Language","Idioma"],
+"Gab et Lili":["Gab e Lili","Gab and Lili","Gab y Lili"],
+"La langue de l'application, des jeux et de la voix.":["A língua da aplicação, dos jogos e da voz.","The language of the app, the games and the voice.","El idioma de la aplicación, de los juegos y de la voz."],
+"Choisir la langue":["Escolher a língua","Choose the language","Elegir el idioma"],
+"Afficher le mot de passe":["Mostrar a palavra-passe","Show password","Mostrar la contraseña"],
+"Changer garçon ou fille":["Mudar menino ou menina","Change boy or girl","Cambiar niño o niña"],
+"Durée":["Duração","Duration","Duración"],
+"Fin de partie":["Fim do jogo","End of game","Fin del juego"],
+"Fin du temps":["Fim do tempo","End of time","Fin del tiempo"],
+"Gab et Lili endormis sous une couverture":["Gab e Lili a dormir debaixo de um cobertor","Gab and Lili asleep under a blanket","Gab y Lili dormidos bajo una manta"],
+"Gab, petit singe en chemise jean qui salue":["Gab, macaquinho de camisa de ganga a acenar","Gab, little monkey in a denim shirt waving","Gab, monito con camisa vaquera saludando"],
+"Gab, petit singe qui fait coucou":["Gab, macaquinho a acenar","Gab, little monkey waving","Gab, monito saludando"],
+"Garçon ou fille":["Menino ou menina","Boy or girl","Niño o niña"],
+"Jeux":["Jogos","Games","Juegos"],
+"Lili en salopette et Gab qui fait coucou":["Lili de jardineira e Gab a acenar","Lili in overalls and Gab waving","Lili con peto y Gab saludando"],
+"Lili, petite singe en salopette jean qui salue":["Lili, macaquinha de jardineira de ganga a acenar","Lili, little monkey in denim overalls waving","Lili, monita con peto vaquero saludando"],
+"Lili, petite singe qui fait coucou":["Lili, macaquinha a acenar","Lili, little monkey waving","Lili, monita saludando"],
+"Menu parent":["Menu dos pais","Parent menu","Menú de padres"],
+"Nouveau code parent":["Novo código","New parent code","Nuevo código"],
+"Confirmation du nouveau code parent":["Confirmação do novo código","New parent code confirmation","Confirmación del nuevo código"],
+"Ouvrir les coloriages à imprimer":["Abrir os desenhos para imprimir","Open the coloring pages to print","Abrir los dibujos para imprimir"],
+"Petit défi":["Pequeno desafio","Little challenge","Pequeño reto"],
+"Retour":["Voltar","Back","Volver"],
+"Retour au choix du personnage":["Voltar à escolha da personagem","Back to choosing the character","Volver a elegir personaje"],
+"Retour aux jeux":["Voltar aos jogos","Back to the games","Volver a los juegos"],
+"Retour parent":["Voltar, pais","Parent back","Volver, padres"],
+"Retour à l’accueil":["Voltar ao início","Back to home","Volver al inicio"],
+"Temps de brossage restant":["Tempo de escovagem restante","Brushing time left","Tiempo de cepillado restante"],
+"Temps restant":["Tempo restante","Time left","Tiempo restante"],
+"Espace parent : appuyez longuement":["Área dos pais: pressione longamente","Parents area: press and hold","Zona de padres: mantenga pulsado"],
+"Choisir la voix":["Escolher a voz","Choose the voice","Elegir la voz"],
+"Gomme":["Borracha","Eraser","Goma"],
+"Crayon de couleur":["Lápis de cor","Colored pencil","Lápiz de color"],
+"Effacer":["Apagar","Delete","Borrar"],
+"heure":["hora","hour","hora"],
+"min":["min","min","min"],
+"Test de la fin : 1 minute, puis le personnage va dormir.":["Teste do fim: 1 minuto, depois a personagem vai dormir.","Ending test: 1 minute, then the character goes to sleep.","Prueba del final: 1 minuto, luego el personaje se va a dormir."],
+"Bonjour ! On joue ensemble, tout doucement.":["Olá! Vamos brincar juntos, devagarinho.","Hello! Let's play together, nice and gently.","¡Hola! Jugamos juntos, despacito."],
+"À quoi on joue maintenant ?":["A que vamos brincar agora?","What shall we play now?","¿A qué jugamos ahora?"],
+"Touche une zone pour la colorier !":["Toca numa parte para a colorir!","Touch a part to color it in!","¡Toca una parte para colorearla!"],
+"Tous les dessins":["Todos os desenhos","All the pictures","Todos los dibujos"],
+"Idoles pop":["Ídolos pop","Pop idols","Ídolos pop"],
+"Princesses":["Princesas","Princesses","Princesas"],
+"Héros et héroïnes":["Heróis e heroínas","Heroes and heroines","Héroes y heroínas"],
+"Animaux mignons":["Animais fofinhos","Cute animals","Animales bonitos"],
+"Licornes":["Unicórnios","Unicorns","Unicornios"],
+"Dragons gentils":["Dragões bonzinhos","Friendly dragons","Dragones buenos"],
+"Dinosaures":["Dinossauros","Dinosaurs","Dinosaurios"],
+"Mer et sirènes":["Mar e sereias","Sea and mermaids","Mar y sirenas"],
+"Robots":["Robôs","Robots","Robots"],
+"Véhicules":["Veículos","Vehicles","Vehículos"],
+"Espace":["Espaço","Space","Espacio"],
+"Ferme":["Quinta","Farm","Granja"],
+"Nature":["Natureza","Nature","Naturaleza"],
+"Idole pop au micro":["Ídolo pop ao microfone","Pop idol with a microphone","Ídolo pop con micrófono"],
+"Princesse et son oiseau":["Princesa e o seu pássaro","Princess and her bird","Princesa y su pájaro"],
+"Héroïne qui vole":["Heroína a voar","Flying heroine","Heroína que vuela"],
+"Panda roux et son panier":["Panda-vermelho e o seu cesto","Red panda and its basket","Panda rojo y su cesta"],
+"Licorne sur un nuage":["Unicórnio numa nuvem","Unicorn on a cloud","Unicornio en una nube"],
+"Gab et Lili font les courses":["Gab e Lili vão às compras","Gab and Lili go shopping","Gab y Lili van de compras"],
+"Gab et Lili se déguisent":["Gab e Lili disfarçam-se","Gab and Lili dress up","Gab y Lili se disfrazan"],
+"Gab et Lili et les spaghettis":["Gab e Lili e o esparguete","Gab and Lili and the spaghetti","Gab y Lili y los espaguetis"],
+"Gab et Lili dans les feuilles":["Gab e Lili nas folhas","Gab and Lili in the leaves","Gab y Lili entre las hojas"],
+"Gab et Lili dans la salle de bain":["Gab e Lili na casa de banho","Gab and Lili in the bathroom","Gab y Lili en el baño"],
+"Gab et Lili font de la peinture":["Gab e Lili fazem pintura","Gab and Lili paint","Gab y Lili pintan"],
+"Gab et Lili sautent sur le lit":["Gab e Lili saltam na cama","Gab and Lili jump on the bed","Gab y Lili saltan en la cama"],
+"Gab et Lili dans le jardin":["Gab e Lili no jardim","Gab and Lili in the garden","Gab y Lili en el jardín"],
+"Gab et Lili et la pile de livres":["Gab e Lili e a pilha de livros","Gab and Lili and the pile of books","Gab y Lili y la pila de libros"],
+"Gab et Lili et la cabane de coussins":["Gab e Lili e a cabana de almofadas","Gab and Lili and the cushion fort","Gab y Lili y la cabaña de cojines"],
+"Gab et Lili au café":["Gab e Lili no café","Gab and Lili at the café","Gab y Lili en el café"],
+"Gab et Lili font des crêpes":["Gab e Lili fazem crepes","Gab and Lili make pancakes","Gab y Lili hacen crepes"],
+"Gab et Lili au supermarché":["Gab e Lili no supermercado","Gab and Lili at the supermarket","Gab y Lili en el supermercado"],
+"Dragon gentil et ses fleurs":["Dragão bonzinho e as suas flores","Friendly dragon and its flowers","Dragón bueno y sus flores"],
+"Bébé tricératops":["Bebé triceratops","Baby triceratops","Bebé triceratops"],
+"Sirène et l’étoile de mer":["Sereia e a estrela-do-mar","Mermaid and the starfish","Sirena y la estrella de mar"],
+"Robot qui dit bonjour":["Robô que diz olá","Robot saying hello","Robot que dice hola"],
+"Petit camion des courses":["Camioneta das compras","Little grocery truck","Camioncito de la compra"],
+"Petit astronaute et sa planète":["Pequeno astronauta e o seu planeta","Little astronaut and his planet","Pequeño astronauta y su planeta"],
+"Petite vache et son poussin":["Vaquinha e o seu pintainho","Little cow and her chick","Vaquita y su pollito"],
+"Pommier souriant et petit renard":["Macieira sorridente e raposinha","Smiling apple tree and little fox","Manzano sonriente y zorrito"],
+"Tout":["Tudo","All","Todo"],
+"Nouveau":["Novo","New","Nuevo"],
+"Choisi":["Escolhido","Chosen","Elegido"],
+"Choisir":["Escolher","Choose","Elegir"],
+"Aucun coloriage trouvé pour cette recherche.":["Nenhum desenho encontrado para esta procura.","No coloring page found for this search.","Ningún dibujo encontrado para esta búsqueda."],
+"Essayez « licorne », « astronaute » ou « Gab ».":["Experimente «unicórnio», «astronauta» ou «Gab».","Try “unicorn”, “astronaut” or “Gab”.","Pruebe «unicornio», «astronauta» o «Gab»."],
+"Le service de compte ne s’est pas chargé. Réessayez dans un instant.":["O serviço de conta não carregou. Tente outra vez daqui a pouco.","The account service did not load. Please try again in a moment.","El servicio de cuenta no se cargó. Inténtelo de nuevo en un momento."],
+"Entrez une adresse e-mail valide.":["Introduza um endereço de e-mail válido.","Enter a valid email address.","Introduzca una dirección de correo válida."],
+"Le mot de passe doit contenir au moins 6 caractères.":["A palavra-passe deve ter pelo menos 6 caracteres.","The password must be at least 6 characters.","La contraseña debe tener al menos 6 caracteres."],
+"Les deux mots de passe ne sont pas identiques.":["As duas palavras-passe não são iguais.","The two passwords do not match.","Las dos contraseñas no coinciden."],
+"Création du compte…":["A criar a conta…","Creating your account…","Creando su cuenta…"],
+"Connexion…":["A entrar…","Logging in…","Iniciando sesión…"],
+"Compte créé. Connectez-vous pour continuer.":["Conta criada. Entre para continuar.","Account created. Log in to continue.","Cuenta creada. Inicie sesión para continuar."],
+"Connexion impossible. Réessayez.":["Não foi possível entrar. Tente outra vez.","Could not log in. Please try again.","No se pudo iniciar sesión. Inténtelo de nuevo."],
+"E-mail ou mot de passe incorrect.":["E-mail ou palavra-passe incorretos.","Incorrect email or password.","Correo o contraseña incorrectos."],
+"Un compte existe déjà avec cet e-mail. Revenez en arrière puis touchez Se connecter.":["Já existe uma conta com este e-mail. Volte atrás e toque em Entrar.","An account already exists with this email. Go back and tap Log in.","Ya existe una cuenta con este correo. Vuelva atrás y toque Iniciar sesión."],
+"Cette adresse e-mail semble incorrecte.":["Este endereço de e-mail parece incorreto.","This email address looks incorrect.","Esta dirección de correo parece incorrecta."],
+"Trop de tentatives. Attendez un peu puis réessayez.":["Demasiadas tentativas. Espere um pouco e tente outra vez.","Too many attempts. Wait a little and try again.","Demasiados intentos. Espere un poco e inténtelo de nuevo."],
+"Pas de connexion internet. Reconnectez-vous puis réessayez.":["Sem ligação à internet. Volte a ligar-se e tente outra vez.","No internet connection. Reconnect and try again.","Sin conexión a internet. Vuelva a conectarse e inténtelo de nuevo."],
+"Connexion au service de compte impossible. Vérifiez votre connexion puis réessayez.":["Não foi possível ligar ao serviço de conta. Verifique a sua ligação e tente outra vez.","Could not reach the account service. Check your connection and try again.","No se pudo conectar con el servicio de cuenta. Compruebe su conexión e inténtelo de nuevo."],
+"Une erreur est survenue. Réessayez dans un instant.":["Ocorreu um erro. Tente outra vez daqui a pouco.","Something went wrong. Please try again in a moment.","Ha ocurrido un error. Inténtelo de nuevo en un momento."],
+"Impossible de vérifier votre compte. Réessayez.":["Não foi possível verificar a sua conta. Tente outra vez.","Could not verify your account. Please try again.","No se pudo verificar su cuenta. Inténtelo de nuevo."],
+"Impossible de vérifier votre compte. Réessayez dans un instant.":["Não foi possível verificar a sua conta. Tente outra vez daqui a pouco.","Could not verify your account. Please try again in a moment.","No se pudo verificar su cuenta. Inténtelo de nuevo en un momento."],
+"Impossible de charger votre compte. Réessayez dans un instant.":["Não foi possível carregar a sua conta. Tente outra vez daqui a pouco.","Could not load your account. Please try again in a moment.","No se pudo cargar su cuenta. Inténtelo de nuevo en un momento."],
+"Choisissez un code parent à 4 chiffres.":["Escolha um código de 4 dígitos.","Choose a 4-digit parent code.","Elija un código de 4 dígitos."],
+"Les deux codes ne sont pas identiques.":["Os dois códigos não são iguais.","The two codes do not match.","Los dos códigos no coinciden."],
+"Enregistrement…":["A guardar…","Saving…","Guardando…"],
+"Enregistrement impossible. Réessayez dans un instant.":["Não foi possível guardar. Tente outra vez daqui a pouco.","Could not save. Please try again in a moment.","No se pudo guardar. Inténtelo de nuevo en un momento."],
+"Le compagnon n’a pas pu être enregistré. Réessayez dans un instant.":["Não foi possível guardar o companheiro. Tente outra vez daqui a pouco.","The buddy could not be saved. Please try again in a moment.","No se pudo guardar el compañero. Inténtelo de nuevo en un momento."],
+"Le nouveau code doit contenir 4 chiffres.":["O novo código deve ter 4 dígitos.","The new code must have 4 digits.","El nuevo código debe tener 4 dígitos."],
+"Réglages enregistrés.":["Definições guardadas.","Settings saved.","Ajustes guardados."],
+"Déconnexion…":["A terminar sessão…","Logging out…","Cerrando sesión…"],
+"Déconnexion impossible. Réessayez dans un instant.":["Não foi possível terminar sessão. Tente outra vez daqui a pouco.","Could not log out. Please try again in a moment.","No se pudo cerrar sesión. Inténtelo de nuevo en un momento."],
+"Suppression…":["A apagar…","Deleting…","Eliminando…"],
+"Suppression impossible pour le moment. Votre compte n’a pas été supprimé. Réessayez dans un instant, ou écrivez-nous depuis la page support.":["Não foi possível apagar agora. A sua conta não foi apagada. Tente outra vez daqui a pouco ou escreva-nos a partir da página de apoio.","Deletion is not possible right now. Your account has not been deleted. Please try again in a moment, or write to us from the support page.","No se puede eliminar ahora. Su cuenta no se ha eliminado. Inténtelo de nuevo en un momento o escríbanos desde la página de ayuda."],
+"Code incorrect. Réessayez.":["Código incorreto. Tente outra vez.","Incorrect code. Please try again.","Código incorrecto. Inténtelo de nuevo."],
+"Vérification impossible. Réessayez.":["Verificação impossível. Tente outra vez.","Verification impossible. Please try again.","Verificación imposible. Inténtelo de nuevo."],
+"Bravo !":["Muito bem!","Well done!","¡Muy bien!"],
+"Super !":["Fantástico!","Super!","¡Genial!"],
+"Magnifique !":["Magnífico!","Wonderful!","¡Magnífico!"],
+"Tu es très fort !":["És muito esperto!","You are doing great!","¡Lo haces genial!"],
+"Joli travail !":["Bom trabalho!","Great job!","¡Buen trabajo!"],
+"Waouh !":["Uau!","Wow!","¡Guau!"],
+"Hi hi !":["Hi hi!","Hee hee!","¡Ji ji!"],
+"Ça chatouille !":["Faz cócegas!","That tickles!","¡Hace cosquillas!"],
+"Hi hi hi !":["Hi hi hi!","Hee hee hee!","¡Ji ji ji!"],
+"Encore, ça chatouille !":["Outra vez, faz cócegas!","Again, that tickles!","¡Otra vez, hace cosquillas!"],
+"Les fruits ! Retrouve les deux mêmes images !":["As frutas! Encontra as duas imagens iguais!","The fruit! Find the two matching pictures!","¡Las frutas! ¡Encuentra las dos imágenes iguales!"],
+"Les légumes ! Retrouve les deux mêmes images !":["Os legumes! Encontra as duas imagens iguais!","The vegetables! Find the two matching pictures!","¡Las verduras! ¡Encuentra las dos imágenes iguales!"],
+"Le petit-déjeuner ! Retrouve les deux mêmes images !":["O pequeno-almoço! Encontra as duas imagens iguais!","Breakfast! Find the two matching pictures!","¡El desayuno! ¡Encuentra las dos imágenes iguales!"],
+"Le grand mélange ! Retrouve les deux mêmes images !":["A grande mistura! Encontra as duas imagens iguais!","The big mix! Find the two matching pictures!","¡La gran mezcla! ¡Encuentra las dos imágenes iguales!"],
+"Mets les aliments dans le panier !":["Põe os alimentos no cesto!","Put the food in the basket!","¡Pon los alimentos en la cesta!"],
+"Tu as tout réussi !":["Conseguiste tudo!","You did it all!","¡Lo has conseguido todo!"],
+"On recommence, mélangé ! ▶":["Recomeçamos, tudo misturado! ▶","Let's start again, all mixed up! ▶","¡Empezamos otra vez, todo mezclado! ▶"],
+"Bravo, tu as trouvé toutes les paires !":["Muito bem, encontraste todos os pares!","Well done, you found all the pairs!","¡Muy bien, has encontrado todas las parejas!"],
+"Bravo ! Tu as trouvé toutes les paires !":["Muito bem! Encontraste todos os pares!","Well done! You found all the pairs!","¡Muy bien! ¡Has encontrado todas las parejas!"],
+"Essaie encore, tu vas trouver !":["Tenta outra vez, vais conseguir!","Try again, you will find it!","¡Inténtalo otra vez, lo vas a encontrar!"],
+"Lequel est un fruit ?":["Qual é uma fruta?","Which one is a fruit?","¿Cuál es una fruta?"],
+"Lequel est un légume ?":["Qual é um legume?","Which one is a vegetable?","¿Cuál es una verdura?"],
+"Lequel mange-t-on au petit-déjeuner ?":["Qual comemos ao pequeno-almoço?","Which one do we eat for breakfast?","¿Cuál comemos en el desayuno?"],
+"Incroyable, champion !":["Incrível, campeão!","Incredible, champion!","¡Increíble, campeón!"],
+"Bravo, bien joué !":["Muito bem, bem jogado!","Well done, good game!","¡Muy bien, buen juego!"],
+"Nouveau record ! Tu es le champion !":["Novo recorde! És o campeão!","New record! You are the champion!","¡Nuevo récord! ¡Eres el campeón!"],
+"Tape sur Gab et Lili quand ils sortent !":["Toca no Gab e na Lili quando eles aparecerem!","Tap Gab and Lili when they pop up!","¡Toca a Gab y a Lili cuando salgan!"],
+"Tape doucement sur Gab et Lili quand ils sortent des trous !":["Toca devagarinho no Gab e na Lili quando eles saírem dos buracos!","Gently tap Gab and Lili when they pop out of the holes!","¡Toca despacito a Gab y a Lili cuando salgan de los agujeros!"],
+"Le panier est plein, bravo !":["O cesto está cheio, muito bem!","The basket is full, well done!","¡La cesta está llena, muy bien!"],
+"Le panier est plein. Bravo, très bien !":["O cesto está cheio. Muito bem, parabéns!","The basket is full. Well done, great job!","La cesta está llena. ¡Muy bien, enhorabuena!"],
+"Encore un petit peu, je commence à avoir sommeil…":["Mais um bocadinho, estou a começar a ficar com sono…","A little bit more, I am starting to feel sleepy…","Un poquito más, empiezo a tener sueño…"],
+"Encore un petit peu… je commence à avoir sommeil.":["Mais um bocadinho… estou a começar a ficar com sono.","A little bit more… I am starting to feel sleepy.","Un poquito más… empiezo a tener sueño."],
+"Encore un petit peu alors !":["Então mais um bocadinho!","A little bit more then!","¡Un poquito más entonces!"],
+"Haut gauche":["Em cima, à esquerda","Top left","Arriba a la izquierda"],
+"Haut droite":["Em cima, à direita","Top right","Arriba a la derecha"],
+"Bas gauche":["Em baixo, à esquerda","Bottom left","Abajo a la izquierda"],
+"Bas droite":["Em baixo, à direita","Bottom right","Abajo a la derecha"],
+"On commence en haut, à gauche. Petits cercles, tout doux.":["Começamos em cima, à esquerda. Círculos pequeninos, devagarinho.","We start at the top, on the left. Little circles, nice and gently.","Empezamos arriba, a la izquierda. Círculos pequeños, despacito."],
+"Bravo ! Maintenant en haut, à droite.":["Muito bem! Agora em cima, à direita.","Well done! Now at the top, on the right.","¡Muy bien! Ahora arriba, a la derecha."],
+"Super ! On descend en bas, à gauche.":["Fantástico! Descemos em baixo, à esquerda.","Super! We go down to the bottom, on the left.","¡Genial! Bajamos abajo, a la izquierda."],
+"Presque fini ! En bas, à droite, tout doucement.":["Quase a acabar! Em baixo, à direita, devagarinho.","Almost finished! At the bottom, on the right, nice and gently.","¡Casi terminamos! Abajo, a la derecha, despacito."],
+"En haut, à gauche. Doucement.":["Em cima, à esquerda. Devagarinho.","At the top, on the left. Gently.","Arriba, a la izquierda. Despacito."],
+"Bravo ! En haut, à droite.":["Muito bem! Em cima, à direita.","Well done! At the top, on the right.","¡Muy bien! Arriba, a la derecha."],
+"En bas, à gauche.":["Em baixo, à esquerda.","At the bottom, on the left.","Abajo, a la izquierda."],
+"En bas, à droite. Presque fini !":["Em baixo, à direita. Quase a acabar!","At the bottom, on the right. Almost finished!","Abajo, a la derecha. ¡Casi terminamos!"],
+"Bravo ! Tes dents brillent comme des étoiles !":["Muito bem! Os teus dentes brilham como estrelas!","Well done! Your teeth shine like stars!","¡Muy bien! ¡Tus dientes brillan como estrellas!"],
+"Encore une fois":["Outra vez","Once more","Otra vez"],
+"Reprendre":["Continuar","Resume","Seguir"],
+"Pause":["Pausa","Pause","Pausa"],
+"Petite pause. On reprend quand tu es prêt.":["Pequena pausa. Continuamos quando estiveres pronto.","Little break. We will carry on when you are ready.","Pequeña pausa. Seguimos cuando estés listo."],
+"Préparation de l'impression…":["A preparar a impressão…","Preparing to print…","Preparando la impresión…"],
+"Impression prête : touchez encore pour ouvrir.":["Impressão pronta: toque outra vez para abrir.","Ready to print: tap again to open.","Impresión lista: toque otra vez para abrir."],
+"Imprimer / partager le PDF":["Imprimir / partilhar o PDF","Print / share the PDF","Imprimir / compartir el PDF"],
+"Voix féminine douce enregistrée, dans la langue choisie.":["Voz feminina suave gravada, na língua escolhida.","Soft recorded female voice, in the chosen language.","Voz femenina suave grabada, en el idioma elegido."],
+"Français":["Français","Français","Français"],
+"Premium":["Premium","Premium","Premium"],
+"Naturelle":["Natural","Natural","Natural"],
+"Améliorée":["Melhorada","Enhanced","Mejorada"],
+"Voix":["Voz","Voice","Voz"],
+"Pomme":["Maçã","Apple","Manzana"],
+"La pomme est rouge":["A maçã é vermelha","The apple is red","La manzana es roja"],
+"La pomme est rouge ! Bravo, très bien !":["A maçã é vermelha! Muito bem, parabéns!","The apple is red! Well done, great job!","¡La manzana es roja! ¡Muy bien, enhorabuena!"],
+"Oui ! La pomme est rouge !":["Sim! A maçã é vermelha!","Yes! The apple is red!","¡Sí! ¡La manzana es roja!"],
+"Banane":["Banana","Banana","Plátano"],
+"La banane est jaune":["A banana é amarela","The banana is yellow","El plátano es amarillo"],
+"La banane est jaune ! Bravo, très bien !":["A banana é amarela! Muito bem, parabéns!","The banana is yellow! Well done, great job!","¡El plátano es amarillo! ¡Muy bien, enhorabuena!"],
+"Oui ! La banane est jaune !":["Sim! A banana é amarela!","Yes! The banana is yellow!","¡Sí! ¡El plátano es amarillo!"],
+"Orange":["Laranja","Orange","Naranja"],
+"L'orange est orange":["A laranja é cor de laranja","The orange is orange","La naranja es naranja"],
+"L'orange est orange ! Bravo, très bien !":["A laranja é cor de laranja! Muito bem, parabéns!","The orange is orange! Well done, great job!","¡La naranja es naranja! ¡Muy bien, enhorabuena!"],
+"Oui ! L'orange est orange !":["Sim! A laranja é cor de laranja!","Yes! The orange is orange!","¡Sí! ¡La naranja es naranja!"],
+"Fraise":["Morango","Strawberry","Fresa"],
+"La fraise est rouge":["O morango é vermelho","The strawberry is red","La fresa es roja"],
+"La fraise est rouge ! Bravo, très bien !":["O morango é vermelho! Muito bem, parabéns!","The strawberry is red! Well done, great job!","¡La fresa es roja! ¡Muy bien, enhorabuena!"],
+"Oui ! La fraise est rouge !":["Sim! O morango é vermelho!","Yes! The strawberry is red!","¡Sí! ¡La fresa es roja!"],
+"Poire":["Pera","Pear","Pera"],
+"La poire est verte":["A pera é verde","The pear is green","La pera es verde"],
+"La poire est verte ! Bravo, très bien !":["A pera é verde! Muito bem, parabéns!","The pear is green! Well done, great job!","¡La pera es verde! ¡Muy bien, enhorabuena!"],
+"Oui ! La poire est verte !":["Sim! A pera é verde!","Yes! The pear is green!","¡Sí! ¡La pera es verde!"],
+"Citron":["Limão","Lemon","Limón"],
+"Le citron est jaune":["O limão é amarelo","The lemon is yellow","El limón es amarillo"],
+"Le citron est jaune ! Bravo, très bien !":["O limão é amarelo! Muito bem, parabéns!","The lemon is yellow! Well done, great job!","¡El limón es amarillo! ¡Muy bien, enhorabuena!"],
+"Oui ! Le citron est jaune !":["Sim! O limão é amarelo!","Yes! The lemon is yellow!","¡Sí! ¡El limón es amarillo!"],
+"Raisin":["Uva","Grape","Uva"],
+"Le raisin est violet":["A uva é roxa","The grape is purple","La uva es morada"],
+"Le raisin est violet ! Bravo, très bien !":["A uva é roxa! Muito bem, parabéns!","The grape is purple! Well done, great job!","¡La uva es morada! ¡Muy bien, enhorabuena!"],
+"Oui ! Le raisin est violet !":["Sim! A uva é roxa!","Yes! The grape is purple!","¡Sí! ¡La uva es morada!"],
+"Pêche":["Pêssego","Peach","Melocotón"],
+"La pêche est orange":["O pêssego é cor de laranja","The peach is orange","El melocotón es naranja"],
+"La pêche est orange ! Bravo, très bien !":["O pêssego é cor de laranja! Muito bem, parabéns!","The peach is orange! Well done, great job!","¡El melocotón es naranja! ¡Muy bien, enhorabuena!"],
+"Oui ! La pêche est orange !":["Sim! O pêssego é cor de laranja!","Yes! The peach is orange!","¡Sí! ¡El melocotón es naranja!"],
+"Carotte":["Cenoura","Carrot","Zanahoria"],
+"La carotte est orange":["A cenoura é cor de laranja","The carrot is orange","La zanahoria es naranja"],
+"La carotte est orange ! Bravo, très bien !":["A cenoura é cor de laranja! Muito bem, parabéns!","The carrot is orange! Well done, great job!","¡La zanahoria es naranja! ¡Muy bien, enhorabuena!"],
+"Oui ! La carotte est orange !":["Sim! A cenoura é cor de laranja!","Yes! The carrot is orange!","¡Sí! ¡La zanahoria es naranja!"],
+"Tomate":["Tomate","Tomato","Tomate"],
+"La tomate est rouge":["O tomate é vermelho","The tomato is red","El tomate es rojo"],
+"La tomate est rouge ! Bravo, très bien !":["O tomate é vermelho! Muito bem, parabéns!","The tomato is red! Well done, great job!","¡El tomate es rojo! ¡Muy bien, enhorabuena!"],
+"Oui ! La tomate est rouge !":["Sim! O tomate é vermelho!","Yes! The tomato is red!","¡Sí! ¡El tomate es rojo!"],
+"Brocoli":["Brócolos","Broccoli","Brócoli"],
+"Le brocoli est vert":["Os brócolos são verdes","The broccoli is green","El brócoli es verde"],
+"Le brocoli est vert ! Bravo, très bien !":["Os brócolos são verdes! Muito bem, parabéns!","The broccoli is green! Well done, great job!","¡El brócoli es verde! ¡Muy bien, enhorabuena!"],
+"Oui ! Le brocoli est vert !":["Sim! Os brócolos são verdes!","Yes! The broccoli is green!","¡Sí! ¡El brócoli es verde!"],
+"Concombre":["Pepino","Cucumber","Pepino"],
+"Le concombre est vert":["O pepino é verde","The cucumber is green","El pepino es verde"],
+"Le concombre est vert ! Bravo, très bien !":["O pepino é verde! Muito bem, parabéns!","The cucumber is green! Well done, great job!","¡El pepino es verde! ¡Muy bien, enhorabuena!"],
+"Oui ! Le concombre est vert !":["Sim! O pepino é verde!","Yes! The cucumber is green!","¡Sí! ¡El pepino es verde!"],
+"Champignon":["Cogumelo","Mushroom","Champiñón"],
+"Le champignon est rouge et blanc":["O cogumelo é vermelho e branco","The mushroom is red and white","El champiñón es rojo y blanco"],
+"Le champignon est rouge et blanc ! Bravo, très bien !":["O cogumelo é vermelho e branco! Muito bem, parabéns!","The mushroom is red and white! Well done, great job!","¡El champiñón es rojo y blanco! ¡Muy bien, enhorabuena!"],
+"Oui ! Le champignon est rouge et blanc !":["Sim! O cogumelo é vermelho e branco!","Yes! The mushroom is red and white!","¡Sí! ¡El champiñón es rojo y blanco!"],
+"Courgette":["Curgete","Courgette","Calabacín"],
+"La courgette est verte":["A curgete é verde","The courgette is green","El calabacín es verde"],
+"La courgette est verte ! Bravo, très bien !":["A curgete é verde! Muito bem, parabéns!","The courgette is green! Well done, great job!","¡El calabacín es verde! ¡Muy bien, enhorabuena!"],
+"Oui ! La courgette est verte !":["Sim! A curgete é verde!","Yes! The courgette is green!","¡Sí! ¡El calabacín es verde!"],
+"Lait":["Leite","Milk","Leche"],
+"Le lait est blanc":["O leite é branco","The milk is white","La leche es blanca"],
+"Le lait est blanc ! Bravo, très bien !":["O leite é branco! Muito bem, parabéns!","The milk is white! Well done, great job!","¡La leche es blanca! ¡Muy bien, enhorabuena!"],
+"Oui ! Le lait est blanc !":["Sim! O leite é branco!","Yes! The milk is white!","¡Sí! ¡La leche es blanca!"],
+"Pain":["Pão","Bread","Pan"],
+"Le pain est doré":["O pão é dourado","The bread is golden","El pan es dorado"],
+"Le pain est doré ! Bravo, très bien !":["O pão é dourado! Muito bem, parabéns!","The bread is golden! Well done, great job!","¡El pan es dorado! ¡Muy bien, enhorabuena!"],
+"Oui ! Le pain est doré !":["Sim! O pão é dourado!","Yes! The bread is golden!","¡Sí! ¡El pan es dorado!"],
+"Cookie":["Bolacha","Cookie","Galleta"],
+"Le cookie est marron":["A bolacha é castanha","The cookie is brown","La galleta es marrón"],
+"Le cookie est marron ! Bravo, très bien !":["A bolacha é castanha! Muito bem, parabéns!","The cookie is brown! Well done, great job!","¡La galleta es marrón! ¡Muy bien, enhorabuena!"],
+"Oui ! Le cookie est marron !":["Sim! A bolacha é castanha!","Yes! The cookie is brown!","¡Sí! ¡La galleta es marrón!"],
+"Croissant":["Croissant","Croissant","Cruasán"],
+"Le croissant est doré":["O croissant é dourado","The croissant is golden","El cruasán es dorado"],
+"Le croissant est doré ! Bravo, très bien !":["O croissant é dourado! Muito bem, parabéns!","The croissant is golden! Well done, great job!","¡El cruasán es dorado! ¡Muy bien, enhorabuena!"],
+"Oui ! Le croissant est doré !":["Sim! O croissant é dourado!","Yes! The croissant is golden!","¡Sí! ¡El cruasán es dorado!"],
+"Œuf":["Ovo","Egg","Huevo"],
+"L'œuf est jaune et blanc":["O ovo é amarelo e branco","The egg is yellow and white","El huevo es amarillo y blanco"],
+"L'œuf est jaune et blanc ! Bravo, très bien !":["O ovo é amarelo e branco! Muito bem, parabéns!","The egg is yellow and white! Well done, great job!","¡El huevo es amarillo y blanco! ¡Muy bien, enhorabuena!"],
+"Oui ! L'œuf est jaune et blanc !":["Sim! O ovo é amarelo e branco!","Yes! The egg is yellow and white!","¡Sí! ¡El huevo es amarillo y blanco!"],
+"Fromage":["Queijo","Cheese","Queso"],
+"Le fromage est jaune":["O queijo é amarelo","The cheese is yellow","El queso es amarillo"],
+"Le fromage est jaune ! Bravo, très bien !":["O queijo é amarelo! Muito bem, parabéns!","The cheese is yellow! Well done, great job!","¡El queso es amarillo! ¡Muy bien, enhorabuena!"],
+"Oui ! Le fromage est jaune !":["Sim! O queijo é amarelo!","Yes! The cheese is yellow!","¡Sí! ¡El queso es amarillo!"],
+"Touche la pomme !":["Toca na maçã!","Touch the apple!","¡Toca la manzana!"],
+"Mets la pomme dans le panier !":["Põe a maçã no cesto!","Put the apple in the basket!","¡Pon la manzana en la cesta!"],
+"Mets la pomme dans le panier, tout doucement.":["Põe a maçã no cesto, devagarinho.","Put the apple in the basket, nice and gently.","Pon la manzana en la cesta, despacito."],
+"Trouve la pomme et mets-la dans le panier !":["Encontra a maçã e põe-na no cesto!","Find the apple and put it in the basket!","¡Encuentra la manzana y ponla en la cesta!"],
+"Trouve la pomme et mets-le dans le panier !":["Encontra a maçã e põe-na no cesto!","Find the apple and put it in the basket!","¡Encuentra la manzana y ponla en la cesta!"],
+"Trouve la pomme et mets-les dans le panier !":["Encontra a maçã e põe-na no cesto!","Find the apple and put it in the basket!","¡Encuentra la manzana y ponla en la cesta!"],
+"Touche les bananes !":["Toca nas bananas!","Touch the bananas!","¡Toca los plátanos!"],
+"Mets les bananes dans le panier !":["Põe as bananas no cesto!","Put the bananas in the basket!","¡Pon los plátanos en la cesta!"],
+"Mets les bananes dans le panier, tout doucement.":["Põe as bananas no cesto, devagarinho.","Put the bananas in the basket, nice and gently.","Pon los plátanos en la cesta, despacito."],
+"Trouve les bananes et mets-la dans le panier !":["Encontra as bananas e põe-nas no cesto!","Find the bananas and put them in the basket!","¡Encuentra los plátanos y ponlos en la cesta!"],
+"Trouve les bananes et mets-le dans le panier !":["Encontra as bananas e põe-nas no cesto!","Find the bananas and put them in the basket!","¡Encuentra los plátanos y ponlos en la cesta!"],
+"Trouve les bananes et mets-les dans le panier !":["Encontra as bananas e põe-nas no cesto!","Find the bananas and put them in the basket!","¡Encuentra los plátanos y ponlos en la cesta!"],
+"Touche la carotte !":["Toca na cenoura!","Touch the carrot!","¡Toca la zanahoria!"],
+"Mets la carotte dans le panier !":["Põe a cenoura no cesto!","Put the carrot in the basket!","¡Pon la zanahoria en la cesta!"],
+"Mets la carotte dans le panier, tout doucement.":["Põe a cenoura no cesto, devagarinho.","Put the carrot in the basket, nice and gently.","Pon la zanahoria en la cesta, despacito."],
+"Trouve la carotte et mets-la dans le panier !":["Encontra a cenoura e põe-na no cesto!","Find the carrot and put it in the basket!","¡Encuentra la zanahoria y ponla en la cesta!"],
+"Trouve la carotte et mets-le dans le panier !":["Encontra a cenoura e põe-na no cesto!","Find the carrot and put it in the basket!","¡Encuentra la zanahoria y ponla en la cesta!"],
+"Trouve la carotte et mets-les dans le panier !":["Encontra a cenoura e põe-na no cesto!","Find the carrot and put it in the basket!","¡Encuentra la zanahoria y ponla en la cesta!"],
+"Touche l'orange !":["Toca na laranja!","Touch the orange!","¡Toca la naranja!"],
+"Mets l'orange dans le panier !":["Põe a laranja no cesto!","Put the orange in the basket!","¡Pon la naranja en la cesta!"],
+"Mets l'orange dans le panier, tout doucement.":["Põe a laranja no cesto, devagarinho.","Put the orange in the basket, nice and gently.","Pon la naranja en la cesta, despacito."],
+"Trouve l'orange et mets-la dans le panier !":["Encontra a laranja e põe-na no cesto!","Find the orange and put it in the basket!","¡Encuentra la naranja y ponla en la cesta!"],
+"Trouve l'orange et mets-le dans le panier !":["Encontra a laranja e põe-na no cesto!","Find the orange and put it in the basket!","¡Encuentra la naranja y ponla en la cesta!"],
+"Trouve l'orange et mets-les dans le panier !":["Encontra a laranja e põe-na no cesto!","Find the orange and put it in the basket!","¡Encuentra la naranja y ponla en la cesta!"],
+"Touche la tomate !":["Toca no tomate!","Touch the tomato!","¡Toca el tomate!"],
+"Mets la tomate dans le panier !":["Põe o tomate no cesto!","Put the tomato in the basket!","¡Pon el tomate en la cesta!"],
+"Mets la tomate dans le panier, tout doucement.":["Põe o tomate no cesto, devagarinho.","Put the tomato in the basket, nice and gently.","Pon el tomate en la cesta, despacito."],
+"Trouve la tomate et mets-la dans le panier !":["Encontra o tomate e põe-no no cesto!","Find the tomato and put it in the basket!","¡Encuentra el tomate y ponlo en la cesta!"],
+"Trouve la tomate et mets-le dans le panier !":["Encontra o tomate e põe-no no cesto!","Find the tomato and put it in the basket!","¡Encuentra el tomate y ponlo en la cesta!"],
+"Trouve la tomate et mets-les dans le panier !":["Encontra o tomate e põe-no no cesto!","Find the tomato and put it in the basket!","¡Encuentra el tomate y ponlo en la cesta!"],
+"Touche le pain !":["Toca no pão!","Touch the bread!","¡Toca el pan!"],
+"Mets le pain dans le panier !":["Põe o pão no cesto!","Put the bread in the basket!","¡Pon el pan en la cesta!"],
+"Mets le pain dans le panier, tout doucement.":["Põe o pão no cesto, devagarinho.","Put the bread in the basket, nice and gently.","Pon el pan en la cesta, despacito."],
+"Trouve le pain et mets-la dans le panier !":["Encontra o pão e põe-no no cesto!","Find the bread and put it in the basket!","¡Encuentra el pan y ponlo en la cesta!"],
+"Trouve le pain et mets-le dans le panier !":["Encontra o pão e põe-no no cesto!","Find the bread and put it in the basket!","¡Encuentra el pan y ponlo en la cesta!"],
+"Trouve le pain et mets-les dans le panier !":["Encontra o pão e põe-no no cesto!","Find the bread and put it in the basket!","¡Encuentra el pan y ponlo en la cesta!"],
+"Touche la fraise !":["Toca no morango!","Touch the strawberry!","¡Toca la fresa!"],
+"Mets la fraise dans le panier !":["Põe o morango no cesto!","Put the strawberry in the basket!","¡Pon la fresa en la cesta!"],
+"Mets la fraise dans le panier, tout doucement.":["Põe o morango no cesto, devagarinho.","Put the strawberry in the basket, nice and gently.","Pon la fresa en la cesta, despacito."],
+"Trouve la fraise et mets-la dans le panier !":["Encontra o morango e põe-no no cesto!","Find the strawberry and put it in the basket!","¡Encuentra la fresa y ponla en la cesta!"],
+"Trouve la fraise et mets-le dans le panier !":["Encontra o morango e põe-no no cesto!","Find the strawberry and put it in the basket!","¡Encuentra la fresa y ponla en la cesta!"],
+"Trouve la fraise et mets-les dans le panier !":["Encontra o morango e põe-no no cesto!","Find the strawberry and put it in the basket!","¡Encuentra la fresa y ponla en la cesta!"],
+"Touche le brocoli !":["Toca nos brócolos!","Touch the broccoli!","¡Toca el brócoli!"],
+"Mets le brocoli dans le panier !":["Põe os brócolos no cesto!","Put the broccoli in the basket!","¡Pon el brócoli en la cesta!"],
+"Mets le brocoli dans le panier, tout doucement.":["Põe os brócolos no cesto, devagarinho.","Put the broccoli in the basket, nice and gently.","Pon el brócoli en la cesta, despacito."],
+"Trouve le brocoli et mets-la dans le panier !":["Encontra os brócolos e põe-nos no cesto!","Find the broccoli and put it in the basket!","¡Encuentra el brócoli y ponlo en la cesta!"],
+"Trouve le brocoli et mets-le dans le panier !":["Encontra os brócolos e põe-nos no cesto!","Find the broccoli and put it in the basket!","¡Encuentra el brócoli y ponlo en la cesta!"],
+"Trouve le brocoli et mets-les dans le panier !":["Encontra os brócolos e põe-nos no cesto!","Find the broccoli and put it in the basket!","¡Encuentra el brócoli y ponlo en la cesta!"],
+"Trouve l'aliment rouge !":["Encontra o alimento vermelho!","Find the red food!","¡Encuentra el alimento rojo!"],
+"Trouve l’aliment rouge !":["Encontra o alimento vermelho!","Find the red food!","¡Encuentra el alimento rojo!"],
+"Trouve l'aliment jaune !":["Encontra o alimento amarelo!","Find the yellow food!","¡Encuentra el alimento amarillo!"],
+"Trouve l’aliment jaune !":["Encontra o alimento amarelo!","Find the yellow food!","¡Encuentra el alimento amarillo!"],
+"Trouve l'aliment orange !":["Encontra o alimento cor de laranja!","Find the orange food!","¡Encuentra el alimento naranja!"],
+"Trouve l’aliment orange !":["Encontra o alimento cor de laranja!","Find the orange food!","¡Encuentra el alimento naranja!"],
+"Trouve l'aliment verte !":["Encontra o alimento verde!","Find the green food!","¡Encuentra el alimento verde!"],
+"Trouve l’aliment verte !":["Encontra o alimento verde!","Find the green food!","¡Encuentra el alimento verde!"],
+"Trouve l'aliment vert !":["Encontra o alimento verde!","Find the green food!","¡Encuentra el alimento verde!"],
+"Trouve l’aliment vert !":["Encontra o alimento verde!","Find the green food!","¡Encuentra el alimento verde!"],
+"Trouve l'aliment violet !":["Encontra o alimento roxo!","Find the purple food!","¡Encuentra el alimento morado!"],
+"Trouve l’aliment violet !":["Encontra o alimento roxo!","Find the purple food!","¡Encuentra el alimento morado!"],
+"Trouve l'aliment blanc !":["Encontra o alimento branco!","Find the white food!","¡Encuentra el alimento blanco!"],
+"Trouve l’aliment blanc !":["Encontra o alimento branco!","Find the white food!","¡Encuentra el alimento blanco!"],
+"Trouve l'aliment doré !":["Encontra o alimento dourado!","Find the golden food!","¡Encuentra el alimento dorado!"],
+"Trouve l’aliment doré !":["Encontra o alimento dourado!","Find the golden food!","¡Encuentra el alimento dorado!"],
+"Trouve l'aliment marron !":["Encontra o alimento castanho!","Find the brown food!","¡Encuentra el alimento marrón!"],
+"Trouve l’aliment marron !":["Encontra o alimento castanho!","Find the brown food!","¡Encuentra el alimento marrón!"],
+
+"Casse pas les courses : le parent choisit un temps, l’enfant colorie et joue calmement avec Gab ou Lili, puis le personnage va dormir en douceur.":["Casse pas les courses: o pai ou a mãe escolhe um tempo, a criança colore e brinca calmamente com o Gab ou a Lili, e depois a personagem vai dormir.","Casse pas les courses: the parent chooses a time, the child colors and plays calmly with Gab or Lili, then the character goes gently to sleep.","Casse pas les courses: el padre o la madre elige un tiempo, el niño colorea y juega tranquilamente con Gab o Lili, y luego el personaje se va a dormir."],
+"26 coloriages à imprimer en A4 pour la maison, sans écran : des dessins aux traits fins, simples et doux, et les scènes de Gab et Lili. Touchez un dessin pour le voir en grand, choisissez-en plusieurs et imprimez le livret.":["26 desenhos para imprimir em A4 em casa, sem ecrã: desenhos de traços finos, simples e suaves, e as cenas do Gab e da Lili. Toque num desenho para o ver em grande, escolha vários e imprima o livrinho.","26 coloring pages to print on A4 at home, screen-free: fine-line, simple, gentle drawings, plus Gab and Lili scenes. Tap a drawing to see it big, choose several and print the booklet.","26 dibujos para imprimir en A4 en casa, sin pantalla: dibujos de trazos finos, simples y suaves, y las escenas de Gab y Lili. Toque un dibujo para verlo en grande, elija varios e imprima el librito."],
+"Le livret s'ouvre directement pour imprimer : un dessin par page A4, fond blanc, sans l'application autour.":["O livrinho abre diretamente para imprimir: um desenho por página A4, fundo branco, sem a aplicação à volta.","The booklet opens straight to print: one drawing per A4 page, white background, without the app around it.","El librito se abre directamente para imprimir: un dibujo por página A4, fondo blanco, sin la aplicación alrededor."],
+"Chaque dessin peut aussi s'imprimer seul, en A4, avec le bouton imprimante de sa carte.":["Cada desenho também pode ser impresso sozinho, em A4, com o botão da impressora no seu cartão.","Each drawing can also be printed on its own, on A4, with the printer button on its card.","Cada dibujo también puede imprimirse solo, en A4, con el botón de impresora de su tarjeta."],
+"Touchez Imprimer : la feuille d'impression s'ouvre directement, en A4, sans téléchargement préalable.":["Toque em Imprimir: a folha de impressão abre diretamente, em A4, sem descarregar nada antes.","Tap Print: the print sheet opens right away, on A4, with no download first.","Toque Imprimir: la hoja de impresión se abre directamente, en A4, sin descargar nada antes."],
+};
+/* ===== Version 1.0.7 : multilingue FR PT EN ES + voix enregistrée =====
+   Langue détectée de l'appareil au premier lancement, choix parent
+   enregistré sur l'appareil (localStorage cplc-lang, ?lang= prioritaire
+   pour les tests). Toute l'interface est traduite depuis les textes
+   français d'origine, y compris les textes dynamiques des jeux.
+   La voix est enregistrée (assets/voix-<lang>-<phrase>.mp3, voix
+   féminine chaude validée par Franck) : plus aucune synthèse vocale
+   du téléphone, silence propre si une phrase est absente. */
+(function(){
+"use strict";
+var LANGS=["fr","pt","en","es"];
+var LANG_IDX={pt:0,en:1,es:2};
+var LANG_NAMES={fr:"Français",pt:"Português",en:"English",es:"Español"};
+var lang="fr";
+try{
+  var q=new URLSearchParams(location.search).get("lang");
+  var saved=window.localStorage.getItem("cplc-lang");
+  var cand=(q||saved||"").toLowerCase().slice(0,2);
+  if(LANGS.indexOf(cand)>=0) lang=cand;
+  else{
+    var navs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"fr"];
+    lang="en";
+    for(var i=0;i<navs.length;i++){
+      var c=String(navs[i]||"").toLowerCase().slice(0,2);
+      if(LANGS.indexOf(c)>=0){ lang=c; break; }
+    }
+  }
+  if(q&&LANGS.indexOf(q.toLowerCase().slice(0,2))>=0)
+    window.localStorage.setItem("cplc-lang",lang);
+}catch(e){}
+document.documentElement.lang=lang==="pt"?"pt-PT":lang==="es"?"es-ES":lang==="en"?"en": "fr";
+window.__cplcLang=function(){return lang;};
+
+/* ---- Traduction d'une chaîne française ---- */
+var FOOD_BY_NAME={};
+[["pomme","Pomme","Maçã","Apple","Manzana"],["banane","Banane","Banana","Banana","Plátano"],
+["orange","Orange","Laranja","Orange","Naranja"],["fraise","Fraise","Morango","Strawberry","Fresa"],
+["poire","Poire","Pera","Pear","Pera"],["citron","Citron","Limão","Lemon","Limón"],
+["raisin","Raisin","Uva","Grape","Uva"],["peche","Pêche","Pêssego","Peach","Melocotón"],
+["carotte","Carotte","Cenoura","Carrot","Zanahoria"],["tomate","Tomate","Tomate","Tomato","Tomate"],
+["brocoli","Brocoli","Brócolos","Broccoli","Brócoli"],["concombre","Concombre","Pepino","Cucumber","Pepino"],
+["champignon","Champignon","Cogumelo","Mushroom","Champiñón"],["courgette","Courgette","Curgete","Courgette","Calabacín"],
+["lait","Lait","Leite","Milk","Leche"],["pain","Pain","Pão","Bread","Pan"],
+["cookie","Cookie","Bolacha","Cookie","Galleta"],["croissant","Croissant","Croissant","Croissant","Cruasán"],
+["oeuf","Œuf","Ovo","Egg","Huevo"],["fromage","Fromage","Queijo","Cheese","Queso"]
+].forEach(function(f){ FOOD_BY_NAME[f[1].toLowerCase()]=f; });
+function foodName(frName){
+  var f=FOOD_BY_NAME[String(frName||"").toLowerCase()];
+  if(!f) return frName;
+  return lang==="pt"?f[2]:lang==="en"?f[3]:lang==="es"?f[4]:f[1];
+}
+function pick(pt,en,es){ return lang==="pt"?pt:lang==="en"?en:es; }
+var PATTERNS=[
+ [/^(\d+) coloriages à imprimer$/,function(m){return pick(m[1]+" desenhos para imprimir",m[1]+" coloring pages to print",m[1]+" dibujos para imprimir");}],
+ [/^(\d+) coloriages exclusifs à imprimer$/,function(m){return pick(m[1]+" desenhos exclusivos para imprimir",m[1]+" exclusive coloring pages to print",m[1]+" dibujos exclusivos para imprimir");}],
+ [/^(\d+) coloriages? choisi(s?)$/,function(m){return pick(m[1]+" desenho"+(m[1]==="1"?"":"s")+" escolhido"+(m[1]==="1"?"":"s"),m[1]+" coloring page"+(m[1]==="1"?"":"s")+" chosen",m[1]+" dibujo"+(m[1]==="1"?"":"s")+" elegido"+(m[1]==="1"?"":"s")); }],
+ [/^(\d+) coloriages? dans toute la bibliothèque · (\d+) affichés?$/,function(m){return pick(m[1]+" desenhos em toda a biblioteca · "+m[2]+" mostrados",m[1]+" coloring pages in the whole library · "+m[2]+" shown",m[1]+" dibujos en toda la biblioteca · "+m[2]+" mostrados");}],
+ [/^(\d+) coloriages? dans ce thème · (\d+) affichés?$/,function(m){return pick(m[1]+" desenhos neste tema · "+m[2]+" mostrados",m[1]+" coloring pages in this theme · "+m[2]+" shown",m[1]+" dibujos en este tema · "+m[2]+" mostrados");}],
+ [/^Voir plus de coloriages \((\d+) restants\)$/,function(m){return pick("Ver mais desenhos ("+m[1]+" restantes)","See more coloring pages ("+m[1]+" left)","Ver más dibujos ("+m[1]+" restantes)");}],
+ [/^Manche (\d+) · (.+)$/,function(m){return pick("Ronda "+m[1]+" · ","Round "+m[1]+" · ","Ronda "+m[1]+" · ")+translate(m[2]);}],
+ [/^Manche (\d+) réussie !$/,function(m){return pick("Ronda "+m[1]+" conseguida!","Round "+m[1]+" complete!","¡Ronda "+m[1]+" conseguida!");}],
+ [/^(Gab|Lili) dit : bravo, paire trouvée !$/,function(m){return pick(m[1]+" diz: muito bem, par encontrado!",m[1]+" says: well done, pair found!","¡"+m[1]+" dice: muy bien, pareja encontrada!");}],
+ [/^Petit défi : (.+)$/,function(m){return pick("Pequeno desafio: ","Little challenge: ","Pequeño reto: ")+translate(m[1]);}],
+ [/^Bravo ! Petit défi : (.+)$/,function(m){return pick("Muito bem! Pequeno desafio: ","Well done! Little challenge: ","¡Muy bien! Pequeño reto: ")+translate(m[1]);}],
+ [/^Bravo ! Petit défi, écoute bien\. (.+)$/,function(m){return pick("Muito bem! Pequeno desafio, ouve bem. ","Well done! Little challenge, listen carefully. ","¡Muy bien! Pequeño reto, escucha bien. ")+translate(m[1]);}],
+ [/^Combien de (.+)s vois-tu \?$/,function(m){var n=foodName(m[1]);return pick("Quantas "+n.toLowerCase()+" vês?","How many "+n.toLowerCase()+" can you see?","¿Cuántas "+n.toLowerCase()+" ves?");}],
+ [/^Oui, il y en a (\d+) ! Tu sais compter !$/,function(m){return pick("Sim, há "+m[1]+"! Sabes contar!","Yes, there are "+m[1]+"! You can count!","¡Sí, hay "+m[1]+"! ¡Sabes contar!");}],
+ [/^Où est (.+) \?$/,function(m){var n=foodName(m[1]);return pick("Onde está "+n.toLowerCase()+"?","Where is the "+n.toLowerCase()+"?","¿Dónde está "+n.toLowerCase()+"?");}],
+ [/^Salut, moi c'est (Gab|Lili) ! On joue ensemble \?$/,function(m){return pick("Olá, eu sou "+(m[1]==="Gab"?"o Gab":"a Lili")+"! Vamos brincar juntos?","Hi, I'm "+m[1]+"! Shall we play together?","¡Hola, soy "+m[1]+"! ¿Jugamos juntos?");}],
+ [/^(Gab|Lili) est ton compagnon !$/,function(m){return pick(m[1]+" é o teu companheiro!",m[1]+" is your buddy!","¡"+m[1]+" es tu compañero!");}],
+ [/^Bonne nuit, (Gab|Lili)…$/,function(m){return pick("Boa noite, "+m[1]+"…","Good night, "+m[1]+"…","Buenas noches, "+m[1]+"…");}],
+ [/^Bravo ! C'est fini pour aujourd'hui\. Bonne nuit, (Gab|Lili)\.$/,function(m){return pick("Muito bem! Por hoje acabou. Boa noite, "+m[1]+".","Well done! That's all for today. Good night, "+m[1]+".","¡Muy bien! Por hoy se acabó. Buenas noches, "+m[1]+".");}],
+ [/^(Gab|Lili) dort\. Vous pouvez prolonger de 5 minutes ou revenir aux réglages\.$/,function(m){return pick(m[1]+" está a dormir. Pode prolongar 5 minutos ou voltar às definições.",m[1]+" is sleeping. You can extend by 5 minutes or go back to settings.",m[1]+" está durmiendo. Puede prolongar 5 minutos o volver a los ajustes.");}],
+ [/^Il reste environ (\d+) min (\d+) s\. Le minuteur continue pendant que vous êtes ici\.$/,function(m){return pick("Restam cerca de "+m[1]+" min "+m[2]+" s. O temporizador continua enquanto estiver aqui.","About "+m[1]+" min "+m[2]+" s left. The timer keeps running while you are here.","Quedan unos "+m[1]+" min "+m[2]+" s. El temporizador sigue mientras esté aquí.");}],
+ [/^Bravo ! Tu as attrapé Gab et Lili (\d+) fois\. C'est super !$/,function(m){return pick("Muito bem! Apanhaste o Gab e a Lili "+m[1]+" vezes. É fantástico!","Well done! You caught Gab and Lili "+m[1]+" times. That's super!","¡Muy bien! Has atrapado a Gab y a Lili "+m[1]+" veces. ¡Es genial!");}],
+ [/^Bravo ! Score : (\d+) étoiles !$/,function(m){return pick("Muito bem! Pontuação: "+m[1]+" estrelas!","Well done! Score: "+m[1]+" stars!","¡Muy bien! Puntuación: "+m[1]+" estrellas!");}],
+ [/^Record : (\d+)$/,function(m){return pick("Recorde: "+m[1],"Record: "+m[1],"Récord: "+m[1]);}],
+ [/^On brosse pendant 2 minutes, tout doucement, en petits cercles, comme (Gab|Lili)\.$/,function(m){return pick("Escovamos durante 2 minutos, devagarinho, em círculos pequeninos, como "+(m[1]==="Gab"?"o Gab":"a Lili")+".","We brush for 2 minutes, nice and gently, in little circles, like "+m[1]+".","Cepillamos durante 2 minutos, despacito, en círculos pequeños, como "+m[1]+".");}],
+ [/^On brosse les dents, comme (Gab|Lili)\.$/,function(m){return pick("Escovamos os dentes, como "+(m[1]==="Gab"?"o Gab":"a Lili")+".","We brush our teeth, like "+m[1]+".","Cepillamos los dientes, como "+m[1]+".");}],
+ [/^Jeux adaptés aux (\d+-\d+) ans : memory, tri, attrape, coloriages et brossage\.$/,function(m){return pick("Jogos adaptados aos "+m[1]+" anos: memory, triagem, apanha, desenhos e escovagem.","Games adapted for ages "+m[1]+": memory, sorting, catch, coloring and brushing.","Juegos adaptados a "+m[1]+" años: memory, clasificación, atrapa, dibujos y cepillado.");}],
+ [/^Colorier : (.+)$/,function(m){return pick("Colorir: ","Color: ","Colorear: ")+translate(m[1]);}],
+ [/^Coloriage : (.+)$/,function(m){return pick("Desenho: ","Coloring page: ","Dibujo: ")+translate(m[1]);}],
+ [/^Voir en grand : (.+)$/,function(m){return pick("Ver em grande: ","See it big: ","Ver en grande: ")+translate(m[1]);}],
+ [/^Télécharger (.+)$/,function(m){return pick("Imprimir ","Print ","Imprimir ")+translate(m[1]);}],
+ [/^Imprimer (.+)$/,function(m){return pick("Imprimir ","Print ","Imprimir ")+translate(m[1]);}],
+ [/^Trou (\d+)$/,function(m){return pick("Buraco "+m[1],"Hole "+m[1],"Agujero "+m[1]);}],
+ [/^Voix féminine douce : (.+?)( \((.+?)\))?\. Premium ou Améliorée en priorité\. Touchez une voix pour l'essayer, votre choix est enregistré sur cet appareil\.$/,function(){return pick("Voz feminina suave gravada, em português.","Soft recorded female voice, in English.","Voz femenina suave grabada, en español.");}],
+ [/^Aucune voix féminine française n'est disponible.*$/,function(){return pick("Voz feminina suave gravada, em português.","Soft recorded female voice, in English.","Voz femenina suave grabada, en español.");}],
+ [/^Français \(Canada\)$/,function(){return "Français (Canada)";}]
+];
+function translate(s){
+  if(lang==="fr"||s==null) return s;
+  var str=String(s);
+  var m=str.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  var core=m[2].replace(/\s+/g," ");
+  if(!core) return s;
+  var out=null;
+  var entry=DICT[core];
+  if(entry) out=entry[LANG_IDX[lang]];
+  if(out==null){
+    for(var i=0;i<PATTERNS.length;i++){
+      var mm=core.match(PATTERNS[i][0]);
+      if(mm){ out=PATTERNS[i][1](mm); break; }
+    }
+  }
+  if(out==null) return s;
+  return m[1]+out+m[3];
+}
+window.__cplcT=translate;
+
+/* ---- Application au DOM, textes dynamiques compris ---- */
+var origText=new WeakMap(), appliedText=new WeakMap();
+var origAttr=new WeakMap(), appliedAttr=new WeakMap();
+var applying=false;
+var REV_DICT=null;
+function reverseLookup(text){
+  if(!REV_DICT){ REV_DICT={}; Object.keys(DICT).forEach(function(k){
+    DICT[k].forEach(function(v){ if(!(v in REV_DICT)) REV_DICT[v]=k; }); }); }
+  return REV_DICT[text]||null;
+}
+function trTextNode(node){
+  var cur=node.nodeValue;
+  if(cur==null||!/\S/.test(cur)) return;
+  var orig=origText.get(node), applied=appliedText.get(node);
+  if(orig===undefined||(cur!==applied&&cur!==orig)){
+    var core=cur.replace(/\s+/g," ").trim();
+    orig=reverseLookup(core)||cur; origText.set(node,orig);
+  }
+  var out=translate(orig);
+  appliedText.set(node,out);
+  if(out!==cur) node.nodeValue=out;
+}
+var ATTRS=["placeholder","aria-label","title","alt"];
+function trAttrs(el){
+  if(!el.getAttribute) return;
+  var o=origAttr.get(el), a=appliedAttr.get(el);
+  if(!o){ o={}; a={}; origAttr.set(el,o); appliedAttr.set(el,a); }
+  ATTRS.forEach(function(name){
+    var cur=el.getAttribute(name);
+    if(cur==null) return;
+    if(o[name]===undefined||(cur!==a[name]&&cur!==o[name])) o[name]=cur;
+    var out=translate(o[name]);
+    a[name]=out;
+    if(out!==cur) el.setAttribute(name,out);
+  });
+}
+function trTree(root){
+  if(!root) return;
+  applying=true;
+  try{
+    if(root.nodeType===3) trTextNode(root);
+    if(root.nodeType===1){
+      trAttrs(root);
+      var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      var nodes=[],n;
+      while((n=walker.nextNode())) nodes.push(n);
+      nodes.forEach(function(node){
+        var p=node.parentNode;
+        if(p&&(p.tagName==="SCRIPT"||p.tagName==="STYLE")) return;
+        trTextNode(node);
+      });
+      root.querySelectorAll("*").forEach(trAttrs);
+    }
+  }finally{ applying=false; }
+}
+var pending=false;
+function schedule(){
+  if(pending) return; pending=true;
+  requestAnimationFrame(function(){ pending=false; trTree(document.body); });
+}
+new MutationObserver(function(muts){
+  if(applying) return;
+  for(var i=0;i<muts.length;i++){
+    var mu=muts[i];
+    if(mu.type==="characterData") trTextNode(mu.target);
+    else if(mu.type==="attributes") trAttrs(mu.target);
+    else mu.addedNodes.forEach(function(node){ trTree(node); });
+  }
+}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,
+  attributes:true,attributeFilter:ATTRS});
+
+/* ---- Voix enregistrée ---- */
+var VOICE_TEXT_KEYS={"Bonjour ! Je suis la voix de Gab et Lili. On joue ensemble, tout doucement.": ["sample"], "Bonjour ! On joue ensemble, tout doucement.": ["hello"], "Salut, moi c'est Gab ! On joue ensemble ?": ["salut-gab"], "Salut, moi c'est Lili ! On joue ensemble ?": ["salut-lili"], "À quoi on joue maintenant ?": ["menu"], "Choisis ton dessin !": ["choose-drawing"], "Touche une zone pour la colorier !": ["touch-zone"], "Les fruits ! Retrouve les deux mêmes images !": ["memory-fruits"], "Les légumes ! Retrouve les deux mêmes images !": ["memory-legumes"], "Le petit-déjeuner ! Retrouve les deux mêmes images !": ["memory-petitdej"], "Le grand mélange ! Retrouve les deux mêmes images !": ["memory-melange"], "Mets les aliments dans le panier !": ["sort-intro"], "Tape sur Gab et Lili quand ils sortent !": ["attrape-intro"], "Tape doucement sur Gab et Lili quand ils sortent des trous !": ["attrape-intro-voice"], "Bravo !": ["bravo"], "Super !": ["super"], "Magnifique !": ["magnifique"], "Tu es très fort !": ["tres-fort"], "Joli travail !": ["joli-travail"], "Waouh !": ["waouh"], "Hi hi !": ["hi-hi"], "Ça chatouille !": ["chatouille"], "Hi hi hi !": ["hi-hi-hi"], "Encore, ça chatouille !": ["encore-chatouille"], "Oui !": ["oui"], "Bravo, très bien !": ["bravo-tres-bien"], "Bravo ! Petit défi, écoute bien.": ["defi-intro"], "Bravo ! Petit défi !": ["defi-bubble"], "Bravo ! Tu as trouvé toutes les paires !": ["all-pairs"], "Essaie encore, tu vas trouver !": ["essaie-encore"], "Le panier est plein. Bravo, très bien !": ["basket-full"], "Le panier est plein, bravo !": ["basket-full-bubble"], "Encore un petit peu… je commence à avoir sommeil.": ["sleepy-soon"], "Encore un petit peu, je commence à avoir sommeil…": ["sleepy-bubble"], "Je commence à avoir sommeil…": ["wind-sleepy"], "Encore un petit peu alors !": ["encore-un-peu"], "Bravo ! À bientôt !": ["end-msg"], "Bravo ! C'est fini pour aujourd'hui. Bonne nuit, Gab.": ["bonne-nuit-gab"], "Bravo ! C'est fini pour aujourd'hui. Bonne nuit, Lili.": ["bonne-nuit-lili"], "Où est…": ["ou-est"], "Combien de…": ["combien-de"], "…vois-tu ?": ["vois-tu"], "Oui, il y en a…": ["il-y-en-a"], "! Tu sais compter !": ["tu-sais-compter"], "Bravo ! Tu as attrapé Gab et Lili…": ["attrape-end-prefix"], "…fois. C'est super !": ["attrape-end-suffix"], "Bravo ! Tu as attrapé Gab et Lili plein de fois. C'est super !": ["attrape-end-generic"], "Bravo ! Tes dents brillent comme des étoiles !": ["tooth-bravo"], "Petite pause. On reprend quand tu es prêt.": ["tooth-pause"], "On commence en haut, à gauche. Petits cercles, tout doux.": ["tooth-hg"], "Bravo ! Maintenant en haut, à droite.": ["tooth-hd"], "Super ! On descend en bas, à gauche.": ["tooth-bg"], "Presque fini ! En bas, à droite, tout doucement.": ["tooth-bd"], "En haut, à gauche. Doucement.": ["tooth-hg-simple"], "Bravo ! En haut, à droite.": ["tooth-hd-simple"], "En bas, à gauche.": ["tooth-bg-simple"], "En bas, à droite. Presque fini !": ["tooth-bd-simple"], "On brosse pendant 2 minutes, tout doucement, en petits cercles, comme Gab.": ["tooth-intro-gab"], "On brosse pendant 2 minutes, tout doucement, en petits cercles, comme Lili.": ["tooth-intro-lili"], "On brosse les dents, comme Gab.": ["tooth-intro-gab-simple"], "On brosse les dents, comme Lili.": ["tooth-intro-lili-simple"], "Pomme": ["food-pomme"], "La pomme est rouge !": ["phrase-pomme"], "pommes": ["plural-pomme"], "Banane": ["food-banane"], "La banane est jaune !": ["phrase-banane"], "bananes": ["plural-banane"], "Orange": ["food-orange"], "L'orange est orange !": ["phrase-orange"], "oranges": ["plural-orange"], "Fraise": ["food-fraise"], "La fraise est rouge !": ["phrase-fraise"], "fraises": ["plural-fraise"], "Poire": ["food-poire"], "La poire est verte !": ["phrase-poire"], "poires": ["plural-poire"], "Citron": ["food-citron"], "Le citron est jaune !": ["phrase-citron"], "citrons": ["plural-citron"], "Raisin": ["food-raisin"], "Le raisin est violet !": ["phrase-raisin"], "raisins": ["plural-raisin"], "Pêche": ["food-peche"], "La pêche est orange !": ["phrase-peche"], "pêches": ["plural-peche"], "Carotte": ["food-carotte"], "La carotte est orange !": ["phrase-carotte"], "carottes": ["plural-carotte"], "Tomate": ["food-tomate"], "La tomate est rouge !": ["phrase-tomate"], "tomates": ["plural-tomate"], "Brocoli": ["food-brocoli"], "Le brocoli est vert !": ["phrase-brocoli"], "brocolis": ["plural-brocoli"], "Concombre": ["food-concombre"], "Le concombre est vert !": ["phrase-concombre"], "concombres": ["plural-concombre"], "Champignon": ["food-champignon"], "Le champignon est rouge et blanc !": ["phrase-champignon"], "champignons": ["plural-champignon"], "Courgette": ["food-courgette"], "La courgette est verte !": ["phrase-courgette"], "courgettes": ["plural-courgette"], "Lait": ["food-lait"], "Le lait est blanc !": ["phrase-lait"], "laits": ["plural-lait"], "Pain": ["food-pain"], "Le pain est doré !": ["phrase-pain"], "pains": ["plural-pain"], "Cookie": ["food-cookie"], "Le cookie est marron !": ["phrase-cookie"], "cookies": ["plural-cookie"], "Croissant": ["food-croissant"], "Le croissant est doré !": ["phrase-croissant"], "croissants": ["plural-croissant"], "Œuf": ["food-oeuf"], "L'œuf est jaune et blanc !": ["phrase-oeuf"], "œufs": ["plural-oeuf"], "Fromage": ["food-fromage"], "Le fromage est jaune !": ["phrase-fromage"], "fromages": ["plural-fromage"], "Trouve l'aliment rouge !": ["defi-color-rouge"], "Trouve l'aliment jaune !": ["defi-color-jaune"], "Trouve l'aliment orange !": ["defi-color-orange"], "Trouve l'aliment vert !": ["defi-color-verte"], "Trouve l'aliment violet !": ["defi-color-violet"], "Trouve l'aliment blanc !": ["defi-color-blanc"], "Trouve l'aliment doré !": ["defi-color-dore"], "Trouve l'aliment marron !": ["defi-color-marron"], "Lequel est un fruit ?": ["defi-fruit"], "Lequel est un légume ?": ["defi-legume"], "Lequel mange-t-on au petit-déjeuner ?": ["defi-petitdej"], "Touche la pomme !": ["tri-touche-pomme"], "Mets la pomme dans le panier, tout doucement.": ["tri-mets-pomme"], "Trouve la pomme et mets-le dans le panier !": ["tri-trouve-pomme"], "Touche les bananes !": ["tri-touche-banane"], "Mets les bananes dans le panier, tout doucement.": ["tri-mets-banane"], "Trouve les bananes et mets-le dans le panier !": ["tri-trouve-banane"], "Touche la carotte !": ["tri-touche-carotte"], "Mets la carotte dans le panier, tout doucement.": ["tri-mets-carotte"], "Trouve la carotte et mets-le dans le panier !": ["tri-trouve-carotte"], "Touche l'orange !": ["tri-touche-orange"], "Mets l'orange dans le panier, tout doucement.": ["tri-mets-orange"], "Trouve l'orange et mets-le dans le panier !": ["tri-trouve-orange"], "Touche la tomate !": ["tri-touche-tomate"], "Mets la tomate dans le panier, tout doucement.": ["tri-mets-tomate"], "Trouve la tomate et mets-le dans le panier !": ["tri-trouve-tomate"], "Touche le pain !": ["tri-touche-pain"], "Mets le pain dans le panier, tout doucement.": ["tri-mets-pain"], "Trouve le pain et mets-le dans le panier !": ["tri-trouve-pain"], "Touche la fraise !": ["tri-touche-fraise"], "Mets la fraise dans le panier, tout doucement.": ["tri-mets-fraise"], "Trouve la fraise et mets-le dans le panier !": ["tri-trouve-fraise"], "Touche le brocoli !": ["tri-touche-brocoli"], "Mets le brocoli dans le panier, tout doucement.": ["tri-mets-brocoli"], "Trouve le brocoli et mets-le dans le panier !": ["tri-trouve-brocoli"], "zéro": ["num-0"], "un": ["num-1"], "deux": ["num-2"], "trois": ["num-3"], "quatre": ["num-4"], "cinq": ["num-5"], "six": ["num-6"], "sept": ["num-7"], "huit": ["num-8"], "neuf": ["num-9"], "dix": ["num-10"], "onze": ["num-11"], "douze": ["num-12"], "treize": ["num-13"], "quatorze": ["num-14"], "quinze": ["num-15"], "seize": ["num-16"], "dix-sept": ["num-17"], "dix-huit": ["num-18"], "dix-neuf": ["num-19"], "vingt": ["num-20"], "vingt et un": ["num-21"], "vingt-deux": ["num-22"], "vingt-trois": ["num-23"], "vingt-quatre": ["num-24"], "vingt-cinq": ["num-25"], "vingt-six": ["num-26"], "vingt-sept": ["num-27"], "vingt-huit": ["num-28"], "vingt-neuf": ["num-29"], "trente": ["num-30"], "La pomme est rouge ! Bravo, très bien !": ["phrase-pomme", "bravo-tres-bien"], "Oui ! La pomme est rouge !": ["oui", "phrase-pomme"], "La banane est jaune ! Bravo, très bien !": ["phrase-banane", "bravo-tres-bien"], "Oui ! La banane est jaune !": ["oui", "phrase-banane"], "L'orange est orange ! Bravo, très bien !": ["phrase-orange", "bravo-tres-bien"], "Oui ! L'orange est orange !": ["oui", "phrase-orange"], "La fraise est rouge ! Bravo, très bien !": ["phrase-fraise", "bravo-tres-bien"], "Oui ! La fraise est rouge !": ["oui", "phrase-fraise"], "La poire est verte ! Bravo, très bien !": ["phrase-poire", "bravo-tres-bien"], "Oui ! La poire est verte !": ["oui", "phrase-poire"], "Le citron est jaune ! Bravo, très bien !": ["phrase-citron", "bravo-tres-bien"], "Oui ! Le citron est jaune !": ["oui", "phrase-citron"], "Le raisin est violet ! Bravo, très bien !": ["phrase-raisin", "bravo-tres-bien"], "Oui ! Le raisin est violet !": ["oui", "phrase-raisin"], "La pêche est orange ! Bravo, très bien !": ["phrase-peche", "bravo-tres-bien"], "Oui ! La pêche est orange !": ["oui", "phrase-peche"], "La carotte est orange ! Bravo, très bien !": ["phrase-carotte", "bravo-tres-bien"], "Oui ! La carotte est orange !": ["oui", "phrase-carotte"], "La tomate est rouge ! Bravo, très bien !": ["phrase-tomate", "bravo-tres-bien"], "Oui ! La tomate est rouge !": ["oui", "phrase-tomate"], "Le brocoli est vert ! Bravo, très bien !": ["phrase-brocoli", "bravo-tres-bien"], "Oui ! Le brocoli est vert !": ["oui", "phrase-brocoli"], "Le concombre est vert ! Bravo, très bien !": ["phrase-concombre", "bravo-tres-bien"], "Oui ! Le concombre est vert !": ["oui", "phrase-concombre"], "Le champignon est rouge et blanc ! Bravo, très bien !": ["phrase-champignon", "bravo-tres-bien"], "Oui ! Le champignon est rouge et blanc !": ["oui", "phrase-champignon"], "La courgette est verte ! Bravo, très bien !": ["phrase-courgette", "bravo-tres-bien"], "Oui ! La courgette est verte !": ["oui", "phrase-courgette"], "Le lait est blanc ! Bravo, très bien !": ["phrase-lait", "bravo-tres-bien"], "Oui ! Le lait est blanc !": ["oui", "phrase-lait"], "Le pain est doré ! Bravo, très bien !": ["phrase-pain", "bravo-tres-bien"], "Oui ! Le pain est doré !": ["oui", "phrase-pain"], "Le cookie est marron ! Bravo, très bien !": ["phrase-cookie", "bravo-tres-bien"], "Oui ! Le cookie est marron !": ["oui", "phrase-cookie"], "Le croissant est doré ! Bravo, très bien !": ["phrase-croissant", "bravo-tres-bien"], "Oui ! Le croissant est doré !": ["oui", "phrase-croissant"], "L'œuf est jaune et blanc ! Bravo, très bien !": ["phrase-oeuf", "bravo-tres-bien"], "Oui ! L'œuf est jaune et blanc !": ["oui", "phrase-oeuf"], "Le fromage est jaune ! Bravo, très bien !": ["phrase-fromage", "bravo-tres-bien"], "Oui ! Le fromage est jaune !": ["oui", "phrase-fromage"], "Bravo, tu as trouvé la paire !": ["bravo"]};
+
+function voiceKeysFor(text){
+  var t=String(text||"").replace(/\s+/g," ").trim();
+  if(VOICE_TEXT_KEYS[t]) return VOICE_TEXT_KEYS[t];
+  var m;
+  if((m=t.match(/^Bravo ! Tu as attrapé Gab et Lili (\d+) fois\. C'est super !$/))){
+    var n=parseInt(m[1],10);
+    return n<=30?["attrape-end-prefix","num-"+n,"attrape-end-suffix"]:["attrape-end-generic"];
+  }
+  if((m=t.match(/^Oui, il y en a (\d+) ! Tu sais compter !$/)))
+    return ["il-y-en-a","num-"+m[1],"tu-sais-compter"];
+  if((m=t.match(/^Bravo ! Petit défi(?::|, écoute bien\.) (.+)$/))){
+    var q=voiceKeysFor(m[1]); return q?["defi-intro"].concat(q):null;
+  }
+  if((m=t.match(/^Combien de (.+)s vois-tu \?$/))){
+    var f=FOOD_BY_NAME[m[1].toLowerCase()];
+    return f?["combien-de","plural-"+f[0],"vois-tu"]:null;
+  }
+  if((m=t.match(/^Où est (.+) \?$/))){
+    var f2=FOOD_BY_NAME[m[1].toLowerCase()];
+    return f2?["ou-est","food-"+f2[0]]:null;
+  }
+  if((m=t.match(/^Trouve l['’]aliment (.+) !$/))){
+    var col={"rouge":"rouge","jaune":"jaune","orange":"orange","verte":"verte","vert":"vert",
+      "violet":"violet","blanc":"blanc","doré":"dore","marron":"marron"}[m[1]];
+    return col?["defi-color-"+col]:null;
+  }
+  return null;
+}
+var audioEl=null, audioQueue=[], audioPlaying=false, lastPlayed={};
+function soundOn(){
+  var sw=document.getElementById("sound-switch");
+  return !!(sw&&sw.classList.contains("on"));
+}
+function playKeys(keys,force){
+  if(!keys||!keys.length) return;
+  if(!force&&!soundOn()) return;
+  var now=Date.now(), sig=keys.join("+")+lang;
+  if(lastPlayed[sig]&&now-lastPlayed[sig]<1600) return;
+  lastPlayed[sig]=now;
+  audioQueue=keys.slice();
+  playNext();
+}
+function playNext(){
+  if(audioPlaying) return;
+  var key=audioQueue.shift();
+  if(!key) return;
+  audioPlaying=true;
+  var src="assets/voix-"+lang+"-"+key+".mp3";
+  var done=function(){ audioPlaying=false; playNext(); };
+  var start=function(url){
+    try{
+      if(audioEl){ audioEl.pause(); }
+      audioEl=new Audio(url);
+      audioEl.preload="auto";
+      audioEl.onended=done;
+      audioEl.onerror=done;
+      var p=audioEl.play();
+      if(p&&p.catch) p.catch(done);
+    }catch(e){ done(); }
+  };
+  if(window.__assetURL) window.__assetURL(src).then(start).catch(function(){start(src);});
+  else start(src);
+}
+function playText(text,force){ playKeys(voiceKeysFor(text),force); }
+window.__cplcPlayText=playText;
+/* La synthèse du téléphone ne doit plus jamais parler : on coupe
+   speechSynthesis.speak et on joue l'enregistrement à la place.
+   Le code d'origine appelle synth.speak(utterance) avec le texte
+   français ; on intercepte ici, quelle que soit la langue choisie. */
+try{
+  /* Le code d'origine refuse de parler sans voix féminine française
+     du téléphone : on lui présente la voix enregistrée pour qu'il
+     appelle speak(), intercepté juste en dessous. */
+  if(typeof chosenVoice==="function"){
+    chosenVoice=function(){return {name:"Gab et Lili",lang:"fr-FR",voiceURI:"cplc-recorded",default:false,localService:true};};
+  }
+  if(typeof frenchFemaleVoices==="function"){
+    frenchFemaleVoices=function(){return [chosenVoice()];};
+  }
+  if("speechSynthesis" in window){
+    var synth=window.speechSynthesis;
+    synth.getVoices=function(){return [{name:"Gab et Lili",lang:"fr-FR",voiceURI:"cplc-recorded",default:false,localService:true}];};
+    synth.speak=function(u){
+      if(u&&u.text) playText(u.text,true);
+    };
+    synth.cancel=function(){ audioQueue=[]; if(audioEl) audioEl.pause(); audioPlaying=false; };
+  }
+}catch(e){}
+/* Bulles enfant (say, bravo, chatouille) : même voix enregistrée,
+   seulement si le parent a activé le son. */
+function watchBubble(id){
+  var el=document.getElementById(id);
+  if(!el) return;
+  new MutationObserver(function(){
+    var orig=origText.get(el.firstChild)||el.textContent;
+    playText(orig,false);
+  }).observe(el,{childList:true,characterData:true,subtree:true});
+}
+watchBubble("bubble");
+new MutationObserver(function(muts){
+  muts.forEach(function(mu){
+    mu.addedNodes.forEach(function(node){
+      if(node.nodeType===1&&node.classList&&node.classList.contains("poke-bubble"))
+        playText(origText.get(node.firstChild)||node.textContent,false);
+    });
+  });
+}).observe(document.body,{childList:true});
+
+/* ---- Réglages voix : enregistrement, pas de voix du téléphone ---- */
+function renderVoiceSettings(){
+  var status=document.getElementById("voice-status"),
+      box=document.getElementById("voice-choices"),
+      btn=document.getElementById("btn-voice-listen");
+  if(!status||!box||!btn) return;
+  box.innerHTML="";
+  btn.disabled=false;
+  status.textContent=translate("Voix féminine douce enregistrée, dans la langue choisie.")
+    +" ("+LANG_NAMES[lang]+")";
+}
+if("speechSynthesis" in window){
+  try{ window.speechSynthesis.addEventListener("voiceschanged",function(){
+    setTimeout(renderVoiceSettings,0);
+  }); }catch(e){}
+}
+var voiceBox=document.getElementById("voice-choices");
+if(voiceBox){
+  new MutationObserver(function(){
+    if(voiceBox.children.length) renderVoiceSettings();
+  }).observe(voiceBox,{childList:true});
+}
+
+/* ---- Choix de la langue dans les réglages parent ---- */
+function buildLangRow(){
+  var row=document.createElement("div");
+  row.className="row age-row lang-row";
+  var head=document.createElement("div");
+  var lbl=document.createElement("div"); lbl.className="lbl"; lbl.textContent="Langue";
+  var hint=document.createElement("div"); hint.className="hint";
+  hint.textContent="La langue de l'application, des jeux et de la voix.";
+  head.appendChild(lbl); head.appendChild(hint);
+  var choices=document.createElement("div");
+  choices.className="age-choices lang-choices";
+  choices.setAttribute("role","radiogroup");
+  choices.setAttribute("aria-label","Choisir la langue");
+  LANGS.forEach(function(l){
+    var b=document.createElement("button");
+    b.type="button"; b.className="age-choice lang-choice"+(l===lang?" selected":"");
+    b.setAttribute("role","radio");
+    b.setAttribute("aria-checked",l===lang?"true":"false");
+    b.dataset.lang=l;
+    b.textContent=LANG_NAMES[l];
+    b.addEventListener("click",function(){ setLang(l); });
+    choices.appendChild(b);
+  });
+  row.appendChild(head); row.appendChild(choices);
+  return row;
+}
+function refreshLangChoices(){
+  document.querySelectorAll(".lang-choice").forEach(function(b){
+    var on=b.dataset.lang===lang;
+    b.classList.toggle("selected",on);
+    b.setAttribute("aria-checked",on?"true":"false");
+  });
+}
+function setLang(l){
+  if(LANGS.indexOf(l)<0) return;
+  lang=l;
+  try{ window.localStorage.setItem("cplc-lang",l); }catch(e){}
+  document.documentElement.lang=l==="pt"?"pt-PT":l==="es"?"es-ES":l==="en"?"en":"fr";
+  refreshLangChoices();
+  trTree(document.body);
+  renderVoiceSettings();
+  var meta=document.querySelector('meta[name="description"]');
+  if(meta) meta.setAttribute("content",translate("Casse pas les courses : le parent choisit un temps, l’enfant colorie et joue calmement avec Gab ou Lili, puis le personnage va dormir en douceur."));
+}
+var parentsDetails=document.getElementById("parents-details");
+if(parentsDetails){
+  var langRow=buildLangRow();
+  langRow.style.order="8";
+  parentsDetails.appendChild(langRow);
+}
+var settingsSheet=document.querySelector("#settings-overlay .sheet");
+var voiceSettings=document.getElementById("voice-settings");
+if(settingsSheet&&voiceSettings){
+  var langRow2=buildLangRow();
+  langRow2.classList.add("lang-row-settings");
+  settingsSheet.insertBefore(langRow2,voiceSettings);
+}
+/* Bouton Écouter la voix : l'enregistrement, même son coupé. */
+var listenBtn=document.getElementById("btn-voice-listen");
+if(listenBtn){
+  listenBtn.addEventListener("click",function(ev){
+    ev.stopImmediatePropagation();
+    playKeys(["sample"],true);
+  },true);
+}
+trTree(document.body);
+renderVoiceSettings();
+setTimeout(function(){ trTree(document.body); renderVoiceSettings(); },600);
+})();
+
+</script>
+<style>
+/* Appui long enfant : aucune sélection bleue, aucun menu iOS,
+   aucun glisser d'image. Les champs parent restent saisissables. */
+html,body,#app,button,img,svg,video{
+  -webkit-user-select:none; user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+img,svg,video{-webkit-user-drag:none; user-drag:none;}
+input,textarea,select{
+  -webkit-user-select:text; user-select:text;
+  -webkit-touch-callout:default;
+}
+</style>
 </body>
 </html>
