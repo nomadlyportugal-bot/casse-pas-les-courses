@@ -639,10 +639,12 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
 .welcome-logo{display:block;width:min(96vw,600px);max-height:27dvh;object-fit:contain;margin:0 auto;pointer-events:none;}
 .welcome-duo{position:relative;z-index:2;flex:1;min-height:0;width:100%;max-width:610px;margin:0 auto;
   padding:2px 4px 0;object-fit:contain;object-position:center bottom;display:block;pointer-events:none;}
-.welcome-actions{position:relative;z-index:2;flex:none;width:100%;max-width:560px;margin:0 auto;
-  padding:12px 22px calc(20px + var(--bottom-pad));display:flex;flex-direction:column;gap:14px;}
+.welcome-actions{position:relative;z-index:5;flex:none;width:100%;max-width:560px;margin:0 auto;
+  padding:12px 22px calc(20px + var(--bottom-pad));display:flex;flex-direction:column;gap:14px;
+  pointer-events:auto;}
 .welcome-btn{width:100%;min-height:64px;border-radius:999px;font-family:"Baloo 2","Nunito",sans-serif;
-  font-size:26px;font-weight:800;line-height:1;transition:transform .1s;}
+  font-size:26px;font-weight:800;line-height:1;transition:transform .1s;
+  pointer-events:auto;touch-action:manipulation;position:relative;z-index:5;}
 .welcome-btn:active{transform:scale(.98);}
 .welcome-login{background:#f4765f;color:#fff;box-shadow:0 10px 22px rgba(244,118,95,.35);}
 .welcome-signup{background:#fff;color:#5d8fb8;box-shadow:0 10px 22px rgba(29,39,57,.10);}
@@ -1402,6 +1404,53 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
 <!-- Livret imprimé quand le parent imprime la page depuis son navigateur -->
 <div id="print-sheet" aria-hidden="true"></div>
 
+<script>
+/* Navigation d'accueil indépendante, branchée avant Supabase et avant le
+   gros script principal : Se connecter, Inscription et Retour répondent
+   dès l'affichage, même si le service de compte ou le script principal
+   échoue au chargement dans un cadre intégré. Les écouteurs du script
+   principal refont ensuite la même chose, sans effet double. */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function openAuth(mode){
+    window.__authModeWanted=mode;
+    var signup=mode==='signup';
+    var parent=el('screen-parent');
+    parent.classList.remove('welcome-mode','ready-mode','setup-mode');
+    parent.classList.add('auth-mode');
+    el('welcome-panel').hidden=true;
+    el('auth-loading').hidden=true;
+    el('setup-panel').hidden=true;
+    el('ready-panel').hidden=true;
+    el('auth-panel').hidden=false;
+    el('auth-title').textContent=signup?'Inscription':'Se connecter';
+    el('auth-submit').textContent=signup?'Créer mon compte':'Se connecter';
+    el('auth-confirm-field').hidden=!signup;
+    el('auth-password-confirm').required=signup;
+    el('auth-password').setAttribute('autocomplete',signup?'new-password':'current-password');
+    el('auth-switch').innerHTML=signup
+      ? 'Déjà un compte ? <strong>Se connecter</strong>'
+      : 'Pas encore de compte ? <strong>Inscription</strong>';
+    parent.scrollTop=0;
+    window.scrollTo(0,0);
+  }
+  function backHome(){
+    var parent=el('screen-parent');
+    parent.classList.remove('auth-mode','ready-mode','setup-mode');
+    parent.classList.add('welcome-mode');
+    el('auth-panel').hidden=true;
+    el('auth-loading').hidden=true;
+    el('setup-panel').hidden=true;
+    el('ready-panel').hidden=true;
+    el('welcome-panel').hidden=false;
+    parent.scrollTop=0;
+    window.scrollTo(0,0);
+  }
+  el('welcome-login').addEventListener('click',function(){ openAuth('login'); });
+  el('welcome-signup').addEventListener('click',function(){ openAuth('signup'); });
+  el('auth-back').addEventListener('click',backHome);
+})();
+</script>
 <script src="assets/supabase-2.121.0.js"></script>
 <script>
 (function(){
@@ -1492,11 +1541,38 @@ function supabaseFetch(input,init){
   options.cache='no-store';
   return fetch(input,options);
 }
-var supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
-  auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'casse-pas-les-courses-auth' },
-  global:{ fetch:supabaseFetch }
-}) : null;
-var authMode='signup';
+/* Stockage de session protégé : dans certains cadres intégrés, l'accès à
+   localStorage lève une erreur. Sans cette protection, la création du
+   client Supabase tuait tout le script principal, boutons d'accueil
+   compris. Repli mémoire pour la durée de l'écran si besoin. */
+var safeAuthStorage=(function(){
+  var memory={};
+  return {
+    getItem:function(key){
+      try{ return window.localStorage.getItem(key); }
+      catch(e){ return Object.prototype.hasOwnProperty.call(memory,key)?memory[key]:null; }
+    },
+    setItem:function(key,value){
+      memory[key]=value;
+      try{ window.localStorage.setItem(key,value); }catch(e){}
+    },
+    removeItem:function(key){
+      delete memory[key];
+      try{ window.localStorage.removeItem(key); }catch(e){}
+    }
+  };
+})();
+var supabaseClient=null;
+try{
+  if(window.supabase){
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false,
+        storageKey:'casse-pas-les-courses-auth', storage:safeAuthStorage },
+      global:{ fetch:supabaseFetch }
+    });
+  }
+}catch(e){ supabaseClient=null; }
+var authMode=window.__authModeWanted==='login'?'login':'signup';
 var authBusy=false;
 var profileLoadFor=null;
 var profileLoadSeq=0;
@@ -1640,7 +1716,10 @@ function handleSession(session){
 }
 function initAuth(firstBoot){
   if(!supabaseClient){
-    showLoading('Le service de compte ne s’est pas chargé. Réessayez dans un instant.',true);
+    /* Au premier affichage, l'accueil reste à l'écran et ses boutons
+       ouvrent les formulaires ; le message d'erreur n'apparaît qu'à
+       l'envoi, pas à la place de la maquette. */
+    if(!firstBoot) showLoading('Le service de compte ne s’est pas chargé. Réessayez dans un instant.',true);
     return;
   }
   /* Au premier affichage, la maquette de Franck reste à l'écran pendant la
@@ -1672,6 +1751,9 @@ function setAuthMode(mode){
     : 'Pas encore de compte ? <strong>Inscription</strong>';
   setMessage('#auth-message','');
 }
+/* Si un bouton d'accueil a été touché avant le chargement de ce script,
+   le formulaire est déjà ouvert : on aligne le mode interne dessus. */
+setAuthMode(authMode);
 $('#auth-switch').addEventListener('click',function(){
   setAuthMode(authMode==='signup'?'login':'signup');
 });
