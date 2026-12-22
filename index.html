@@ -1629,9 +1629,20 @@ body,button,input,#app{touch-action:manipulation;}
   78%{opacity:1;}
   100%{opacity:0;transform:translate(-50%,-132%) scale(.96);}
 }
+.poke-grimace{position:fixed;z-index:299;pointer-events:none;
+  filter:drop-shadow(0 8px 12px rgba(29,39,57,.3));
+  transform:translate(-50%,-50%);animation:poke-grimace-in .95s ease forwards;}
+@keyframes poke-grimace-in{
+  0%{opacity:0;transform:translate(-50%,-38%) scale(.4) rotate(-14deg);}
+  22%{opacity:1;transform:translate(-50%,-56%) scale(1.12) rotate(6deg);}
+  40%{transform:translate(-50%,-50%) scale(1) rotate(-4deg);}
+  78%{opacity:1;}
+  100%{opacity:0;transform:translate(-50%,-66%) scale(.92) rotate(4deg);}
+}
 @media (prefers-reduced-motion:reduce){
   .poke-jump,.challenge-card{animation:none;}
   .poke-bubble{animation-duration:.01s;}
+  .poke-grimace{animation-duration:.01s;opacity:0;}
 }
 
 /* ===== Attrape Gab et Lili ! : 9 trous, 45 secondes, score et record ===== */
@@ -1661,6 +1672,8 @@ body,button,input,#app{touch-action:manipulation;}
   transform:translate(-50%,118%);transition:transform .24s cubic-bezier(.34,1.56,.64,1);
   pointer-events:none;filter:drop-shadow(0 7px 9px rgba(29,39,57,.25));z-index:2;}
 .trou.up .trou-head{transform:translate(-50%,4%);}
+.trou.up.reacting .trou-head{transition:transform .13s ease-out;
+  transform:translate(-50%,-3%) scale(1.09) rotate(3deg);}
 .trou.caught .trou-head{transition:transform .16s ease-in;transform:translate(-50%,118%) rotate(-7deg);}
 .trou-front{position:absolute;left:9%;right:9%;bottom:4.5%;height:15%;z-index:3;pointer-events:none;
   border-bottom:9px solid #8a6d4f;border-radius:50%;}
@@ -2366,6 +2379,50 @@ function speak(text){
    bloquer l'écran. */
 var POKE_PHRASES=['Hi hi !','Ça chatouille !','Hi hi hi !','Encore, ça chatouille !'];
 var pokeIndex=0;
+/* Grimaces de Gab et Lili : 5 expressions chacun + la tête normale.
+   Sert au jeu des trous (sortie au hasard) et à la chatouille. */
+var GRIMACE_EXPRESSIONS=['grimace-surpris','grimace-malicieux','grimace-clin-oeil',
+  'grimace-langue','grimace-tres-surpris'];
+var GRIMACE_FACES=[];
+['gab','lili'].forEach(function(who){
+  GRIMACE_FACES.push({who:who,src:'assets/'+who+'-tete.webp'});
+  GRIMACE_EXPRESSIONS.forEach(function(expr){
+    GRIMACE_FACES.push({who:who,src:'assets/'+who+'-'+expr+'.webp'});
+  });
+});
+/* Quand attrapé dans un trou : surprise ou rire malicieux bref. */
+var GRIMACE_REACTIONS={
+  gab:['assets/gab-grimace-tres-surpris.webp','assets/gab-grimace-clin-oeil.webp',
+       'assets/gab-grimace-langue.webp'],
+  lili:['assets/lili-grimace-tres-surpris.webp','assets/lili-grimace-clin-oeil.webp',
+        'assets/lili-grimace-langue.webp']
+};
+var lastPokeFace='';
+function pokeGrimace(img,rect){
+  if(img.classList.contains('trou-head')) return; /* le trou gère sa réaction */
+  if(rect.width<44) return;
+  var src=(img.getAttribute('src')||'').toLowerCase();
+  var who=null;
+  if(src.indexOf('lili')>=0||src.indexOf('mila')>=0) who='lili';
+  if(src.indexOf('gab')>=0||src.indexOf('milo')>=0) who=(who&&who!=='gab')?null:'gab';
+  if(!who) who=Math.random()<0.5?'gab':'lili';
+  var pool=GRIMACE_FACES.filter(function(f){
+    return f.who===who && f.src.indexOf('grimace')>=0 && f.src!==lastPokeFace;
+  });
+  var face=pool[Math.floor(Math.random()*pool.length)];
+  lastPokeFace=face.src;
+  var sticker=document.createElement('img');
+  sticker.className='poke-grimace'; sticker.src=face.src;
+  sticker.alt=''; sticker.setAttribute('aria-hidden','true'); sticker.draggable=false;
+  var w=Math.max(64,Math.min(112,rect.width*0.58));
+  sticker.style.width=w+'px';
+  var x=rect.left+rect.width*0.84;
+  x=Math.max(w/2+4,Math.min(window.innerWidth-w/2-4,x));
+  sticker.style.left=x+'px';
+  sticker.style.top=Math.max(w*0.62,rect.top+w*0.34)+'px';
+  document.body.appendChild(sticker);
+  setTimeout(function(){ if(sticker.parentNode) sticker.parentNode.removeChild(sticker); },980);
+}
 function giggle(){
   if(!state.sound) return;
   try{
@@ -2403,6 +2460,7 @@ function pokeCharacter(img,clientX,clientY){
   x=Math.max(half,Math.min(window.innerWidth-half,x));
   bubble.style.left=x+'px';
   bubble.style.top=Math.max(54,rect.top+14)+'px';
+  pokeGrimace(img,rect);
   setTimeout(function(){ if(bubble.parentNode) bubble.parentNode.removeChild(bubble); },1300);
   giggle();
 }
@@ -3589,10 +3647,14 @@ $('#memory-again').addEventListener('click',function(){ startMemory(); });
 
 /* ---------- Attrape Gab et Lili ! ----------
    9 trous, les têtes sortent au hasard, l'enfant tape dessus.
+   Chaque sortie tire une grimace parmi les 10 expressions plus les
+   2 têtes normales, jamais deux fois la même de suite dans le même
+   trou ni deux sorties de suite. Attrapé : grimace surprise ou rire
+   malicieux bref, puis ils replongent.
    Partie de 45 secondes dans le temps parent global, vitesse qui
    augmente doucement, score et record conservé sur l'appareil.
    Aucun échec ni pénalité : raté, ils replongent en rigolant. */
-var attrape={playing:false,score:0,record:0,endAt:0,spawnTimer:null,tickTimer:null,holes:[]};
+var attrape={playing:false,score:0,record:0,endAt:0,spawnTimer:null,tickTimer:null,holes:[],lastFace:''};
 try{
   attrape.record=parseInt(window.localStorage.getItem('cplc-attrape-record')||'0',10)||0;
 }catch(e){ attrape.record=0; }
@@ -3612,11 +3674,10 @@ function buildAttrapeGrid(){
       hole.innerHTML='<span class="trou-hole"></span>'
         +'<img class="trou-head" src="assets/'+who+'-tete.webp" alt="" draggable="false">'
         +'<span class="trou-front"></span>';
-      var state={el:hole,up:false,who:who,timer:null};
+      var state={el:hole,up:false,busy:false,who:who,face:'',lastFace:'',timer:null};
       hole.addEventListener('click',function(e){
         if(!attrape.playing || !state.up) return;
-        state.up=false;
-        hole.classList.remove('up'); hole.classList.add('caught');
+        state.up=false; state.busy=true;
         if(state.timer){ clearTimeout(state.timer); state.timer=null; }
         attrape.score++;
         $('#attrape-score').textContent=String(attrape.score);
@@ -3624,9 +3685,20 @@ function buildAttrapeGrid(){
         star.className='trou-star'; star.innerHTML=STAR;
         hole.appendChild(star);
         setTimeout(function(){ if(star.parentNode) star.parentNode.removeChild(star); },700);
-        pokeCharacter(hole.querySelector('.trou-head'),e.clientX,e.clientY);
+        /* Réaction brève avant de replonger : surprise ou rire malicieux. */
+        var head=hole.querySelector('.trou-head');
+        var reacts=GRIMACE_REACTIONS[state.who].filter(function(s){ return s!==state.face; });
+        var react=reacts[Math.floor(Math.random()*reacts.length)];
+        state.face=react; state.lastFace=react; attrape.lastFace=react;
+        head.src=react;
+        hole.classList.add('reacting');
+        pokeCharacter(head,e.clientX,e.clientY);
         pop(920);
-        setTimeout(function(){ hole.classList.remove('caught'); },220);
+        setTimeout(function(){
+          hole.classList.remove('up'); hole.classList.remove('reacting');
+          hole.classList.add('caught');
+        },310);
+        setTimeout(function(){ hole.classList.remove('caught'); state.busy=false; },580);
       });
       grid.appendChild(hole);
       attrape.holes.push(state);
@@ -3641,13 +3713,19 @@ function attrapeProgress(){
 function spawnAttrape(){
   if(!attrape.playing) return;
   var prog=attrapeProgress();
-  var free=attrape.holes.filter(function(h){ return !h.up; });
-  var upCount=attrape.holes.length-free.length;
+  var free=attrape.holes.filter(function(h){ return !h.up && !h.busy; });
+  var upCount=attrape.holes.filter(function(h){ return h.up; }).length;
   var maxUp=prog.p>0.55?2:1;
   if(free.length && upCount<maxUp){
     var h=free[Math.floor(Math.random()*free.length)];
-    h.who=Math.random()<0.5?'lili':'gab';
-    h.el.querySelector('.trou-head').src='assets/'+h.who+'-tete.webp';
+    /* Grimace au hasard parmi les 12 têtes, jamais la même que la
+       dernière de ce trou ni que la sortie précédente. */
+    var pool=GRIMACE_FACES.filter(function(f){
+      return f.src!==h.lastFace && f.src!==attrape.lastFace;
+    });
+    var face=pool[Math.floor(Math.random()*pool.length)];
+    h.who=face.who; h.face=face.src; h.lastFace=face.src; attrape.lastFace=face.src;
+    h.el.querySelector('.trou-head').src=face.src;
     h.el.classList.remove('caught');
     h.up=true;
     h.el.classList.add('up');
@@ -3667,7 +3745,8 @@ function stopAttrape(){
   if(attrape.spawnTimer){ clearTimeout(attrape.spawnTimer); attrape.spawnTimer=null; }
   if(attrape.tickTimer){ clearInterval(attrape.tickTimer); attrape.tickTimer=null; }
   attrape.holes.forEach(function(h){
-    h.up=false; h.el.classList.remove('up');
+    h.up=false; h.busy=false;
+    h.el.classList.remove('up'); h.el.classList.remove('reacting'); h.el.classList.remove('caught');
     if(h.timer){ clearTimeout(h.timer); h.timer=null; }
   });
 }
@@ -3691,6 +3770,8 @@ function endAttrape(){
 }
 function startAttrape(){
   buildAttrapeGrid();
+  /* Précharger les 12 têtes pour qu'aucune sortie n'attende l'image. */
+  GRIMACE_FACES.forEach(function(f){ var im=new Image(); im.src=f.src; });
   stopAttrape();
   attrape.score=0;
   attrape.endAt=Date.now()+45000;
