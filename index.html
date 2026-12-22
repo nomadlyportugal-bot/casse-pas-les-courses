@@ -15,20 +15,140 @@
 <link rel="icon" href="assets/logo-casse-pas-les-courses.webp">
 <link rel="preload" as="image" href="assets/fond-magasin.webp">
 <script>
-/* Publication GitHub Pages depuis la branche : les images y sont stockées en
-   base64 (assets-b64/). Si l'image réelle est absente, un petit service
-   worker les décode à la volée. Partout ailleurs, rien ne se déclenche. */
+/* Images : deux cas de publication.
+   1. Les vrais fichiers assets/*.webp existent (espace Muse, ou site
+      assemblé par le workflow) : on ne touche à rien.
+   2. GitHub Pages sert la branche telle quelle : les images y sont en
+      base64 dans assets-b64/. On les décode ici, dès le premier
+      chargement, sans service worker : chaque <img>, les fonds CSS et
+      les fetch() d'images reçoivent une URL blob décodée. */
 (function(){
-  if(!('serviceWorker' in navigator) || navigator.serviceWorker.controller) return;
-  if(location.search.indexOf('sw=1')>-1) return;
-  fetch('assets/fond-magasin.webp',{method:'HEAD'}).then(function(r){
-    if(r.ok) return;
-    return navigator.serviceWorker.register('sw.js').then(function(){
-      return navigator.serviceWorker.ready;
-    }).then(function(){
-      location.replace(location.pathname+'?sw=1');
+  var root=document.documentElement;
+  root.classList.add('img-check');
+  var st=document.createElement('style');
+  st.textContent='html.img-check img{opacity:0!important}';
+  document.head.appendChild(st);
+  var cache={}, mode=null, decide;
+  var decided=new Promise(function(r){decide=r;});
+  function nameOf(src){
+    var m=String(src||'').match(/(?:^|\/)assets\/([^/?#]+\.webp)(?:[?#].*)?$/);
+    return m?m[1]:null;
+  }
+  function blobOf(name){
+    if(!cache[name]){
+      cache[name]=fetch('assets-b64/'+name+'.b64').then(function(r){
+        if(!r.ok)throw new Error('image absente : '+name);
+        return r.text();
+      }).then(function(text){
+        var bin=atob(text.replace(/\s/g,''));
+        var bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return new Blob([bytes],{type:'image/webp'});
+      });
+      cache[name].catch(function(){delete cache[name];});
+    }
+    return cache[name];
+  }
+  function urlOf(name){return blobOf(name).then(function(b){return URL.createObjectURL(b);});}
+  /* Pour le code de l'appli (téléchargement d'un coloriage, préchargement) :
+     renvoie une URL affichable dans les deux cas de publication. */
+  window.__assetURL=function(src){
+    var name=nameOf(src);
+    if(!name)return Promise.resolve(src);
+    return decided.then(function(){
+      return mode==='b64'?urlOf(name).catch(function(){return src;}):src;
     });
-  }).catch(function(){});
+  };
+  /* fetch('assets/x.webp') reçoit l'image décodée (livret à imprimer). */
+  var realFetch=window.fetch.bind(window);
+  window.fetch=function(input,options){
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    var name=nameOf(url);
+    if(name&&mode==='b64'&&(!options||!options.method||options.method==='GET')){
+      return blobOf(name).then(function(b){
+        return new Response(b,{headers:{'Content-Type':'image/webp'}});
+      });
+    }
+    return realFetch(input,options);
+  };
+  var lazyIO=('IntersectionObserver' in window)?new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){lazyIO.unobserve(e.target);fixImg(e.target);}
+    });
+  },{rootMargin:'600px'}):null;
+  function fixImg(img){
+    var name=nameOf(img.getAttribute('src'));
+    if(!name)return;
+    if(img.dataset.b64For===name)return;
+    img.dataset.b64For=name;
+    img.style.opacity='0';
+    urlOf(name).then(function(u){
+      if(img.dataset.b64For!==name)return;
+      img.onload=function(){img.style.removeProperty('opacity');};
+      img.onerror=function(){img.style.removeProperty('opacity');};
+      img.src=u;
+      if(img.complete&&img.naturalWidth>0)img.style.removeProperty('opacity');
+    }).catch(function(){img.style.removeProperty('opacity');});
+  }
+  function scan(node){
+    if(node.nodeType!==1)return;
+    if(node.tagName==='IMG')queueImg(node);
+    if(node.querySelectorAll)node.querySelectorAll('img').forEach(queueImg);
+  }
+  function queueImg(img){
+    if(!nameOf(img.getAttribute('src')))return;
+    if(img.loading==='lazy'&&lazyIO&&!img.dataset.b64For){
+      img.style.opacity='0';
+      lazyIO.observe(img);
+    }else fixImg(img);
+  }
+  function fixBackgrounds(){
+    Promise.all([urlOf('fond-magasin.webp'),urlOf('fond-accueil.webp')]).then(function(u){
+      var s=document.createElement('style');
+      s.textContent=
+        '#welcome-panel{background:#dff0e2 url('+u[0]+') center/cover no-repeat}'
+        +'#screen-parent.auth-mode{background:#dff0e2 url('+u[0]+') center/cover no-repeat}'
+        +'#screen-parent{background:#dff0e2 url('+u[0]+') center top/cover no-repeat}'
+        +'#screen-child{background:#dff0e2 url('+u[0]+') center/cover no-repeat}'
+        +'#screen-end{background:#1d3a5f url('+u[0]+') center/cover no-repeat}';
+      document.head.appendChild(s);
+    }).catch(function(){});
+    urlOf('logo-casse-pas-les-courses.webp').then(function(u){
+      var icon=document.querySelector('link[rel="icon"]');
+      if(icon)icon.href=u;
+    }).catch(function(){});
+  }
+  function enableB64(){
+    mode='b64';decide();
+    /* L'ancien service worker ne sert plus : on le retire pour que les
+       prochains chargements passent par ce chargeur, toujours à jour. */
+    if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(function(rs){
+        rs.forEach(function(r){r.unregister();});
+      }).catch(function(){});
+    }
+    fixBackgrounds();
+    if(document.body)scan(document.body);
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if(m.type==='attributes')queueImg(m.target);
+        else m.addedNodes.forEach(scan);
+      });
+    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+    window.addEventListener('beforeprint',function(){
+      document.querySelectorAll('img').forEach(fixImg);
+    });
+    root.classList.remove('img-check');
+  }
+  function enableReal(){
+    mode='real';decide();
+    root.classList.remove('img-check');
+  }
+  realFetch('assets/fond-magasin.webp',{method:'HEAD'}).then(function(r){
+    if(r.ok)enableReal();else enableB64();
+  }).catch(enableB64);
+  /* Filet de sécurité : ne jamais laisser les images masquées. */
+  setTimeout(function(){if(!mode)enableB64();},6000);
 })();
 </script>
 <title>Casse pas les courses</title>
@@ -1485,7 +1605,8 @@ var NAMES = { milo:'Gab', mila:'Lili' };
 /* Préchargement des 4 versions de chaque personnage : fondus sans à-coup. */
 ['milo','mila'].forEach(function(c){
   ['','-bravo','-dodo','-dort'].forEach(function(suffix){
-    var im=new Image(); im.src='assets/'+c+suffix+'.webp';
+    var im=new Image(); var p='assets/'+c+suffix+'.webp';
+    if(window.__assetURL)window.__assetURL(p).then(function(u){im.src=u;});else im.src=p;
   });
 });
 var PRAISES = ['Bravo !','Super !','Magnifique !','Tu es très fort !','Joli travail !','Waouh !'];
@@ -2683,6 +2804,7 @@ function saveBlob(blob,name){
 function downloadPng(it){
   var url=it.img,revoke=false;
   var img=new Image();
+  if(window.__assetURL){window.__assetURL(it.img).then(function(u){url=u;revoke=(u!==it.img);img.src=u;});}
   img.onload=function(){
     var c=document.createElement('canvas');c.width=1240;c.height=1754;
     var x=c.getContext('2d');
@@ -2700,7 +2822,7 @@ function downloadPng(it){
     c.toBlob(function(b){if(b)saveBlob(b,'coloriage-'+slug(it.title)+'.png');},'image/png');
   };
   img.onerror=function(){if(revoke)URL.revokeObjectURL(url);};
-  img.src=url;
+  if(!window.__assetURL)img.src=url;
 }
 function imageDataUrl(src){
   /* Le livret est un fichier autonome : l'image y est intégrée en base64,

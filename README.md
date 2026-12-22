@@ -11,7 +11,7 @@ Les images WebP sont stockées en base64 dans `assets-b64/` car l'outil de publi
 
 Deux façons de publier sur GitHub Pages, au choix :
 
-1. **Depuis la branche** : Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`. Le fichier `sw.js` décode alors les images base64 à la volée dans le navigateur.
+1. **Depuis la branche** : Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`. Le chargeur intégré à `index.html` décode alors les images base64 dès le premier chargement, sans service worker (`sw.js` ne sert qu'à retirer l'ancien).
 2. **Avec le workflow** : créer le fichier `.github/workflows/deploy-pages.yml` (contenu fourni par Muse, l'intégration Muse n'a pas la permission GitHub « workflows » pour le pousser elle-même). Le workflow assemble le site, décode les images dans `_site/assets/` et publie sur GitHub Pages à chaque envoi sur `main`.
 
 Le fichier `CNAME` contient le domaine personnalisé `cassepaslescourses.nomadlytravel.com`.
