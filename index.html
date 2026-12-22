@@ -1877,6 +1877,138 @@ body,button,input,#app{touch-action:manipulation;}
 .settings-test .test-chip{width:100%;min-height:52px;margin:0;padding:12px 16px;border:2px dashed #8fc7e8;
   border-radius:999px;background:#fff;font-size:16px;font-weight:800;color:#42506a;text-align:center;}
 .settings-test .test-chip.selected{border-color:#6c5ce7;background:#f0edff;color:#16324f;outline:none;}
+
+/* ===== Écran parent : maquette de Franck, mise en page simple =====
+   Logo, « Combien de temps ? », durées en grille 2x2, « Choisis ton
+   compagnon ! », Lili et Gab en cercles côte à côte, Commencer pleine
+   largeur, carte Espace Parents en bas. Tout en flux normal, aucun
+   élément par-dessus un autre sauf les têtes qui dépassent des cercles
+   et le badge nom, comme sur la maquette. Un seul écran iPhone
+   393x852 sans défilement ; desktop : même composition centrée. */
+#screen-parent.ready-mode{padding:calc(6px + env(safe-area-inset-top,0px)) 18px calc(12px + var(--bottom-pad));
+  box-shadow:inset 0 0 0 9999px rgba(255,250,238,.14);overflow-x:hidden;}
+#ready-panel{display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;
+  min-height:calc(100vh - env(safe-area-inset-top,0px) - var(--bottom-pad) - 18px);
+  min-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--bottom-pad) - 18px);}
+#ready-panel[hidden]{display:none!important;}
+.time-hero{flex:none;text-align:center;}
+.time-logo{width:min(63vw,248px);height:auto;display:block;margin:0 auto;}
+.time-hero h2{font-size:clamp(30px,8.6vw,38px);line-height:1.1;margin:8px 0 15px;white-space:nowrap;}
+#ready-panel .time-row{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;}
+#ready-panel .time-chip{width:100%;min-height:clamp(62px,8.8dvh,76px);padding:10px 6px;
+  font-size:25px;border-radius:21px;gap:9px;transform:none;}
+#ready-panel .time-chip .t-num,#ready-panel .time-chip .t-unit{font-size:25px;}
+#ready-panel .time-chip svg{width:30px;height:30px;}
+#ready-panel .time-chip[data-minutes="10"]{background:#f96a5b;box-shadow:0 6px 0 #d84a38,0 12px 22px rgba(29,39,57,.18);}
+#ready-panel .time-chip[data-minutes="20"]{background:#f7b500;box-shadow:0 6px 0 #cf9600,0 12px 22px rgba(29,39,57,.18);}
+#ready-panel .time-chip[data-minutes="30"]{background:#14b8a2;box-shadow:0 6px 0 #0e8f7e,0 12px 22px rgba(29,39,57,.18);}
+#ready-panel .time-chip[data-minutes="60"]{background:#2f83f6;box-shadow:0 6px 0 #1f63c4,0 12px 22px rgba(29,39,57,.18);}
+#ready-panel .time-chip.selected{outline:4px solid #fff;outline-offset:2px;transform:none;}
+#ready-panel .time-chip:active{transform:scale(.98);}
+.companion-title{flex:none;font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(22px,6vw,27px);
+  font-weight:800;color:#16324f;text-align:center;margin:19px 0 0;line-height:1.15;
+  text-shadow:0 2px 0 rgba(255,255,255,.85),0 0 16px rgba(255,255,255,.9);}
+.companion-row{flex:1 1 auto;min-height:196px;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;}
+.companion{position:relative;height:min(240px,100%);min-height:196px;width:100%;max-width:264px;justify-self:center;
+  background:none;border:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.companion-circle{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+  width:min(41vw,164px);aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 0 4px #fff,0 14px 28px rgba(29,39,57,.20);
+  transition:box-shadow .18s;}
+.companion-lili .companion-circle{background:#ffb3a3;}
+.companion-gab .companion-circle{background:#ffffff;}
+.companion.selected .companion-circle{
+  box-shadow:0 0 0 4px #fff,0 0 0 8px #f4765f,0 0 26px rgba(244,118,95,.55),0 14px 28px rgba(29,39,57,.20);}
+.companion img{position:absolute;left:50%;transform:translateX(-50%);width:auto;z-index:2;
+  filter:drop-shadow(0 8px 12px rgba(29,39,57,.22));}
+.companion-lili img{height:min(58vw,228px);bottom:4px;}
+.companion-gab img{height:min(54vw,212px);bottom:12px;}
+.companion-badge{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:3;
+  min-width:96px;padding:7px 22px;border-radius:999px;text-align:center;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:21px;font-weight:800;color:#16324f;
+  box-shadow:0 6px 16px rgba(29,39,57,.18);}
+.companion-lili .companion-badge{background:#ffe9e4;}
+.companion-gab .companion-badge{background:#ffffff;}
+.companion-star{position:absolute;z-index:3;width:26px;height:26px;opacity:0;
+  transform:scale(.5);transition:opacity .18s,transform .18s;pointer-events:none;
+  filter:drop-shadow(0 2px 6px rgba(244,118,95,.65));}
+.companion.selected .companion-star{opacity:1;transform:scale(1);}
+.companion-star.star-a{top:34px;right:8px;width:30px;height:30px;}
+.companion-star.star-b{bottom:52px;left:2px;}
+.companion-star.star-c{bottom:30px;left:26px;width:18px;height:18px;}
+.companion:disabled{opacity:.72;cursor:wait;}
+.companion:focus-visible{outline:4px solid #fff;outline-offset:-4px;border-radius:28px;}
+#btn-start{flex:none;position:static;display:block;width:100%;margin-top:16px;
+  min-height:68px;padding:16px;font-size:27px;border-radius:999px;background:#f4512f;
+  box-shadow:0 7px 0 #c93a1e,0 16px 28px rgba(244,81,47,.35);transform:none;}
+#btn-start:active{transform:translateY(4px);box-shadow:0 3px 0 #c93a1e;}
+.parents-card{flex:none;margin-top:15px;background:rgba(255,255,255,.92);
+  border:2px solid rgba(255,255,255,.95);border-radius:18px;
+  box-shadow:0 12px 26px rgba(29,39,57,.16);overflow:hidden;}
+.parents-head{width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  background:none;border:none;padding:14px 18px;min-height:74px;cursor:pointer;}
+.parents-lock{flex:none;width:32px;height:32px;color:#64748b;display:flex;}
+.parents-lock svg{width:32px;height:32px;}
+.parents-head-text{min-width:0;flex:1;}
+.parents-head-title{display:block;font-size:18px;font-weight:900;color:#16324f;line-height:1.2;}
+.parents-head-sub{display:block;font-size:14.5px;letter-spacing:-.2px;white-space:nowrap;font-weight:600;color:#52617a;line-height:1.3;margin-top:2px;}
+.parents-chevron{flex:none;width:24px;height:24px;color:#64748b;transition:transform .2s;}
+.parents-head[aria-expanded="true"] .parents-chevron{transform:rotate(180deg);}
+.parents-details{border-top:1.5px solid #e6edf3;padding:6px 18px 16px;}
+.parents-details[hidden]{display:none!important;}
+.parents-details .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;}
+.parents-details .row + .row{border-top:1.5px solid #eef1f6;}
+.parents-details .lbl{font-weight:800;font-size:15.5px;color:#16324f;}
+.parents-details .hint{color:#5b6577;font-size:12.5px;font-weight:600;line-height:1.35;margin-top:2px;}
+.parents-details .switch{width:58px;height:35px;}
+.parents-details .switch::after{width:27px;height:27px;}
+.parents-details .switch.on{background:#0b8f7a;}
+.parents-details .switch.on::after{left:27px;}
+.parents-details .reassure{margin:8px 0 0;font-size:12.5px;text-align:left;}
+.parents-details .account-line{margin-top:10px;}
+#companion-toast{position:fixed;left:50%;bottom:calc(96px + var(--bottom-pad));z-index:60;
+  transform:translate(-50%,16px);max-width:min(92vw,420px);padding:12px 22px;border-radius:999px;
+  background:#16324f;color:#fff;font-weight:800;font-size:15px;text-align:center;
+  box-shadow:0 14px 30px rgba(22,50,79,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+#companion-toast.show{opacity:1;transform:translate(-50%,0);}
+@media (min-width:900px){
+  #screen-parent.ready-mode{padding:18px 24px calc(18px + var(--bottom-pad));}
+  #ready-panel{max-width:600px;min-height:calc(100dvh - var(--bottom-pad) - 36px);}
+  .time-hero{display:block;text-align:center;}
+  .time-logo{width:272px;margin:0 auto;}
+  .time-hero h2{font-size:40px;margin:8px 0 15px;white-space:nowrap;}
+  #ready-panel .time-chip{min-height:80px;font-size:27px;}
+  #ready-panel .time-chip .t-num,#ready-panel .time-chip .t-unit{font-size:27px;}
+  .companion-title{font-size:28px;}
+  .companion-circle{width:172px;}
+  .companion-lili img{height:238px;}
+  .companion-gab img{height:222px;}
+  #btn-start{min-height:72px;font-size:28px;}
+}
+@media (max-width:374px){
+  .parents-head-sub{white-space:normal;}
+}
+@media (max-height:760px){
+  .time-logo{width:min(52vw,200px);}
+  .time-hero h2{font-size:29px;margin:5px 0 11px;}
+  #ready-panel .time-chip{min-height:58px;font-size:22px;}
+  #ready-panel .time-chip .t-num,#ready-panel .time-chip .t-unit{font-size:22px;}
+  #ready-panel .time-chip svg{width:26px;height:26px;}
+  .companion-title{font-size:21px;margin-top:13px;}
+  .companion-row{min-height:172px;}
+  .companion{min-height:172px;height:min(196px,100%);}
+  .companion-circle{width:min(36vw,136px);bottom:18px;}
+  .companion-lili img{height:min(47vw,180px);}
+  .companion-gab img{height:min(43vw,166px);}
+  .companion-badge{font-size:19px;min-width:86px;padding:6px 18px;}
+  #btn-start{min-height:60px;font-size:24px;margin-top:12px;}
+  .parents-card{margin-top:12px;}
+  .parents-head{min-height:64px;padding:11px 16px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .companion-star,.companion-circle,.parents-chevron,#companion-toast{transition:none;}
+}
 </style>
 </head>
 <body>
@@ -1996,41 +2128,61 @@ body,button,input,#app{touch-action:manipulation;}
         <img class="time-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
         <h2>Combien de temps ?</h2>
       </div>
-      <div class="time-layout">
-        <div class="time-col">
-          <div class="time-row" role="radiogroup" aria-label="Durée" id="time-row"></div>
-        </div>
-        <div class="registered-char">
-          <img id="registered-img" src="assets/milo-bravo.webp" alt="">
-          <div class="registered-name" id="registered-name">Gab</div>
-          <div class="registered-sub" id="registered-sub">Personnage enregistré pour votre enfant.</div>
-        </div>
-      </div>
+      <div class="time-row" role="radiogroup" aria-label="Durée" id="time-row"></div>
 
-      <div class="settings-card">
-        <div class="row">
-          <div>
-            <div class="lbl">Activer le code parent</div>
-            <div class="hint">Le code sera demandé pour sortir du jeu ou prolonger de 5 minutes.</div>
-          </div>
-          <button class="switch on" id="code-switch" type="button" role="switch" aria-checked="true" aria-label="Activer le code parent"></button>
-        </div>
-        <div class="row">
-          <div>
-            <div class="lbl">Petits sons doux</div>
-            <div class="hint">Coupés par défaut.</div>
-          </div>
-          <button class="switch" id="sound-switch" type="button" role="switch" aria-checked="false" aria-label="Petits sons doux"></button>
-        </div>
+      <h3 class="companion-title">Choisis ton compagnon !</h3>
+      <div class="companion-row" role="radiogroup" aria-label="Choisis ton compagnon">
+        <button class="companion companion-lili" type="button" role="radio" aria-checked="false" data-companion="girl" aria-label="Lili">
+          <span class="companion-circle" aria-hidden="true"></span>
+          <img src="assets/lili-tete.webp" alt="">
+          <svg class="companion-star star-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.8 4.2 9.8 11 11-6.8 1.2-9.8 4.2-11 11C10.8 16.2 7.8 13.2 1 12 7.8 10.8 10.8 7.8 12 1z" fill="#ffffff"/></svg><svg class="companion-star star-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.8 4.2 9.8 11 11-6.8 1.2-9.8 4.2-11 11C10.8 16.2 7.8 13.2 1 12 7.8 10.8 10.8 7.8 12 1z" fill="#ffffff"/></svg><svg class="companion-star star-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.8 4.2 9.8 11 11-6.8 1.2-9.8 4.2-11 11C10.8 16.2 7.8 13.2 1 12 7.8 10.8 10.8 7.8 12 1z" fill="#ffffff"/></svg>
+          <span class="companion-badge">Lili</span>
+        </button>
+        <button class="companion companion-gab" type="button" role="radio" aria-checked="false" data-companion="boy" aria-label="Gab">
+          <span class="companion-circle" aria-hidden="true"></span>
+          <img src="assets/gab-tete.webp" alt="">
+          <svg class="companion-star star-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.8 4.2 9.8 11 11-6.8 1.2-9.8 4.2-11 11C10.8 16.2 7.8 13.2 1 12 7.8 10.8 10.8 7.8 12 1z" fill="#ffffff"/></svg><svg class="companion-star star-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.8 4.2 9.8 11 11-6.8 1.2-9.8 4.2-11 11C10.8 16.2 7.8 13.2 1 12 7.8 10.8 10.8 7.8 12 1z" fill="#ffffff"/></svg><svg class="companion-star star-c" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.2 6.8 4.2 9.8 11 11-6.8 1.2-9.8 4.2-11 11C10.8 16.2 7.8 13.2 1 12 7.8 10.8 10.8 7.8 12 1z" fill="#ffffff"/></svg>
+          <span class="companion-badge">Gab</span>
+        </button>
       </div>
 
       <button id="btn-start" type="button">Commencer</button>
-      <p class="reassure" id="ready-reassure">Sans pub, sans chiffres pour votre enfant.</p>
-      <div class="account-line">
-        <span id="account-email"></span>
-        <button class="discreet-btn" id="btn-settings" type="button">Réglages parent</button>
+
+      <div class="parents-card">
+        <button class="parents-head" id="parents-head" type="button" aria-expanded="false" aria-controls="parents-details">
+          <span class="parents-lock" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.73V19a1 1 0 1 1-2 0v-1.27A2 2 0 0 1 12 14z"/></svg>
+          </span>
+          <span class="parents-head-text">
+            <span class="parents-head-title">Espace Parents</span>
+            <span class="parents-head-sub">Le code sera demandé pour quitter</span>
+          </span>
+          <svg class="parents-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </button>
+        <div class="parents-details" id="parents-details" hidden>
+          <div class="row">
+            <div>
+              <div class="lbl">Activer le code parent</div>
+              <div class="hint">Le code sera demandé pour sortir du jeu ou prolonger de 5 minutes.</div>
+            </div>
+            <button class="switch on" id="code-switch" type="button" role="switch" aria-checked="true" aria-label="Activer le code parent"></button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="lbl">Petits sons doux</div>
+              <div class="hint">Coupés par défaut.</div>
+            </div>
+            <button class="switch" id="sound-switch" type="button" role="switch" aria-checked="false" aria-label="Petits sons doux"></button>
+          </div>
+          <p class="reassure" id="ready-reassure">Sans pub, sans chiffres pour votre enfant.</p>
+          <div class="account-line">
+            <span id="account-email"></span>
+            <button class="discreet-btn" id="btn-settings" type="button">Réglages parent</button>
+          </div>
+        </div>
       </div>
     </div>
+    <div id="companion-toast" role="status" aria-live="polite"></div>
 
     <button class="print-jump" id="btn-jump-print" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1.5" fill="#fff"/></svg>
@@ -2647,7 +2799,7 @@ function pokeCharacter(img,clientX,clientY){
 (function(){
   var selectors=[
     '.welcome-duo','.hero-friend img','.auth-peek img','.peek-lili','.peek-gab',
-    '.char-card img','#registered-img','.print-char','.menu-lili','.menu-carton',
+    '.char-card img','.companion img','.print-char','.menu-lili','.menu-carton',
     '.gallery-char','.palette-char','.memory-corner','.sort-friend',
     '.learn-char','.challenge-char','#wind-char','.end-char','.end-photo',
     '.settings-choice img','.char-wrap img'
@@ -2791,12 +2943,9 @@ function applyProfile(profile,preserveCodeToggle){
     $('#code-switch').classList.add('on');
     $('#code-switch').setAttribute('aria-checked','true');
   }
-  $('#registered-img').src='assets/'+state.character+'-bravo.webp';
   $('#wind-char').src='assets/'+state.character+'-dodo.webp';
   $('#end-char').src='assets/'+state.character+'-dort.webp';
-  $('#registered-img').alt=NAMES[state.character];
-  $('#registered-name').textContent=NAMES[state.character];
-  $('#registered-sub').textContent=(profile.child_character==='girl'?'Fille':'Garçon')+' · personnage enregistré pour votre enfant.';
+  syncCompanionChoice();
   $('#account-email').textContent=state.user ? state.user.email : '';
   showScreen('screen-parent');
   showAccountPanel('ready');
@@ -3034,6 +3183,71 @@ $('#code-switch').addEventListener('click',function(){
   this.classList.toggle('on',state.codeEnabled);
   this.setAttribute('aria-checked',state.codeEnabled?'true':'false');
 });
+
+/* ---------- Choisis ton compagnon : Lili ou Gab ----------
+   Le compagnon enregistré dans le profil parent Supabase est entouré
+   de l'anneau corail et des étoiles. Toucher l'autre compagnon change
+   le choix et l'enregistre dans le profil ; en cas d'échec, l'ancien
+   choix revient et un message le dit. */
+var companionSaving=false, companionToastTimer=null;
+function syncCompanionChoice(){
+  var current=state.profile ? state.profile.child_character : null;
+  $$('.companion').forEach(function(btn){
+    var selected=btn.dataset.companion===current;
+    btn.classList.toggle('selected',selected);
+    btn.setAttribute('aria-checked',selected?'true':'false');
+  });
+}
+function showCompanionToast(text){
+  var toast=$('#companion-toast');
+  toast.textContent=text;
+  toast.classList.add('show');
+  clearTimeout(companionToastTimer);
+  companionToastTimer=setTimeout(function(){ toast.classList.remove('show'); },2600);
+}
+$$('.companion').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var choice=btn.dataset.companion;
+    if(companionSaving || authBusy || !state.user || !state.profile) return;
+    if(state.profile.child_character===choice) return;
+    companionSaving=true;
+    $$('.companion').forEach(function(b){ b.disabled=true; });
+    supabaseClient.from('parent_profiles').update({
+      child_character:choice,
+      updated_at:new Date().toISOString()
+    }).eq('id',state.user.id)
+      .select('id,child_character,parent_code_hash,created_at,updated_at').single()
+      .then(function(result){
+        companionSaving=false;
+        $$('.companion').forEach(function(b){ b.disabled=false; });
+        if(result.error){
+          syncCompanionChoice();
+          showCompanionToast('Le compagnon n’a pas pu être enregistré. Réessayez dans un instant.');
+          return;
+        }
+        applyProfile(result.data,true);
+        showCompanionToast(NAMES[state.character]+' est ton compagnon !');
+      })
+      .catch(function(){
+        companionSaving=false;
+        $$('.companion').forEach(function(b){ b.disabled=false; });
+        syncCompanionChoice();
+        showCompanionToast('Le compagnon n’a pas pu être enregistré. Réessayez dans un instant.');
+      });
+  });
+});
+/* Carte Espace Parents : elle ouvre les interrupteurs code parent et
+   petits sons doux, le compte et les réglages, sans casser l'écran. */
+$('#parents-head').addEventListener('click',function(){
+  var details=$('#parents-details');
+  var open=details.hidden;
+  details.hidden=!open;
+  this.setAttribute('aria-expanded',open?'true':'false');
+  if(open){
+    var card=this.parentNode;
+    setTimeout(function(){ card.scrollIntoView({behavior:'smooth',block:'nearest'}); },60);
+  }
+});
 function syncSettingsChoice(){
   $$('.settings-char').forEach(function(c){
     var selected=c.dataset.settingsChar===state.settingsCharacter;
@@ -3170,7 +3384,7 @@ var timeRow=$('#time-row');
   b.setAttribute('role','radio'); b.setAttribute('aria-checked', m===state.minutes?'true':'false');
   b.dataset.minutes=m;
   var clock='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8" fill="rgba(255,255,255,.25)"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>';
-  b.innerHTML=(m===10?clock:'')+'<span class="t-num">'+(m===60?'1':m)+'</span><span class="t-unit">'+(m===60?'heure':'min')+'</span>';
+  b.innerHTML=clock+'<span class="t-num">'+(m===60?'1':m)+'</span><span class="t-unit">'+(m===60?'heure':'min')+'</span>';
   b.addEventListener('click',function(){
     state.minutes=m; state.test=false;
     $$('#time-row .time-chip').forEach(function(c){
