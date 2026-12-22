@@ -1877,6 +1877,17 @@ body,button,input,#app{touch-action:manipulation;}
 .settings-test .test-chip{width:100%;min-height:52px;margin:0;padding:12px 16px;border:2px dashed #8fc7e8;
   border-radius:999px;background:#fff;font-size:16px;font-weight:800;color:#42506a;text-align:center;}
 .settings-test .test-chip.selected{border-color:#6c5ce7;background:#f0edff;color:#16324f;outline:none;}
+/* Choix de la voix féminine douce, dans les réglages parent */
+.voice-choices{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;}
+.voice-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  min-height:52px;padding:11px 16px;border:1.5px solid var(--line);border-radius:16px;background:#fff;
+  font-size:16px;font-weight:800;color:#16324f;text-align:left;}
+.voice-choice small{font-size:12.5px;font-weight:700;color:#5b6577;white-space:nowrap;}
+.voice-choice.selected{border:2px solid var(--coral);background:#fff4f0;}
+.voice-listen-btn{width:100%;min-height:56px;padding:14px 16px;border:none;border-radius:999px;
+  background:#12907f;color:#fff;font-size:17px;font-weight:800;}
+.voice-listen-btn[disabled]{background:#c9d2de;color:#5b6577;}
+.settings-test .voice-hint{font-size:12.5px;color:#8a94a6;margin:10px 0 0;}
 
 /* ===== Écran parent : maquette de Franck, mise en page simple =====
    Logo, « Combien de temps ? », durées en grille 2x2, « Choisis ton
@@ -2010,7 +2021,7 @@ body,button,input,#app{touch-action:manipulation;}
   .companion-star,.companion-circle,.parents-chevron,#companion-toast{transition:none;}
 }
 
-/* ===== Version 1.0.2 : corrections captures iPhone réelles de Franck =====
+/* ===== Version 1.0.3 : voix féminine bienveillante, choix dans les réglages parent =====
    1. Menu Jeux : 4 boutons compacts entièrement lisibles, texte jamais
       sous le bouton play, Lili et Gab plus petits en bas, dans la place
       restante, sans recouvrir aucun bouton.
@@ -2269,7 +2280,7 @@ body,button,input,#app{touch-action:manipulation;}
           </span>
           <span class="parents-head-text">
             <span class="parents-head-title">Espace Parents</span>
-            <span class="parents-head-sub">Le code sera demandé pour quitter · Version 1.0.2</span>
+            <span class="parents-head-sub">Le code sera demandé pour quitter · Version 1.0.3 build 4</span>
           </span>
           <svg class="parents-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
         </button>
@@ -2288,7 +2299,7 @@ body,button,input,#app{touch-action:manipulation;}
           <div class="row">
             <div>
               <div class="lbl">Petits sons doux</div>
-              <div class="hint">Coupés par défaut.</div>
+              <div class="hint">Voix féminine douce et petits sons. Coupés par défaut.</div>
             </div>
             <button class="switch" id="sound-switch" type="button" role="switch" aria-checked="false" aria-label="Petits sons doux"></button>
           </div>
@@ -2623,6 +2634,13 @@ body,button,input,#app{touch-action:manipulation;}
       </label>
       <div class="form-message" id="settings-message" role="alert" aria-live="polite"></div>
       <button class="primary-btn" id="settings-save" type="button">Enregistrer les réglages</button>
+      <div class="settings-test" id="voice-settings">
+        <h3>La voix de Gab et Lili</h3>
+        <p id="voice-status">Recherche d'une voix féminine douce sur cet appareil…</p>
+        <div class="voice-choices" id="voice-choices" role="radiogroup" aria-label="Choisir la voix"></div>
+        <button class="voice-listen-btn" id="btn-voice-listen" type="button">Écouter la voix</button>
+        <p class="voice-hint">Astuce iPhone : Réglages, Accessibilité, Contenu énoncé, Voix, Français. Une voix Premium ou Améliorée téléchargée sonne encore plus doux.</p>
+      </div>
       <div class="settings-test">
         <h3>Tester la fin</h3>
         <p>Lance une session d'1 minute pour voir le personnage aller dormir en douceur.</p>
@@ -2803,21 +2821,153 @@ function praise(){
   pop(760); setTimeout(function(){ pop(980); },140);
 }
 function say(text){ $('#bubble').textContent = text; }
-/* Voix douce pour apprendre les mots, uniquement si le parent a
-   activé le son dans les réglages. */
-function speak(text){
-  if(!state.sound) return;
+/* Voix de femme bienveillante, uniquement si le parent a activé le son.
+   On choisit explicitement la meilleure voix féminine française de
+   l'appareil : Premium, Améliorée ou Naturelle en priorité, jamais la
+   voix robotique par défaut ni une voix d'homme. Si l'appareil n'a
+   aucune voix féminine française, la voix reste silencieuse et les
+   réglages parent l'expliquent proprement. */
+var VOICE_KEY='cplc-voice-uri';
+var VOICE_SAMPLE='Bonjour ! Je suis la voix de Gab et Lili. On joue ensemble, tout doucement.';
+var FEMALE_FR=['amelie','audrey','aurelie','marie','virginie','celine','chantal',
+  'hortense','julie','denise','eloise','brigitte','corinne','sylvie','isabelle',
+  'caroline','valerie','sandrine','nathalie','claire','emma','lea','chloe',
+  'manon','camille','sophie','alice','louise','google francais'];
+var MALE_FR=['thomas','nicolas','jacques','paul','henri','antoine','claude',
+  'daniel','pierre','jean','louis','michel','alain','bernard','gilles','remi',
+  'mathieu','guillaume','alexandre','maxime','hugo','lucas','arthur','raphael'];
+function voiceNorm(t){
+  return String(t||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function voiceScore(v){
+  var lang=voiceNorm(v.lang).replace('_','-');
+  if(lang.indexOf('fr')!==0) return -Infinity;
+  var name=voiceNorm(v.name), uri=voiceNorm(v.voiceURI);
+  var words=name.split(/[^a-z]+/);
+  var i;
+  for(i=0;i<MALE_FR.length;i++) if(words.indexOf(MALE_FR[i])>=0) return -Infinity;
+  var female=name.indexOf('google francais')>=0;
+  for(i=0;i<FEMALE_FR.length;i++) if(words.indexOf(FEMALE_FR[i])>=0) female=true;
+  if(!female) return -Infinity;
+  var score=100;
+  if(lang==='fr-fr') score+=40; else if(lang==='fr-ca') score+=25; else score+=15;
+  var tag=name+' '+uri;
+  if(tag.indexOf('premium')>=0) score+=60;
+  if(tag.indexOf('enhanced')>=0||tag.indexOf('ameliore')>=0) score+=50;
+  if(tag.indexOf('natural')>=0||tag.indexOf('neural')>=0) score+=55;
+  if(tag.indexOf('siri')>=0) score+=45;
+  if(tag.indexOf('compact')>=0) score-=80;
+  if(tag.indexOf('eloquence')>=0) score-=40;
+  if(v.localService) score+=5;
+  if(v.default) score-=10;
+  return score;
+}
+function frenchFemaleVoices(){
+  if(!('speechSynthesis' in window)) return [];
+  var all=window.speechSynthesis.getVoices()||[];
+  return all.filter(function(v){ return voiceScore(v)>-Infinity; })
+    .sort(function(a,b){ return voiceScore(b)-voiceScore(a); });
+}
+function chosenVoice(){
+  var list=frenchFemaleVoices();
+  if(!list.length) return null;
+  var saved=null;
+  try{ saved=window.localStorage.getItem(VOICE_KEY); }catch(e){}
+  if(saved){
+    for(var i=0;i<list.length;i++)
+      if(list[i].voiceURI===saved) return list[i];
+  }
+  return list[0];
+}
+function voiceQualityLabel(v){
+  var tag=voiceNorm(v.name)+' '+voiceNorm(v.voiceURI);
+  if(tag.indexOf('premium')>=0) return 'Premium';
+  if(tag.indexOf('natural')>=0||tag.indexOf('neural')>=0) return 'Naturelle';
+  if(tag.indexOf('enhanced')>=0||tag.indexOf('ameliore')>=0) return 'Améliorée';
+  if(tag.indexOf('siri')>=0) return 'Siri';
+  return '';
+}
+function voiceDisplayName(v){
+  var n=String(v.name||'Voix').replace(/\s*\([^)]*\)\s*/g,' ')
+    .replace(/^Microsoft\s+/i,'').replace(/\s*-\s*French.*$/i,'').replace(/\s+Online\b/i,'').trim();
+  return n||'Voix';
+}
+function speak(text,force){
+  if(!force && !state.sound) return;
   try{
     if(!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang='fr-FR'; u.rate=0.92; u.pitch=1.12; u.volume=0.9;
-    var voices=window.speechSynthesis.getVoices()||[];
-    for(var i=0;i<voices.length;i++){
-      if(voices[i].lang && voices[i].lang.toLowerCase().indexOf('fr')===0){ u.voice=voices[i]; break; }
+    var synth=window.speechSynthesis;
+    if(!(synth.getVoices()||[]).length){
+      /* Liste des voix pas encore chargée : on attend, puis on parle. */
+      var done=false;
+      var retry=function(){
+        if(done) return; done=true;
+        synth.removeEventListener('voiceschanged',retry);
+        speak(text,force);
+      };
+      synth.addEventListener('voiceschanged',retry);
+      setTimeout(retry,1500);
+      return;
     }
-    window.speechSynthesis.speak(u);
+    var voice=chosenVoice();
+    if(!voice) return; /* aucune voix féminine fr : silence, pas de voix horrible */
+    var utter=function(){
+      var u=new SpeechSynthesisUtterance(text);
+      u.voice=voice; u.lang=voice.lang||'fr-FR';
+      u.rate=0.88; u.pitch=1.05; u.volume=1;
+      synth.speak(u);
+    };
+    if(synth.paused) synth.resume();
+    if(synth.speaking||synth.pending){
+      synth.cancel();
+      setTimeout(utter,80); /* iOS avale la phrase si on parle juste après cancel */
+    }else utter();
   }catch(e){}
+}
+/* Réglages parent : état de la voix, choix entre les meilleures voix
+   féminines françaises de l'appareil, bouton d'écoute. */
+function updateVoiceSettingsUI(){
+  var status=$('#voice-status'), box=$('#voice-choices'), btn=$('#btn-voice-listen');
+  if(!status||!box||!btn) return;
+  var list=frenchFemaleVoices();
+  box.innerHTML='';
+  if(!list.length){
+    status.textContent="Aucune voix féminine française n'est disponible sur cet appareil, la voix reste donc silencieuse plutôt que robotique. Ajoutez une voix française Premium ou Améliorée dans les réglages de l'appareil, puis revenez ici.";
+    btn.disabled=true;
+    return;
+  }
+  btn.disabled=false;
+  var current=chosenVoice();
+  status.textContent='Voix féminine douce : '+voiceDisplayName(current)
+    +(voiceQualityLabel(current)?' ('+voiceQualityLabel(current)+')':'')
+    +'. Premium ou Améliorée en priorité. Touchez une voix pour l\'essayer, votre choix est enregistré sur cet appareil.';
+  var seen={}, shown=0;
+  list.forEach(function(v){
+    if(shown>=3) return;
+    var base=voiceNorm(voiceDisplayName(v));
+    if(seen[base] && v!==current) return;
+    seen[base]=true; shown++;
+    var b=document.createElement('button');
+    b.type='button'; b.className='voice-choice'+(v===current?' selected':'');
+    b.setAttribute('role','radio');
+    b.setAttribute('aria-checked',v===current?'true':'false');
+    var langLabel=voiceNorm(v.lang).indexOf('fr-ca')===0?'Français (Canada)':'Français';
+    var meta=[voiceQualityLabel(v),langLabel].filter(Boolean).join(' · ');
+    b.innerHTML='<span></span><small></small>';
+    b.firstChild.textContent=voiceDisplayName(v);
+    b.lastChild.textContent=meta;
+    b.addEventListener('click',function(){
+      try{ window.localStorage.setItem(VOICE_KEY,v.voiceURI); }catch(e){}
+      updateVoiceSettingsUI();
+      speak(VOICE_SAMPLE,true);
+    });
+    box.appendChild(b);
+  });
+}
+if('speechSynthesis' in window){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener('voiceschanged',updateVoiceSettingsUI);
 }
 
 /* ---------- Bouton caché sous les personnages : chatouille ----------
@@ -3389,9 +3539,11 @@ function openSettings(){
   $('#settings-code').value='';
   $('#settings-code-confirm').value='';
   setMessage('#settings-message','');
+  updateVoiceSettingsUI();
   $('#settings-overlay').classList.add('open');
 }
 $('#btn-settings').addEventListener('click',function(){ openPin('settings'); });
+$('#btn-voice-listen').addEventListener('click',function(){ speak(VOICE_SAMPLE,true); });
 $('#settings-close').addEventListener('click',function(){
   $('#settings-overlay').classList.remove('open');
 });
@@ -3529,7 +3681,8 @@ $('#sound-switch').addEventListener('click',function(){
   state.sound=!state.sound;
   this.classList.toggle('on',state.sound);
   this.setAttribute('aria-checked',state.sound?'true':'false');
-  if(state.sound) pop(880);
+  if(state.sound){ pop(880); speak('Bonjour ! On joue ensemble, tout doucement.'); }
+  else if('speechSynthesis' in window) window.speechSynthesis.cancel();
 });
 /* ---------- Étoiles ---------- */
 (function(){
@@ -3987,7 +4140,7 @@ function showLearn(item){
   $('#learn-char').src=memBravoFlip?'assets/mila-bravo.webp':'assets/milo-bravo.webp';
   var banner=$('#mem-learn');
   banner.classList.add('show');
-  speak(food.phrase+' ! Bravo !');
+  speak(food.phrase+' ! Bravo, très bien !');
   if(memLearnTimer) clearTimeout(memLearnTimer);
   memLearnTimer=setTimeout(hideLearn,2300);
 }
@@ -4153,7 +4306,7 @@ function showMemChallenge(){
   });
   $('#mem-challenge').classList.add('show');
   say('Bravo ! Petit défi : '+ch.question);
-  speak('Bravo ! Petit défi. '+ch.question);
+  speak('Bravo ! Petit défi, écoute bien. '+ch.question);
 }
 $('#challenge-next').addEventListener('click',function(){
   pop(760);
@@ -4283,7 +4436,7 @@ function endAttrape(){
   renderStars($('#attrape-end-stars'),Math.min(10,attrape.score),Math.min(10,attrape.score));
   $('#attrape-end').classList.add('show');
   praise();
-  speak('Bravo ! Tu as attrapé Gab et Lili '+attrape.score+' fois !');
+  speak('Bravo ! Tu as attrapé Gab et Lili '+attrape.score+' fois. C\'est super !');
   say('Bravo ! Score : '+attrape.score+' étoiles !');
 }
 function startAttrape(){
@@ -4301,7 +4454,7 @@ function startAttrape(){
   fill.style.width='100%'; fill.classList.remove('low');
   $('#attrape-end').classList.remove('show');
   say('Tape sur Gab et Lili quand ils sortent !');
-  speak('Tape sur Gab et Lili quand ils sortent des trous !');
+  speak('Tape doucement sur Gab et Lili quand ils sortent des trous !');
   attrape.tickTimer=setInterval(function(){
     var prog=attrapeProgress();
     $('#attrape-time').textContent=String(Math.ceil(prog.left/1000));
@@ -4348,9 +4501,11 @@ function startSort(){
 function askSortFood(){
   if(sortIndex>=sortQueue.length){
     $('#sort-prompt').textContent='Le panier est plein, bravo !';
+    speak('Le panier est plein. Bravo, très bien !');
     return;
   }
   $('#sort-prompt').textContent='Mets '+sortQueue[sortIndex].label+' dans le panier !';
+  speak('Mets '+sortQueue[sortIndex].label+' dans le panier, tout doucement.');
 }
 function pickSortFood(btn,food){
   if(sortBusy || sortIndex>=sortQueue.length) return;
@@ -4428,6 +4583,7 @@ function tick(){
     if(!state.windWarned){
       state.windWarned=true;
       say('Encore un petit peu, je commence à avoir sommeil…');
+      speak('Encore un petit peu… je commence à avoir sommeil.');
     }
   }else{
     wrap.classList.remove('tired');
@@ -4456,6 +4612,7 @@ function finishSession(){
   $('#end-sub').textContent='Bonne nuit, '+NAMES[state.character]+'…';
   showScreen('screen-end');
   pop(520); setTimeout(function(){ pop(392); },350);
+  speak('Bravo ! C\'est fini pour aujourd\'hui. Bonne nuit, '+NAMES[state.character]+'.');
   releaseWakeLock();
 }
 function requestWakeLock(){
