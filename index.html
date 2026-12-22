@@ -4798,8 +4798,10 @@ function askSortFood(){
     $('#sort-prompt').textContent='Touche '+sortQueue[sortIndex].label+' !';
     speak('Touche '+sortQueue[sortIndex].label+' !');
   }else if(ageGroup==='6-9'){
-    $('#sort-prompt').textContent='Trouve '+sortQueue[sortIndex].label+' et mets-la dans le panier !';
-    speak('Trouve '+sortQueue[sortIndex].label+' et mets-la dans le panier !');
+    var pron=sortQueue[sortIndex].label.indexOf('les ')===0?'mets-les'
+      :(sortQueue[sortIndex].label.indexOf('le ')===0?'mets-le':'mets-la');
+    $('#sort-prompt').textContent='Trouve '+sortQueue[sortIndex].label+' et '+pron+' dans le panier !';
+    speak('Trouve '+sortQueue[sortIndex].label+' et '+pron+' dans le panier !');
   }else{
     $('#sort-prompt').textContent='Mets '+sortQueue[sortIndex].label+' dans le panier !';
     speak('Mets '+sortQueue[sortIndex].label+' dans le panier, tout doucement.');
