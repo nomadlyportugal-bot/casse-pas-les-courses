@@ -2774,9 +2774,13 @@ $('#btn-start').addEventListener('click',function(){
   $('#dim').style.opacity='0';
   $('#char-wrap').classList.remove('tired');
   showMenu();
-  startMemory();
-  startSort();
-  renderDrawing();
+  /* Chaque jeu se prépare à part : si l'un échoue, l'enfant entre quand
+     même dans le Menu Jeux et le minuteur démarre. (Le 22/12/2026, un
+     appel à l'ancienne fonction renderDrawing(), remplacée par la
+     galerie coloriage, tuait Commencer avant l'ouverture de l'écran.) */
+  try{ startMemory(); }catch(e){}
+  try{ startSort(); }catch(e){}
+  try{ openColorGallery(); }catch(e){}
   say('Salut, moi c\'est '+NAMES[state.character]+' ! On joue ensemble ?');
   showScreen('screen-child');
   startTimer(state.test?1:state.minutes);
