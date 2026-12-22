@@ -31,7 +31,7 @@
   var cache={}, mode=null, decide;
   var decided=new Promise(function(r){decide=r;});
   function nameOf(src){
-    var m=String(src||'').match(/(?:^|\/)assets\/([^/?#]+\.webp)(?:[?#].*)?$/);
+    var m=String(src||'').match(/(?:^|\/)assets\/([^/?#]+\.(?:webp|mp4))(?:[?#].*)?$/);
     return m?m[1]:null;
   }
   function blobOf(name){
@@ -43,7 +43,7 @@
         var bin=atob(text.replace(/\s/g,''));
         var bytes=new Uint8Array(bin.length);
         for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-        return new Blob([bytes],{type:'image/webp'});
+        return new Blob([bytes],{type:/\.mp4$/.test(name)?'video/mp4':'image/webp'});
       });
       cache[name].catch(function(){delete cache[name];});
     }
@@ -2277,6 +2277,28 @@ body,button,input,#app{touch-action:manipulation;}
   #tooth-overlay.done .tooth-sparkle{opacity:1;}
 }
 
+/* ===== Version 1.0.6 : videos brossage de Gab et Lili en boucle =====
+   Une video courte fond blanc par compagnon, fondu dans une carte
+   blanche arrondie. Zones de gauche en normal, zones de droite en
+   miroir horizontal. Si la video est bloquee, l'animation en code reste. */
+.tooth-stage{width:min(66vw,262px);height:auto;aspect-ratio:4/5;}
+.tooth-circle{border-radius:38px;box-shadow:0 0 0 5px #fff,0 18px 36px rgba(29,39,57,.22);}
+#tooth-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:50% 8%;background:#fff;opacity:0;transition:opacity .35s ease,transform .5s ease;
+  pointer-events:none;}
+#tooth-overlay.video-ok #tooth-video{opacity:1;}
+#tooth-overlay.video-ok .tooth-circle img,
+#tooth-overlay.video-ok .tooth-brush,
+#tooth-overlay.video-ok .tooth-bubble{display:none;}
+#tooth-overlay.tooth-mirror #tooth-video{transform:scaleX(-1);}
+#tooth-overlay.tooth-mirror .tooth-circle img{transform:translateX(-50%) scaleX(-1);}
+@media (max-height:760px){
+  .tooth-stage{width:min(56vw,218px);height:auto;}
+}
+@media (prefers-reduced-motion:reduce){
+  #tooth-video{transition:none;}
+}
+
 /* ===== Reglage par ages : choix parent, effets reels sur les jeux ===== */
 .age-row{flex-direction:column;align-items:stretch!important;gap:10px;}
 .age-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;}
@@ -2438,7 +2460,7 @@ body,button,input,#app{touch-action:manipulation;}
           </span>
           <span class="parents-head-text">
             <span class="parents-head-title">Espace Parents</span>
-            <span class="parents-head-sub">Code pour quitter · Version 1.0.4 build 5 · <span id="age-head-label">3-6 ans</span></span>
+            <span class="parents-head-sub">Code pour quitter · Version 1.0.6 build 7 · <span id="age-head-label">3-6 ans</span></span>
           </span>
           <svg class="parents-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
         </button>
@@ -2854,7 +2876,7 @@ body,button,input,#app{touch-action:manipulation;}
       </div>
       <h2 class="tooth-title">Brosse tes dents !</h2>
       <div class="tooth-stage" aria-hidden="true">
-        <div class="tooth-circle"><img id="tooth-char" src="assets/lili-tete.webp" alt=""></div>
+        <div class="tooth-circle"><img id="tooth-char" src="assets/lili-tete.webp" alt=""><video id="tooth-video" src="assets/gab-brossage.mp4" poster="assets/gab-brossage-poster.webp" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></div>
         <span class="tooth-bubble" style="left:34%;bottom:20%;width:22px;height:22px"></span>
         <span class="tooth-bubble" style="left:46%;bottom:14%;width:16px;height:16px;animation-delay:.7s"></span>
         <span class="tooth-bubble" style="left:56%;bottom:22%;width:26px;height:26px;animation-delay:1.3s"></span>
@@ -5107,11 +5129,10 @@ lockBtn.addEventListener('keydown',function(e){
 });
 initAuth(true);
 /* ---------- Brossage de dents : 2 minutes, 4 zones de 30 secondes ----------
-   Personnage selon le compagnon choisi, brosse animee en code en petits
-   cercles pres de la bouche, bulles de dentifrice, une etoile par zone,
-   consignes bienveillantes a la voix feminine (si le son est active),
-   fin bravo dents qui brillent, aucun echec. Si Franck fournit des
-   poses brossage de Gab et Lili, elles remplaceront l'animation code. */
+   Personnage selon le compagnon choisi, video de Gab ou Lili en boucle
+   (animation en code en secours), une etoile par zone, consignes
+   bienveillantes a la voix feminine (si le son est active),
+   fin bravo dents qui brillent, aucun echec. */
 var TOOTH_ZONES=[
   {label:'Haut gauche',say:'On commence en haut, à gauche. Petits cercles, tout doux.',simple:'En haut, à gauche. Doucement.'},
   {label:'Haut droite',say:'Bravo ! Maintenant en haut, à droite.',simple:'Bravo ! En haut, à droite.'},
@@ -5122,6 +5143,58 @@ function toothSay(zone){
   return ageConf().toothSimple?zone.simple:zone.say;
 }
 var tooth={timer:null,startedAt:0,elapsedBefore:0,running:false,done:false,zone:-1};
+/* Video du compagnon en boucle infinie, muette : Gab si le compagnon
+   enregistre est Gab, Lili si c'est Lili. Zones de gauche (0 et 2) en
+   normal, zones de droite (1 et 3) en miroir horizontal. Si la lecture
+   est bloquee ou en erreur, l'animation en code reste affichee. */
+var toothVideoWho=null;
+function toothVideoSource(){
+  var who=state.character==='mila'?'lili':'gab';
+  var v=toothVideoEl(); if(!v)return;
+  if(toothVideoWho===who){
+    if($('#tooth-overlay').classList.contains('open'))toothVideoPlay();
+    return;
+  }
+  toothVideoWho=who;
+  $('#tooth-overlay').classList.remove('video-ok');
+  /* __assetURL : fichier reel dans l'app, blob decode sur GitHub Pages. */
+  var resolve=window.__assetURL?window.__assetURL:function(s){return Promise.resolve(s);};
+  Promise.all([
+    resolve('assets/'+who+'-brossage.mp4'),
+    resolve('assets/'+who+'-brossage-poster.webp')
+  ]).then(function(u){
+    if(toothVideoWho!==who)return;
+    v.poster=u[1]; v.src=u[0];
+    try{ v.load(); }catch(e){}
+    if($('#tooth-overlay').classList.contains('open'))toothVideoPlay();
+  });
+}
+function toothVideoEl(){ return document.getElementById('tooth-video'); }
+function toothVideoPlay(){
+  var v=toothVideoEl(); if(!v)return;
+  v.muted=true;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('#tooth-overlay').classList.add('video-ok'); return;
+  }
+  try{
+    var p=v.play();
+    if(p&&p.catch)p.catch(function(){ $('#tooth-overlay').classList.remove('video-ok'); });
+  }catch(e){ $('#tooth-overlay').classList.remove('video-ok'); }
+}
+function toothVideoPause(){
+  var v=toothVideoEl(); if(!v)return;
+  try{ v.pause(); }catch(e){}
+}
+function toothMirror(zone){
+  $('#tooth-overlay').classList.toggle('tooth-mirror',zone===1||zone===3);
+}
+(function(){
+  var v=toothVideoEl(); if(!v)return;
+  v.muted=true;
+  try{ v.pause(); }catch(e){} /* lecture seulement quand la page brossage est ouverte */
+  v.addEventListener('playing',function(){ $('#tooth-overlay').classList.add('video-ok'); });
+  v.addEventListener('error',function(){ toothVideoWho=null; $('#tooth-overlay').classList.remove('video-ok'); },true);
+})();
 function toothFmt(ms){
   var s=Math.max(0,Math.ceil(ms/1000));
   return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
@@ -5137,6 +5210,7 @@ function toothSetIdle(){
   if(tooth.timer){ clearInterval(tooth.timer); tooth.timer=null; }
   var ov=$('#tooth-overlay');
   ov.classList.remove('running','done');
+  toothMirror(-1);
   $('#tooth-consigne').textContent=ageConf().toothSimple
     ?'On brosse les dents, comme '+NAMES[state.character]+'.'
     :'On brosse pendant 2 minutes, tout doucement, en petits cercles, comme '+NAMES[state.character]+'.';
@@ -5149,6 +5223,7 @@ function openTooth(){
   $('#tooth-char').src='assets/'+(state.character==='mila'?'lili':'gab')+'-tete.webp';
   toothSetIdle();
   $('#tooth-overlay').classList.add('open');
+  toothVideoSource(); /* lance la lecture une fois la bonne video prete */
   $('#tooth-overlay').scrollTop=0;
   var details=$('#parents-details');
   if(details)details.hidden=true;
@@ -5158,6 +5233,7 @@ function openTooth(){
 function closeTooth(){
   if(tooth.timer){ clearInterval(tooth.timer); tooth.timer=null; }
   tooth.running=false;
+  toothVideoPause();
   $('#tooth-overlay').classList.remove('open','running');
   try{ if(window.speechSynthesis)window.speechSynthesis.cancel(); }catch(e){}
 }
@@ -5180,6 +5256,7 @@ function toothTick(){
   var zone=Math.floor(elapsed/30000);
   if(zone!==tooth.zone){
     tooth.zone=zone;
+    toothMirror(zone);
     $('#tooth-consigne').textContent=toothSay(TOOTH_ZONES[zone]);
     toothRenderZones();
     pop(760);
@@ -5195,12 +5272,14 @@ function toothStartPause(){
     tooth.running=false;
     if(tooth.timer){ clearInterval(tooth.timer); tooth.timer=null; }
     $('#tooth-overlay').classList.remove('running');
+    toothVideoPause();
     $('#tooth-start').textContent='Reprendre';
     $('#tooth-consigne').textContent='Petite pause. On reprend quand tu es prêt.';
     return;
   }
   tooth.running=true;
   tooth.startedAt=Date.now();
+  toothVideoPlay();
   $('#tooth-overlay').classList.add('running');
   $('#tooth-start').textContent='Pause';
   toothTick();
