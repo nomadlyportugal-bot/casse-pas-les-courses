@@ -2276,6 +2276,21 @@ body,button,input,#app{touch-action:manipulation;}
   #tooth-overlay.done .tooth-sparkle{animation:none;}
   #tooth-overlay.done .tooth-sparkle{opacity:1;}
 }
+
+/* ===== Reglage par ages : choix parent, effets reels sur les jeux ===== */
+.age-row{flex-direction:column;align-items:stretch!important;gap:10px;}
+.age-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;}
+.age-choice{min-height:52px;border-radius:16px;border:2.5px solid #d7eaf7;background:#fff;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:17px;font-weight:800;color:#42506a;padding:8px 4px;}
+.age-choice.selected{border-color:#f4765f;background:#fff1e8;color:#16324f;
+  box-shadow:0 5px 0 rgba(244,118,95,.45);}
+.parents-details>*:nth-child(8){order:3;}
+.parents-details>*:nth-child(2){order:4;}
+.parents-details>*:nth-child(3){order:5;}
+.parents-details>*:nth-child(4){order:6;}
+.parents-details>*:nth-child(5){order:7;}
+.sort-grid.sort-many .sort-food{min-height:64px;}
+.sort-grid.sort-many .sort-food img{max-height:58px;}
 </style>
 </head>
 <body>
@@ -2423,7 +2438,7 @@ body,button,input,#app{touch-action:manipulation;}
           </span>
           <span class="parents-head-text">
             <span class="parents-head-title">Espace Parents</span>
-            <span class="parents-head-sub">Le code sera demandé pour quitter · Version 1.0.4 build 5</span>
+            <span class="parents-head-sub">Code pour quitter · Version 1.0.4 build 5 · <span id="age-head-label">3-5 ans</span></span>
           </span>
           <svg class="parents-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
         </button>
@@ -2461,6 +2476,17 @@ body,button,input,#app{touch-action:manipulation;}
             <span>Brosse tes dents ! · 2 minutes</span>
             <span class="pj-arrow" aria-hidden="true">›</span>
           </button>
+          <div class="row age-row">
+            <div>
+              <div class="lbl">Âge de l'enfant</div>
+              <div class="hint" id="age-hint">Memory, tri, attrape, coloriages et brossage s'adaptent tout seuls.</div>
+            </div>
+            <div class="age-choices" role="radiogroup" aria-label="Âge de l'enfant">
+              <button class="age-choice" type="button" role="radio" aria-checked="false" data-age="2-3">2-3 ans</button>
+              <button class="age-choice" type="button" role="radio" aria-checked="false" data-age="3-5">3-5 ans</button>
+              <button class="age-choice" type="button" role="radio" aria-checked="false" data-age="6-8">6-8 ans</button>
+            </div>
+          </div>
         </div>
       </div>
       <button class="print-jump" id="btn-jump-print" type="button" hidden aria-label="Ouvrir les coloriages à imprimer">
@@ -3966,7 +3992,13 @@ var THEME_COLORS=['#f4765f','#f5b301','#2fbfa5','#4dabf7','#8b7cf0','#f27bb1'];
 
 function sortedColorLib(){
   var lib=(window.__coloringLib||[]).slice();
-  /* Gab et Lili en premier, le reste dans l'ordre de la bibliothèque. */
+  /* 2-3 ans : dessins simples aux traits fins d'abord, grandes scènes
+     détaillées Gab et Lili ensuite. 3-5 et 6-8 ans : Gab et Lili
+     d'abord, comme avant. */
+  if(ageConf().colorSimpleFirst){
+    return lib.filter(function(it){ return it.theme!=='milo'; })
+      .concat(lib.filter(function(it){ return it.theme==='milo'; }));
+  }
   return lib.filter(function(it){ return it.theme==='milo'; })
     .concat(lib.filter(function(it){ return it.theme!=='milo'; }));
 }
@@ -4249,6 +4281,57 @@ $('#color-back').addEventListener('click',function(){
   else{ showMenu(); say('À quoi on joue maintenant ?'); }
 });
 
+/* ---------- Réglage par âges, choisi par le parent ----------
+   Enregistré sur l'appareil, visible dans Espace Parents, jamais
+   demandé à l'enfant. Effets réels : paires et défis Memory, nombre
+   d'aliments et consignes du Tri, vitesse d'Attrape, ordre des
+   coloriages, consignes du brossage. Défaut 3-5 ans, le comportement
+   d'origine. */
+var AGE_KEY='cplc-age-group';
+var ageGroup='3-5';
+try{
+  var savedAge=window.localStorage.getItem(AGE_KEY);
+  if(savedAge==='2-3'||savedAge==='3-5'||savedAge==='6-8') ageGroup=savedAge;
+}catch(e){}
+var AGE_CONF={
+  '2-3':{label:'2-3 ans',memChallenge:false,sortCount:3,sortSimple:true,
+    attrapeUp:2200,attrapeUpDrop:400,attrapeSpawn:1600,attrapeSpawnDrop:350,attrapeMaxUp:1,
+    colorSimpleFirst:true,toothSimple:true},
+  '3-5':{label:'3-5 ans',memChallenge:true,sortCount:6,sortSimple:false,
+    attrapeUp:1350,attrapeUpDrop:520,attrapeSpawn:980,attrapeSpawnDrop:430,attrapeMaxUp:2,
+    colorSimpleFirst:false,toothSimple:false},
+  '6-8':{label:'6-8 ans',memChallenge:true,memCountChallenge:true,sortCount:8,sortSimple:false,
+    attrapeUp:1150,attrapeUpDrop:520,attrapeSpawn:850,attrapeSpawnDrop:380,attrapeMaxUp:2,
+    colorSimpleFirst:false,toothSimple:false}
+};
+function ageConf(){ return AGE_CONF[ageGroup]; }
+function syncAgeUI(){
+  $$('.age-choice').forEach(function(b){
+    var on=b.dataset.age===ageGroup;
+    b.classList.toggle('selected',on);
+    b.setAttribute('aria-checked',on?'true':'false');
+  });
+  var head=$('#age-head-label');
+  if(head)head.textContent=ageConf().label;
+  var hint=$('#age-hint');
+  if(hint)hint.textContent='Jeux adaptés aux '+ageConf().label+' : memory, tri, attrape, coloriages et brossage.';
+}
+function setAgeGroup(age,announce){
+  if(!AGE_CONF[age]) return;
+  ageGroup=age;
+  try{ window.localStorage.setItem(AGE_KEY,age); }catch(e){}
+  syncAgeUI();
+  /* Les jeux repartent tout de suite avec le nouvel âge. */
+  try{ startMemory(); }catch(e){}
+  try{ startSort(); }catch(e){}
+  try{ if(galleryBuilt) renderColorGrid(); }catch(e){}
+  if(announce) pop(700);
+}
+$$('.age-choice').forEach(function(b){
+  b.addEventListener('click',function(){ setAgeGroup(b.dataset.age,true); });
+});
+syncAgeUI();
+
 /* ---------- Memory éducatif et progressif ----------
    Manche 1 : les fruits, 4 paires. Manche 2 : les légumes, 6 paires.
    Manche 3 : le petit-déjeuner, 8 paires. Puis on recommence avec
@@ -4283,6 +4366,19 @@ var MEM_ROUNDS=[
   {cat:'legumes',label:'Les légumes',pairs:6,cols:3,pool:['carotte','tomate','brocoli','concombre','champignon','courgette']},
   {cat:'petitdej',label:'Le petit-déjeuner',pairs:8,cols:4,pool:['lait','pain','cookie','croissant','oeuf','fromage','banane','orange']}
 ];
+function memRoundsForAge(){
+  if(ageGroup==='2-3') return [
+    {cat:'fruits',label:'Les fruits',pairs:3,cols:2,pool:MEM_ROUNDS[0].pool},
+    {cat:'legumes',label:'Les légumes',pairs:3,cols:2,pool:MEM_ROUNDS[1].pool},
+    {cat:'petitdej',label:'Le petit-déjeuner',pairs:3,cols:2,pool:MEM_ROUNDS[2].pool}
+  ];
+  if(ageGroup==='6-8') return [
+    {cat:'fruits',label:'Les fruits',pairs:6,cols:3,pool:MEM_ROUNDS[0].pool},
+    {cat:'legumes',label:'Les légumes',pairs:6,cols:3,pool:MEM_ROUNDS[1].pool},
+    {cat:'melange',label:'Le grand mélange',pairs:10,cols:4,pool:Object.keys(MEM_FOODS)}
+  ];
+  return MEM_ROUNDS;
+}
 function shuffle(a){
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   return a;
@@ -4297,7 +4393,7 @@ function renderStars(el,total,got){
 }
 var memFirst=null, memLock=false, memPairs=0;
 var memRound=0, memCycle=0, memStars=0, memItems=[], memLastPick={}, memLearnTimer=null, memBravoFlip=false;
-function memRoundDef(){ return MEM_ROUNDS[memRound]; }
+function memRoundDef(){ return memRoundsForAge()[memRound]; }
 function updateMemoryCount(){
   $('#memory-count').textContent=memPairs+' / '+memItems.length;
 }
@@ -4405,7 +4501,7 @@ function startMemory(){
 var memChallengeType=0;
 function memAllIds(){ return Object.keys(MEM_FOODS); }
 function buildMemChallenge(){
-  var type=memChallengeType%4; memChallengeType++;
+  var type=ageConf().memCountChallenge?1:(memChallengeType%4); memChallengeType++;
   var def=memRoundDef();
   var inRound=memItems.slice();
   if(type===0){
@@ -4422,7 +4518,7 @@ function buildMemChallenge(){
   if(type===1){
     /* Combien de... ? */
     var item=inRound[Math.floor(Math.random()*inRound.length)];
-    var n=2+Math.floor(Math.random()*3);
+    var n=ageConf().memCountChallenge?(3+Math.floor(Math.random()*4)):(2+Math.floor(Math.random()*3));
     var nums=shuffle([n,n+1,Math.max(1,n-1)]);
     return {question:'Combien de '+MEM_FOODS[item].name.toLowerCase()+'s vois-tu ?',
       show:Array(n).fill(item),choices:nums,good:n,numbers:true,
@@ -4430,7 +4526,8 @@ function buildMemChallenge(){
   }
   if(type===2){
     /* Lequel est un fruit / un légume / du petit-déjeuner ? */
-    var next=MEM_ROUNDS[(memRound+1)%MEM_ROUNDS.length];
+    var rounds=memRoundsForAge();
+  var next=rounds[(memRound+1)%rounds.length];
     var good2=next.pool[Math.floor(Math.random()*next.pool.length)];
     var others2=shuffle(memAllIds().filter(function(id){ return next.pool.indexOf(id)<0; })).slice(0,2);
     var ask=next.cat==='fruits'?'Lequel est un fruit ?':(next.cat==='legumes'?'Lequel est un légume ?':'Lequel mange-t-on au petit-déjeuner ?');
@@ -4447,7 +4544,7 @@ function buildMemChallenge(){
 function showMemChallenge(){
   hideLearn();
   var def=memRoundDef();
-  var last=memRound===MEM_ROUNDS.length-1;
+  var last=memRound===memRoundsForAge().length-1;
   $('#challenge-title').textContent=last?'Tu as tout réussi !':'Manche '+(memRound+1)+' réussie !';
   $('#challenge-char').src=memBravoFlip?'assets/milo-bravo.webp':'assets/mila-bravo.webp';
   renderStars($('#challenge-stars'),Math.min(10,memStars),Math.min(10,memStars));
@@ -4455,6 +4552,16 @@ function showMemChallenge(){
   var nextBtn=$('#challenge-next');
   nextBtn.classList.remove('show');
   nextBtn.textContent=last?'On recommence, mélangé ! ▶':'Manche suivante ▶';
+  if(!ageConf().memChallenge){
+    $('#challenge-question').textContent='Bravo, tu as trouvé toutes les paires !';
+    $('#challenge-show').innerHTML='';
+    $('#challenge-choices').innerHTML='';
+    nextBtn.classList.add('show');
+    $('#mem-challenge').classList.add('show');
+    say('Bravo ! Tu as trouvé toutes les paires !');
+    speak('Bravo ! Tu as trouvé toutes les paires !');
+    return;
+  }
   var ch=buildMemChallenge();
   $('#challenge-question').textContent='Petit défi : '+ch.question;
   var show=$('#challenge-show'); show.innerHTML='';
@@ -4500,7 +4607,7 @@ function showMemChallenge(){
 }
 $('#challenge-next').addEventListener('click',function(){
   pop(760);
-  if(memRound>=MEM_ROUNDS.length-1){ memRound=0; memCycle++; }
+  if(memRound>=memRoundsForAge().length-1){ memRound=0; memCycle++; }
   else memRound++;
   startMemoryRound();
 });
@@ -4576,7 +4683,7 @@ function spawnAttrape(){
   var prog=attrapeProgress();
   var free=attrape.holes.filter(function(h){ return !h.up && !h.busy; });
   var upCount=attrape.holes.filter(function(h){ return h.up; }).length;
-  var maxUp=prog.p>0.55?2:1;
+  var maxUp=(ageConf().attrapeMaxUp>1&&prog.p>0.55)?2:1;
   if(free.length && upCount<maxUp){
     var h=free[Math.floor(Math.random()*free.length)];
     /* Grimace au hasard parmi les 12 têtes, jamais la même que la
@@ -4590,7 +4697,7 @@ function spawnAttrape(){
     h.el.classList.remove('caught');
     h.up=true;
     h.el.classList.add('up');
-    var upMs=1350-prog.p*520;
+    var upMs=ageConf().attrapeUp-prog.p*ageConf().attrapeUpDrop;
     h.timer=setTimeout(function(){
       if(!h.up) return;
       h.up=false; h.el.classList.remove('up');
@@ -4598,7 +4705,7 @@ function spawnAttrape(){
       if(attrape.playing && Math.random()<0.4) giggle();
     },upMs);
   }
-  var next=980-prog.p*430;
+  var next=ageConf().attrapeSpawn-prog.p*ageConf().attrapeSpawnDrop;
   attrape.spawnTimer=setTimeout(spawnAttrape,next);
 }
 function stopAttrape(){
@@ -4663,22 +4770,24 @@ $('#attrape-menu').addEventListener('click',function(){
 var SORT_FOODS=[
   {id:'pomme',label:'la pomme'},{id:'banane',label:'les bananes'},
   {id:'carotte',label:'la carotte'},{id:'orange',label:"l'orange"},
-  {id:'tomate',label:'la tomate'},{id:'pain',label:'le pain'}
+  {id:'tomate',label:'la tomate'},{id:'pain',label:'le pain'},
+  {id:'fraise',label:'la fraise'},{id:'brocoli',label:'le brocoli'}
 ];
-var sortQueue=[], sortIndex=0, sortBusy=false;
+var sortQueue=[], sortIndex=0, sortBusy=false, sortFoods=[];
 function updateSortCount(){
-  $('#sort-count').textContent=sortIndex+' / '+SORT_FOODS.length;
+  $('#sort-count').textContent=sortIndex+' / '+sortFoods.length;
 }
 function startSort(){
-  sortQueue=shuffle(SORT_FOODS.slice());
+  sortFoods=shuffle(SORT_FOODS.slice()).slice(0,ageConf().sortCount);
+  sortQueue=shuffle(sortFoods.slice());
   sortIndex=0; sortBusy=false;
-  renderStars($('#sort-stars'),SORT_FOODS.length,0);
+  renderStars($('#sort-stars'),sortFoods.length,0);
   updateSortCount();
   $('#sort-again').classList.remove('show');
   var stall=$('#sort-stall');
-  stall.innerHTML='<div class="sort-grid"></div>';
+  stall.innerHTML='<div class="sort-grid'+(sortFoods.length>6?' sort-many':'')+'"></div>';
   var grid=stall.firstChild;
-  shuffle(SORT_FOODS.slice()).forEach(function(food){
+  shuffle(sortFoods.slice()).forEach(function(food){
     var b=document.createElement('button');
     b.className='sort-food'; b.dataset.food=food.id; b.type='button';
     b.setAttribute('aria-label',food.label);
@@ -4694,8 +4803,16 @@ function askSortFood(){
     speak('Le panier est plein. Bravo, très bien !');
     return;
   }
-  $('#sort-prompt').textContent='Mets '+sortQueue[sortIndex].label+' dans le panier !';
-  speak('Mets '+sortQueue[sortIndex].label+' dans le panier, tout doucement.');
+  if(ageConf().sortSimple){
+    $('#sort-prompt').textContent='Touche '+sortQueue[sortIndex].label+' !';
+    speak('Touche '+sortQueue[sortIndex].label+' !');
+  }else if(ageGroup==='6-8'){
+    $('#sort-prompt').textContent='Trouve '+sortQueue[sortIndex].label+' et mets-la dans le panier !';
+    speak('Trouve '+sortQueue[sortIndex].label+' et mets-la dans le panier !');
+  }else{
+    $('#sort-prompt').textContent='Mets '+sortQueue[sortIndex].label+' dans le panier !';
+    speak('Mets '+sortQueue[sortIndex].label+' dans le panier, tout doucement.');
+  }
 }
 function pickSortFood(btn,food){
   if(sortBusy || sortIndex>=sortQueue.length) return;
@@ -4708,7 +4825,7 @@ function pickSortFood(btn,food){
   btn.classList.add('in-basket');
   pop(840); setTimeout(function(){ pop(1040); },150);
   sortIndex++;
-  renderStars($('#sort-stars'),SORT_FOODS.length,sortIndex);
+  renderStars($('#sort-stars'),sortFoods.length,sortIndex);
   updateSortCount();
   setTimeout(function(){
     btn.classList.add('done');
@@ -5003,11 +5120,14 @@ initAuth(true);
    fin bravo dents qui brillent, aucun echec. Si Franck fournit des
    poses brossage de Gab et Lili, elles remplaceront l'animation code. */
 var TOOTH_ZONES=[
-  {label:'Haut gauche',say:'On commence en haut, à gauche. Petits cercles, tout doux.'},
-  {label:'Haut droite',say:'Bravo ! Maintenant en haut, à droite.'},
-  {label:'Bas gauche',say:'Super ! On descend en bas, à gauche.'},
-  {label:'Bas droite',say:'Presque fini ! En bas, à droite, tout doucement.'}
+  {label:'Haut gauche',say:'On commence en haut, à gauche. Petits cercles, tout doux.',simple:'En haut, à gauche. Doucement.'},
+  {label:'Haut droite',say:'Bravo ! Maintenant en haut, à droite.',simple:'Bravo ! En haut, à droite.'},
+  {label:'Bas gauche',say:'Super ! On descend en bas, à gauche.',simple:'En bas, à gauche.'},
+  {label:'Bas droite',say:'Presque fini ! En bas, à droite, tout doucement.',simple:'En bas, à droite. Presque fini !'}
 ];
+function toothSay(zone){
+  return ageConf().toothSimple?zone.simple:zone.say;
+}
 var tooth={timer:null,startedAt:0,elapsedBefore:0,running:false,done:false,zone:-1};
 function toothFmt(ms){
   var s=Math.max(0,Math.ceil(ms/1000));
@@ -5024,7 +5144,9 @@ function toothSetIdle(){
   if(tooth.timer){ clearInterval(tooth.timer); tooth.timer=null; }
   var ov=$('#tooth-overlay');
   ov.classList.remove('running','done');
-  $('#tooth-consigne').textContent='On brosse pendant 2 minutes, tout doucement, en petits cercles, comme '+NAMES[state.character]+'.';
+  $('#tooth-consigne').textContent=ageConf().toothSimple
+    ?'On brosse les dents, comme '+NAMES[state.character]+'.'
+    :'On brosse pendant 2 minutes, tout doucement, en petits cercles, comme '+NAMES[state.character]+'.';
   $('#tooth-timer').textContent='2:00';
   $('#tooth-bar').style.width='0%';
   $('#tooth-start').textContent='Commencer le brossage';
@@ -5065,10 +5187,10 @@ function toothTick(){
   var zone=Math.floor(elapsed/30000);
   if(zone!==tooth.zone){
     tooth.zone=zone;
-    $('#tooth-consigne').textContent=TOOTH_ZONES[zone].say;
+    $('#tooth-consigne').textContent=toothSay(TOOTH_ZONES[zone]);
     toothRenderZones();
     pop(760);
-    speak(TOOTH_ZONES[zone].say);
+    speak(toothSay(TOOTH_ZONES[zone]));
   }
   $('#tooth-timer').textContent=toothFmt(120000-elapsed);
   $('#tooth-bar').style.width=(elapsed/1200)+'%';
