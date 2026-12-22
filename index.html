@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f4765f">
 <meta name="description" content="Casse pas les courses : le parent choisit un temps, l’enfant colorie et joue calmement avec Gab ou Lili, puis le personnage va dormir en douceur.">
@@ -214,7 +214,6 @@ h1,h2,.display{font-family:"Plus Jakarta Sans",system-ui,sans-serif;}
 .settings-card .row + .row{border-top:2px solid #eef1f6; margin-top:8px; padding-top:14px;}
 .settings-card .lbl{font-weight:800; font-size:16px;}
 .settings-card .hint{color:var(--ink-soft); font-size:13.5px; font-weight:600; line-height:1.4; margin-top:2px;}
-  border:1.5px solid var(--line); border-radius:16px; padding:8px 4px 8px 10px; color:var(--ink); background:#f8f9fb;}
 .switch{position:relative; width:64px; height:38px; flex:none; border-radius:999px; background:#d7e4ef; transition:background .2s;}
 .switch::after{content:""; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%;
   background:#fff; box-shadow:0 2px 6px rgba(22,30,46,.25); transition:left .2s;}
@@ -1230,6 +1229,226 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
   .menu-logo{width:min(68%,290px);}
   .activity-card{min-height:80px;}
 }
+
+/* ===== Calibration iPhone 393x852 : audit des captures de Franck =====
+   Aucun débordement horizontal, minuteur séparé du cadenas, écran temps
+   en un seul écran, personnages en pose adaptée à chaque page. */
+html,body{background:#dff0e2;}
+#app{width:100%;max-width:640px;overflow:hidden;}
+.screen,#screen-parent,#screen-child,.panel,.activity-view,.menu-cards{min-width:0;max-width:100%;}
+#screen-parent,#screen-child{overflow-x:clip;}
+#welcome-panel,#screen-parent,#screen-child,#screen-end{background-size:100% 100%;background-position:center;}
+
+/* Accueil : duo en grand, boutons ancrés, fond jusqu'aux bords */
+.welcome-logo{width:min(92vw,520px);}
+.welcome-duo{flex:1 1 auto;min-height:0;}
+.welcome-actions{padding:8px 20px calc(14px + var(--bottom-pad));gap:12px;}
+.welcome-btn{min-height:60px;font-size:25px;}
+
+/* Connexion / inscription : le duo dépasse derrière la carte */
+#screen-parent.auth-mode{padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(16px + var(--bottom-pad));overflow-y:auto;}
+#auth-panel .auth-logo{width:min(64%,258px);margin-top:34px;}
+#auth-panel h2{font-size:33px;}
+.auth-peek{height:112px;margin-top:0;}
+.auth-peek img{width:min(74%,305px);}
+.auth-card{margin-top:-16px;padding:18px 20px 20px;}
+
+/* Choix du personnage : Lili et Gab entiers, même pose saluer */
+#screen-parent.setup-mode{padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(16px + var(--bottom-pad));overflow-y:auto;}
+.setup-logo{width:min(64%,258px);margin-top:34px;}
+.setup-title{font-size:29px;margin:8px 0 12px;}
+.setup-cards .char-card{padding:12px 8px 12px;min-width:0;}
+.setup-cards .char-card img{height:min(32dvh,272px);}
+.char-badge{margin-top:10px;padding:10px 6px;font-size:19px;}
+.setup-continue{margin-top:16px;padding:16px;font-size:24px;min-height:62px;}
+
+/* Temps : un seul écran, un seul Commencer, interrupteur visible */
+#screen-parent.ready-mode{padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(12px + var(--bottom-pad));}
+#ready-panel{display:flex;flex-direction:column;
+  min-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--bottom-pad) - 20px);}
+#ready-panel[hidden]{display:none!important;}
+.time-logo{width:min(52%,208px);}
+.time-hero h2{font-size:33px;line-height:1.02;margin:4px 0 10px;}
+.time-layout{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:4px;align-items:center;}
+.time-row{gap:10px;}
+.time-chip{min-height:52px;font-size:23px;border-radius:20px;}
+.time-chip .t-num,.time-chip .t-unit{font-size:23px;}
+.time-chip svg{width:27px;height:27px;}
+.test-chip{width:100%;min-height:42px;margin-top:10px;padding:7px 10px;font-size:13px;text-align:center;}
+.registered-char img{height:244px;width:auto;max-width:100%;max-height:none;}
+.registered-char .registered-name{font-size:24px;margin-top:2px;}
+#ready-panel .settings-card{margin-top:auto;padding:4px 14px;border-radius:24px;}
+#ready-panel .settings-card .row{padding:8px 0;}
+#ready-panel .settings-card .lbl{font-size:15px;}
+#ready-panel .settings-card .hint{font-size:12.5px;line-height:1.35;}
+#ready-panel .switch{width:56px;height:34px;}
+#ready-panel .switch::after{width:26px;height:26px;}
+#ready-panel .switch.on::after{left:26px;}
+#btn-start{position:static;margin-top:12px;min-height:58px;font-size:24px;padding:14px;}
+#ready-panel .reassure{text-align:center;margin-top:6px;font-size:12px;line-height:1.4;}
+#ready-panel .account-line{margin-top:6px;}
+#ready-panel .discreet-btn{min-height:40px;padding:8px 13px;}
+.print-jump{margin-top:18px;}
+
+/* Bibliothèque parent : grille 2 colonnes dans l'écran, rien de coupé */
+.print-section{margin-top:30px;padding-top:24px;}
+.print-head h2{font-size:31px;}
+.print-head p{font-size:14px;line-height:1.45;margin:10px 0 14px;}
+.lib-search{font-size:15.5px;padding:13px 16px;}
+.lib-chips{gap:7px;}
+.lib-chip{min-height:40px;padding:7px 12px;font-size:13.5px;}
+.lib-status{font-size:13.5px;}
+.print-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.print-card{min-width:0;padding:10px;gap:8px;overflow:hidden;}
+.print-preview{min-width:0;}
+.print-theme{font-size:10.5px;}
+.print-title{font-size:15.5px;min-height:38px;line-height:1.18;}
+.card-actions{grid-template-columns:minmax(0,1fr) 44px;gap:8px;}
+.choose-btn{min-width:0;min-height:46px;padding:8px 4px;font-size:14.5px;gap:5px;}
+.choose-btn svg{width:18px;height:18px;}
+.icon-dl{min-height:46px;}
+.icon-dl svg{width:20px;height:20px;}
+.new-badge{font-size:11.5px;padding:5px 9px;}
+
+/* Écran enfant : cadenas et minuteur séparés, toujours lisibles */
+#screen-child{padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(10px + var(--bottom-pad));}
+#lock-btn{top:calc(8px + env(safe-area-inset-top,0px));right:10px;width:46px;height:46px;}
+.maquette-bar{grid-template-columns:50px minmax(0,1fr) auto;gap:6px;margin-bottom:8px;}
+.btn-back{width:50px;height:50px;border-radius:16px;}
+.bar-logo{width:min(38vw,160px);}
+.timer-pill{margin-right:54px;padding:8px 12px;font-size:19px;gap:6px;white-space:nowrap;}
+.timer-pill svg{width:20px;height:20px;}
+
+/* Menu Jeux : boutons équilibrés, duo en grand en bas */
+.menu-cards{height:100%;gap:12px;}
+.menu-logo{width:min(64%,270px);margin-top:2px;}
+.menu-title{font-size:34px;margin:4px 0 2px;}
+.menu-back{width:50px;height:50px;}
+.activity-card{min-height:84px;padding:12px 16px;gap:14px;border-radius:26px;}
+.activity-card .a-icon{width:58px;height:58px;border-radius:17px;}
+.activity-card .a-icon svg{width:46px;height:46px;}
+.a-text{gap:4px;}
+.activity-card .a-name{font-size:26px;white-space:nowrap;}
+.a-play{font-size:13px;padding:2px 10px;}
+.a-arrow{width:42px;height:42px;margin-left:auto;}
+.menu-duo{flex:1 1 0;min-height:118px;max-height:238px;width:100%;max-width:430px;
+  object-fit:contain;object-position:center bottom;margin:0 auto;}
+
+/* Galerie coloriage : titre lisible, filtres avec indication, personnage bravo */
+#view-color{position:relative;}
+.gallery-head{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;}
+.color-gallery-title{font-size:27px;margin:0;}
+.gallery-char{height:74px;width:auto;flex:none;pointer-events:none;
+  filter:drop-shadow(0 6px 10px rgba(29,39,57,.22));}
+.color-themes-wrap{position:relative;flex:none;}
+.color-themes{padding:6px 40px 10px 2px;scroll-snap-type:x proximity;}
+.color-theme{min-height:44px;padding:8px 15px;font-size:15.5px;scroll-snap-align:start;}
+.themes-more{position:absolute;right:0;top:50%;transform:translateY(-58%);z-index:3;
+  width:34px;height:34px;border-radius:50%;background:#fff;color:#16324f;
+  display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;
+  box-shadow:0 6px 14px rgba(29,39,57,.22);pointer-events:none;transition:opacity .2s;}
+.color-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 2px 16px;}
+.color-card{min-width:0;padding:7px 7px 10px;border-radius:22px;}
+.color-card span{font-size:15px;}
+
+/* Coloriage : feuille au maximum, crayons avec pointe, outils compacts */
+#view-color .color-stage{padding:6px;border-radius:24px;}
+.sheet-paper{border-radius:14px;}
+#view-color .palette{margin-top:10px;padding:12px 10px 8px;gap:6px;align-items:flex-end;flex-wrap:nowrap;}
+#view-color .swatch{width:32px;height:56px;position:relative;flex:none;
+  clip-path:polygon(50% 0,100% 24%,100% 100%,0 100%,0 24%);}
+#view-color .swatch .crayon-tip{position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:20px;height:17px;background:#ffe3b3;clip-path:polygon(50% 0,100% 100%,0 100%);}
+#view-color .swatch .crayon-band{position:absolute;left:0;right:0;bottom:9px;height:6px;
+  background:rgba(255,255,255,.45);}
+#view-color .swatch.eraser{clip-path:polygon(16% 6%,84% 6%,100% 28%,100% 100%,0 100%,0 28%);}
+#view-color .swatch.eraser .crayon-tip{display:none;}
+.palette-char{order:99;height:52px;width:auto;flex:none;margin-left:2px;pointer-events:none;
+  filter:drop-shadow(0 5px 8px rgba(29,39,57,.20));}
+#view-color .color-tools{padding-top:8px;gap:8px;flex-wrap:nowrap;}
+#view-color .tool-btn{flex:1;min-width:0;min-height:46px;padding:8px 10px;font-size:15px;justify-content:center;}
+#view-color .tool-btn svg{width:20px;height:20px;flex:none;}
+
+/* Memory : Lili éveillée et Gab qui salue, lisibles dans les coins bas */
+.memory-logo{width:min(46vw,185px);}
+.memory-badge{font-size:26px;padding:8px 30px;margin-top:6px;}
+.memory-count{font-size:20px;padding:6px 16px;margin:8px auto 2px;}
+.memory-panel{margin-top:8px;margin-bottom:68px;padding:12px;border-radius:26px;}
+.memory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.memory-corner{height:114px;bottom:0;z-index:5;}
+.corner-left{left:0;}
+.corner-right{right:0;}
+#view-memory .again-btn{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);
+  z-index:7;margin:0;white-space:nowrap;}
+
+/* Tri : aliments tous visibles, panier propre, personnages non écrasés */
+.sort-prompt{margin-top:8px;font-size:18px;padding:7px 16px;}
+.sort-stall{margin-top:10px;padding:12px 12px 10px;position:relative;z-index:3;}
+.sort-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;}
+.sort-food{min-width:0;min-height:78px;padding:2px;}
+.sort-food img{max-height:72px;}
+.sort-basket-zone{flex:1;min-height:178px;z-index:1;}
+.sort-friend{height:206px;bottom:0;z-index:1;}
+.sort-friend.friend-left{left:0;transform:scaleX(-1);}
+.sort-friend.friend-right{right:0;}
+.sort-basket{width:min(50vw,198px);margin-bottom:2px;z-index:2;}
+.basket-rim{height:22px;}
+.basket-body{padding:14px 10px 18px;}
+.basket-label{font-size:19px;padding:7px 14px;}
+.basket-wheels{padding:6px 24px 0;}
+.basket-wheels span{width:24px;height:24px;}
+#view-sort .again-btn{position:relative;z-index:7;margin-top:6px;}
+
+/* Dernière minute : bâillement visible par-dessus le jeu, sans bloquer les touches */
+#wind-wrap{position:absolute;right:6px;top:calc(96px + env(safe-area-inset-top,0px));z-index:45;
+  display:flex;flex-direction:row-reverse;align-items:flex-end;gap:6px;opacity:0;pointer-events:none;
+  filter:drop-shadow(0 10px 16px rgba(29,39,57,.30));}
+#wind-wrap img{height:124px;width:auto;display:block;}
+#wind-wrap .wind-bubble{background:#fff;border-radius:16px;padding:9px 12px;margin-bottom:30px;
+  font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:15px;line-height:1.2;
+  color:#16324f;max-width:178px;box-shadow:0 8px 18px rgba(29,39,57,.18);}
+
+/* Fin : photo dodo + personnage enregistré en pose sommeil */
+#screen-end{padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(14px + var(--bottom-pad));}
+.end-logo{width:min(62%,260px);}
+#screen-end .end-msg{font-size:34px;margin-top:6px;}
+.end-badge{font-size:18px;padding:8px 22px;margin-top:8px;}
+.end-photo-wrap{margin-top:12px;}
+.end-char{position:absolute;right:4px;bottom:2px;height:152px;width:auto;z-index:3;
+  pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35));}
+.end-quit{min-height:60px;font-size:24px;padding:13px 42px;margin-top:14px;}
+
+/* Aucun zoom enfant : double-tap, pincement et défilement élastique neutralisés */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation;}
+body,button,input,#app{touch-action:manipulation;}
+#screen-child,.memory-grid,.sort-stall,.sort-basket-zone,#view-color .color-stage,
+#view-color .palette,.activity-card,.mem-card,.sort-food{touch-action:none;}
+.color-grid,.color-themes,#screen-parent{overscroll-behavior:contain;}
+.color-grid{touch-action:pan-y;}
+.color-themes{touch-action:pan-x;}
+
+@media (max-height:760px){
+  .welcome-btn{min-height:54px;font-size:23px;}
+  .auth-peek{height:84px;}
+  .setup-cards .char-card img{height:min(28dvh,220px);}
+  .time-logo{width:min(48%,190px);}
+  .time-hero h2{font-size:31px;margin-bottom:8px;}
+  .time-chip{min-height:48px;}
+  .registered-char img{height:208px;}
+  .menu-logo{width:min(54%,220px);}
+  .menu-title{font-size:29px;}
+  .activity-card{min-height:74px;}
+  .menu-duo{min-height:92px;}
+  .memory-corner{height:98px;}
+  .memory-panel{margin-bottom:44px;}
+  .sort-friend{height:164px;}
+  .sort-food{min-height:62px;}
+  .sort-food img{max-height:56px;}
+  .gallery-char{height:58px;}
+  #wind-wrap img{height:112px;}
+  .end-char{height:118px;}
+}
+
 </style>
 </head>
 <body>
@@ -1313,7 +1532,7 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
         <h2 class="setup-title">Choisis ton personnage</h2>
         <div class="char-row setup-cards" role="radiogroup" aria-label="Garçon ou fille">
           <button class="char-card setup-char card-lili" data-setup-char="girl" type="button" role="radio" aria-checked="false">
-            <img src="assets/mila.webp" alt="Lili, petite singe en salopette jean avec des couettes">
+            <img src="assets/mila-bravo.webp" alt="Lili, petite singe en salopette jean qui salue">
             <span class="char-badge">Lili (Fille)</span>
           </button>
           <button class="char-card setup-char card-gab selected" data-setup-char="boy" type="button" role="radio" aria-checked="true">
@@ -1484,8 +1703,14 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
           </span>
         </div>
         <div id="color-gallery">
-          <h3 class="color-gallery-title">Choisis ton dessin !</h3>
-          <div class="color-themes" id="color-themes" role="group" aria-label="Thèmes de coloriage"></div>
+          <div class="gallery-head">
+            <h3 class="color-gallery-title">Choisis ton dessin !</h3>
+            <img class="gallery-char" id="gallery-char" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
+          </div>
+          <div class="color-themes-wrap">
+            <div class="color-themes" id="color-themes" role="group" aria-label="Thèmes de coloriage"></div>
+            <span class="themes-more" id="themes-more" aria-hidden="true">›</span>
+          </div>
           <div class="color-grid" id="color-grid"></div>
         </div>
         <div id="color-sheet" hidden>
@@ -1496,7 +1721,7 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
             </div>
             <div class="sheet-loading" id="sheet-loading" hidden>Je prépare ton dessin…</div>
           </div>
-          <div class="palette" id="palette"></div>
+          <div class="palette" id="palette"><img class="palette-char" id="palette-char" src="assets/milo-bravo.webp" alt="" aria-hidden="true"></div>
           <div class="color-tools">
             <button class="tool-btn" id="btn-other-drawing">
               <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
@@ -1525,7 +1750,7 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
           <div class="memory-grid" id="memory-grid"></div>
         </div>
         <button class="again-btn" id="memory-again">Encore !</button>
-        <img class="memory-corner corner-left" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+        <img class="memory-corner corner-left" src="assets/mila.webp" alt="" aria-hidden="true">
         <img class="memory-corner corner-right" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
       </div>
 
@@ -1543,7 +1768,7 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
         <p class="sort-prompt" id="sort-prompt">Mets la pomme dans le panier !</p>
         <div class="sort-stall" id="sort-stall"></div>
         <div class="sort-basket-zone">
-          <img class="sort-friend friend-left" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+          <img class="sort-friend friend-left" src="assets/mila.webp" alt="" aria-hidden="true">
           <div class="sort-basket" id="sort-basket">
             <div class="basket-rim"></div>
             <div class="basket-body"><span class="basket-label">Fruits &amp;<br>Légumes</span></div>
@@ -1553,6 +1778,10 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
         </div>
         <button class="again-btn" id="sort-again">Encore !</button>
       </div>
+    </div>
+    <div id="wind-wrap" aria-hidden="true">
+      <img id="wind-char" src="assets/milo-dodo.webp" alt="">
+      <span class="wind-bubble">Je commence à avoir sommeil…</span>
     </div>
     <div id="dim"></div>
   </section>
@@ -1565,6 +1794,7 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
     <span class="end-badge">C'est l'heure de dormir</span>
     <div class="end-photo-wrap">
       <img class="end-photo" src="assets/fin-dodo.webp" alt="Gab et Lili endormis sous une couverture">
+      <img class="end-char" id="end-char" src="assets/milo-dort.webp" alt="" aria-hidden="true">
       <div class="zzz" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>
     </div>
     <p class="end-sub" id="end-sub" hidden>Bonne nuit…</p>
@@ -1710,6 +1940,26 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
   el('welcome-login').addEventListener('click',function(){ openAuth('login'); });
   el('welcome-signup').addEventListener('click',function(){ openAuth('signup'); });
   el('auth-back').addEventListener('click',backHome);
+})();
+</script>
+<script>
+/* Zoom désactivé partout : pincement iOS, double-tap et double-clic.
+   Les touchers rapides des jeux passent toujours : on ne bloque que
+   les gestes de zoom, jamais les taps simples ou répétés sur les cartes. */
+(function(){
+  ['gesturestart','gesturechange','gestureend'].forEach(function(ev){
+    document.addEventListener(ev,function(e){ e.preventDefault(); },{passive:false});
+  });
+  document.addEventListener('dblclick',function(e){ e.preventDefault(); },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    if(e.touches && e.touches.length>1) e.preventDefault();
+  },{passive:false});
+  var lastTouchEnd=0;
+  document.addEventListener('touchend',function(e){
+    var now=Date.now();
+    if(now-lastTouchEnd<300 && e.target===document.body) e.preventDefault();
+    lastTouchEnd=now;
+  },{passive:false});
 })();
 </script>
 <script src="assets/supabase-2.121.0.js"></script>
@@ -1901,6 +2151,10 @@ function applyProfile(profile,preserveCodeToggle){
     $('#code-switch').setAttribute('aria-checked','true');
   }
   $('#registered-img').src='assets/'+state.character+'-bravo.webp';
+  $('#gallery-char').src='assets/'+state.character+'-bravo.webp';
+  $('#palette-char').src='assets/'+state.character+'-bravo.webp';
+  $('#wind-char').src='assets/'+state.character+'-dodo.webp';
+  $('#end-char').src='assets/'+state.character+'-dort.webp';
   $('#registered-img').alt=NAMES[state.character];
   $('#registered-name').textContent=NAMES[state.character];
   $('#registered-sub').textContent=(profile.child_character==='girl'?'Fille':'Garçon')+' · personnage enregistré pour votre enfant.';
@@ -2373,6 +2627,7 @@ PALETTE.concat(['#ffffff']).forEach(function(col,i){
   b.className='swatch'+(i===1?' selected':'')+(col==='#ffffff'?' eraser':'');
   if(col!=='#ffffff') b.style.background=col;
   b.setAttribute('aria-label', col==='#ffffff'?'Gomme':'Crayon de couleur');
+  b.innerHTML='<span class="crayon-tip"></span><span class="crayon-band"></span>';
   b.addEventListener('click',function(){
     isEraser=(col==='#ffffff');
     if(!isEraser) currentColor=col;
@@ -2441,6 +2696,11 @@ function buildColorGallery(){
   renderColorGrid();
   galleryBuilt=true;
 }
+$('#color-themes').addEventListener('scroll',function(){
+  var el=this, more=$('#themes-more');
+  var atEnd=el.scrollLeft+el.clientWidth>=el.scrollWidth-8;
+  more.style.opacity=atEnd?'0':'1';
+});
 function openColorGallery(){
   sheetOpen=false; loadToken++;
   $('#color-sheet').hidden=true;
@@ -2451,7 +2711,7 @@ function fitPaper(){
   if(!sheetOpen) return;
   var stage=$('#color-stage'), paper=$('#sheet-paper');
   var ratio=currentDrawing?currentDrawing.w/currentDrawing.h:0.75;
-  var availW=stage.clientWidth-20, availH=stage.clientHeight-20;
+  var availW=stage.clientWidth-12, availH=stage.clientHeight-12;
   if(availW<=0||availH<=0) return;
   var w=Math.min(availW,availH*ratio), h=w/ratio;
   paper.style.width=w+'px'; paper.style.height=h+'px';
@@ -2841,6 +3101,9 @@ function tick(){
   $('#img-sleepy').style.opacity=String(wp);
   $('#img-awake').style.opacity=String(1-wp);
   $('#dim').style.opacity=String(wp*0.34);
+  var windWrap=$('#wind-wrap');
+  windWrap.style.opacity=String(Math.min(1,wp*1.6));
+  windWrap.style.transform='translateY('+((1-wp)*14)+'px)';
   var wrap=$('#char-wrap');
   if(wp>0.04){
     wrap.classList.add('tired');
@@ -2869,6 +3132,7 @@ function stopTimer(){
 }
 function finishSession(){
   stopTimer();
+  $('#wind-wrap').style.opacity='0';
   state.ended=true;
   $('#end-msg').textContent='Bravo ! À bientôt !';
   $('#end-sub').textContent='Bonne nuit, '+NAMES[state.character]+'…';
@@ -2892,6 +3156,11 @@ function releaseWakeLock(){
 /* ---------- Démarrage ---------- */
 $('#btn-start').addEventListener('click',function(){
   if(!state.user || !state.profile) return;
+  $('#gallery-char').src='assets/'+state.character+'-bravo.webp';
+  $('#palette-char').src='assets/'+state.character+'-bravo.webp';
+  $('#wind-char').src='assets/'+state.character+'-dodo.webp';
+  $('#end-char').src='assets/'+state.character+'-dort.webp';
+  $('#wind-wrap').style.opacity='0';
   $('#img-awake').src='assets/'+state.character+'.webp';
   $('#img-sleepy').src='assets/'+state.character+'-dodo.webp';
   $('#img-bravo').src='assets/'+state.character+'-bravo.webp';
