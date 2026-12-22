@@ -2009,6 +2009,120 @@ body,button,input,#app{touch-action:manipulation;}
 @media (prefers-reduced-motion:reduce){
   .companion-star,.companion-circle,.parents-chevron,#companion-toast{transition:none;}
 }
+
+/* ===== Version 1.0.2 : corrections captures iPhone réelles de Franck =====
+   1. Menu Jeux : 4 boutons compacts entièrement lisibles, texte jamais
+      sous le bouton play, Lili et Gab plus petits en bas, dans la place
+      restante, sans recouvrir aucun bouton.
+   2. Écran parent fermé : un seul écran, aucun défilement, safe-area
+      respectée. Espace Parents ouvert : panneau superposé fermable
+      par-dessus l'écran, qui ne pousse rien. La bibliothèque coloriages
+      s'ouvre depuis ce panneau, en plein écran fermable.
+   3. Galerie coloriage : retour, logo réduit, minuteur et cadenas côte
+      à côte, sans aucun chevauchement. Memory, Tri et Attrape inchangés. */
+
+/* --- 1. Menu Jeux compact --- */
+.menu-cards{gap:10px;}
+.menu-logo{width:min(56%,218px);margin-top:0;}
+.menu-title{font-size:30px;margin:2px 0 0;line-height:1.1;}
+.menu-back{width:46px;height:46px;}
+.activity-card{flex:none;min-height:72px;padding:10px 14px;gap:12px;border-radius:24px;}
+.activity-card .a-icon{width:52px;height:52px;border-radius:16px;}
+.activity-card .a-icon svg{width:42px;height:42px;}
+.a-text{overflow:hidden;}
+.activity-card .a-name{font-size:22px;letter-spacing:-.3px;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;}
+.card-attrape .a-name{font-size:18.5px;}
+.a-arrow{width:38px;height:38px;font-size:15px;}
+.menu-bottom{flex:1 1 0;min-height:0;overflow:hidden;padding-bottom:0;}
+.menu-lili{height:100%;max-height:224px;width:auto;}
+.menu-carton{height:88%;max-height:198px;width:auto;margin-left:-18px;align-self:flex-end;}
+@media (max-height:760px){
+  .menu-logo{width:min(48%,188px);}
+  .menu-title{font-size:27px;}
+  .activity-card{min-height:64px;padding:8px 12px;}
+  .activity-card .a-icon{width:46px;height:46px;}
+  .activity-card .a-icon svg{width:38px;height:38px;}
+  .activity-card .a-name{font-size:20px;}
+  .card-attrape .a-name{font-size:17px;}
+  .a-arrow{width:34px;height:34px;}
+}
+
+/* --- 2. Écran parent : un seul écran, Espace Parents en panneau --- */
+#screen-parent.ready-mode{overflow:hidden;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 18px calc(12px + var(--bottom-pad));}
+#ready-panel{height:100%;min-height:0;}
+.time-logo{width:min(57vw,222px);}
+.time-hero h2{font-size:clamp(29px,8vw,34px);margin:5px 0 11px;}
+#ready-panel .time-row{gap:12px;}
+#ready-panel .time-chip{min-height:64px;font-size:24px;}
+#ready-panel .time-chip .t-num,#ready-panel .time-chip .t-unit{font-size:24px;}
+.companion-title{font-size:clamp(21px,5.8vw,25px);margin-top:13px;}
+.companion-row{min-height:168px;}
+.companion{min-height:168px;}
+.companion-circle{width:min(37vw,146px);}
+.companion-lili img{height:min(51vw,200px);}
+.companion-gab img{height:min(47vw,186px);}
+#btn-start{min-height:62px;margin-top:12px;font-size:26px;}
+.parents-card{margin-top:12px;overflow:visible;}
+.parents-head{min-height:64px;padding:11px 16px;}
+.parents-head-sub{white-space:normal;font-size:13.5px;line-height:1.3;}
+.parents-details{position:fixed;left:16px;right:16px;z-index:70;
+  bottom:calc(12px + var(--bottom-pad));
+  max-width:560px;margin:0 auto;max-height:calc(100dvh - env(safe-area-inset-top,0px) - var(--bottom-pad) - 28px);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:#ffffff;border:2px solid #eef1f6;border-radius:26px;
+  padding:8px 18px 18px;
+  box-shadow:0 0 0 9999px rgba(22,50,79,.38),0 24px 48px rgba(22,50,79,.35);}
+.parents-details-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 0 4px;}
+.parents-details-title{font-family:"Baloo 2","Nunito",sans-serif;font-size:21px;
+  font-weight:800;color:#16324f;}
+.parents-close{flex:none;min-height:42px;padding:8px 16px;border-radius:999px;
+  background:#fff3d6;border:2px solid #f0dcbc;color:#7a5a38;
+  font-weight:900;font-size:14.5px;}
+.parents-details .print-jump{width:100%;max-width:none;margin:14px 0 0;min-height:54px;}
+/* Bibliothèque coloriages : plein écran fermable, ouvert depuis Espace Parents */
+#screen-parent.ready-mode .print-section{position:fixed;inset:0;z-index:80;
+  display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  margin:0;max-width:none;border-radius:0;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + var(--bottom-pad));}
+#screen-parent.ready-mode .print-section.open{display:block;}
+.print-close{position:sticky;top:0;z-index:5;display:block;margin:0 0 10px auto;
+  min-height:46px;padding:10px 20px;border-radius:999px;background:#16324f;color:#fff;
+  font-weight:900;font-size:15px;box-shadow:0 10px 22px rgba(22,50,79,.30);}
+@media (min-width:900px){
+  #screen-parent.ready-mode{padding:calc(14px + env(safe-area-inset-top,0px)) 24px calc(16px + var(--bottom-pad));}
+  #ready-panel{max-width:600px;height:100%;min-height:0;}
+  .time-logo{width:238px;}
+  #screen-parent.ready-mode .print-section{padding-left:40px;padding-right:40px;}
+  #screen-parent.ready-mode .print-section > *{max-width:1180px;margin-left:auto;margin-right:auto;}
+}
+@media (max-height:760px){
+  .time-logo{width:min(48vw,186px);}
+  .time-hero h2{font-size:27px;margin:3px 0 9px;}
+  #ready-panel .time-chip{min-height:56px;font-size:22px;}
+  #ready-panel .time-chip .t-num,#ready-panel .time-chip .t-unit{font-size:22px;}
+  .companion-title{margin-top:10px;font-size:20px;}
+  .companion-row{min-height:150px;}
+  .companion{min-height:150px;}
+  .companion-circle{width:min(33vw,128px);}
+  .companion-lili img{height:min(44vw,172px);}
+  .companion-gab img{height:min(41vw,160px);}
+  #btn-start{min-height:56px;font-size:23px;margin-top:10px;}
+  .parents-card{margin-top:10px;}
+  .parents-head{min-height:58px;padding:9px 14px;}
+}
+
+/* --- 3. Galerie coloriage : en-tête sans chevauchement --- */
+.maquette-bar{grid-template-columns:46px minmax(0,1fr) auto;gap:6px;
+  align-items:center;min-height:50px;margin-bottom:6px;}
+.maquette-bar .btn-back{width:46px;height:46px;border-radius:15px;}
+.maquette-bar .btn-back svg{width:25px;height:25px;}
+.bar-logo{width:min(30vw,118px);max-width:100%;justify-self:center;}
+.timer-pill{margin-right:50px;padding:7px 11px;font-size:17px;gap:5px;}
+.timer-pill svg{width:18px;height:18px;}
+#lock-btn{top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:46px;height:46px;}
 </style>
 </head>
 <body>
@@ -2155,11 +2269,15 @@ body,button,input,#app{touch-action:manipulation;}
           </span>
           <span class="parents-head-text">
             <span class="parents-head-title">Espace Parents</span>
-            <span class="parents-head-sub">Le code sera demandé pour quitter · Version 1.0.1</span>
+            <span class="parents-head-sub">Le code sera demandé pour quitter · Version 1.0.2</span>
           </span>
           <svg class="parents-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
         </button>
-        <div class="parents-details" id="parents-details" hidden>
+        <div class="parents-details" id="parents-details" hidden role="dialog" aria-modal="true" aria-label="Espace Parents">
+          <div class="parents-details-head">
+            <span class="parents-details-title">Espace Parents</span>
+            <button class="parents-close" id="parents-close" type="button">Fermer</button>
+          </div>
           <div class="row">
             <div>
               <div class="lbl">Activer le code parent</div>
@@ -2179,18 +2297,18 @@ body,button,input,#app{touch-action:manipulation;}
             <span id="account-email"></span>
             <button class="discreet-btn" id="btn-settings" type="button">Réglages parent</button>
           </div>
+          <button class="print-jump" id="btn-jump-print" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1.5" fill="#fff"/></svg>
+            <span id="print-jump-label">26 coloriages à imprimer</span>
+            <span class="pj-arrow" aria-hidden="true">›</span>
+          </button>
         </div>
       </div>
     </div>
     <div id="companion-toast" role="status" aria-live="polite"></div>
 
-    <button class="print-jump" id="btn-jump-print" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1.5" fill="#fff"/></svg>
-      <span id="print-jump-label">26 coloriages à imprimer</span>
-      <span class="pj-arrow" aria-hidden="true">↓</span>
-    </button>
-
     <div class="print-section" id="print-section" hidden>
+      <button class="print-close" id="print-close" type="button">Fermer ✕</button>
       <div class="print-head">
         <img class="print-char" src="assets/lili-crayon.webp" alt="" aria-hidden="true">
         <h2>Coloriages<br>à <span class="accent">imprimer</span></h2>
@@ -2904,6 +3022,11 @@ function showAccountPanel(name){
   var showPrint = name==='ready';
   $('#btn-jump-print').hidden=!showPrint;
   $('#print-section').hidden=!showPrint;
+  if(name!=='ready'){
+    $('#parents-details').hidden=true;
+    $('#parents-head').setAttribute('aria-expanded','false');
+    $('#print-section').classList.remove('open');
+  }
   if(name==='setup') $('#parent-sub').textContent='Encore une petite étape : le personnage et votre code parent seront enregistrés sur votre compte.';
   if(name==='ready') $('#parent-sub').textContent='Choisissez le temps, puis touchez Commencer. À la fin, le personnage va dormir en douceur.';
   if(name==='welcome' || name==='auth' || name==='loading' || name==='setup'){
@@ -3236,18 +3359,16 @@ $$('.companion').forEach(function(btn){
       });
   });
 });
-/* Carte Espace Parents : elle ouvre les interrupteurs code parent et
-   petits sons doux, le compte et les réglages, sans casser l'écran. */
+/* Carte Espace Parents : panneau superposé fermable par-dessus l'écran
+   parent, qui ne pousse rien et ne fait pas défiler la page. */
+function setParentsOpen(open){
+  $('#parents-details').hidden=!open;
+  $('#parents-head').setAttribute('aria-expanded',open?'true':'false');
+}
 $('#parents-head').addEventListener('click',function(){
-  var details=$('#parents-details');
-  var open=details.hidden;
-  details.hidden=!open;
-  this.setAttribute('aria-expanded',open?'true':'false');
-  if(open){
-    var card=this.parentNode;
-    setTimeout(function(){ card.scrollIntoView({behavior:'smooth',block:'nearest'}); },60);
-  }
+  setParentsOpen($('#parents-details').hidden);
 });
+$('#parents-close').addEventListener('click',function(){ setParentsOpen(false); });
 function syncSettingsChoice(){
   $$('.settings-char').forEach(function(c){
     var selected=c.dataset.settingsChar===state.settingsCharacter;
@@ -4676,7 +4797,12 @@ document.getElementById('print-big-dl').addEventListener('click',function(){if(c
 document.getElementById('print-big-choose').addEventListener('click',function(){if(current)toggleChoose(current.id);});
 document.getElementById('sel-clear').addEventListener('click',function(){selected={};updateSel();render();});
 document.getElementById('btn-jump-print').addEventListener('click',function(){
-  document.getElementById('print-section').scrollIntoView({behavior:'smooth'});
+  var section=document.getElementById('print-section');
+  section.classList.add('open');
+  section.scrollTop=0;
+});
+document.getElementById('print-close').addEventListener('click',function(){
+  document.getElementById('print-section').classList.remove('open');
 });
 function slug(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function saveBlob(blob,name){
