@@ -3,12 +3,16 @@
 Application web statique de Franck, avec Gab et Lili.
 
 Adresse publique visée : https://cassepaslescourses.nomadlytravel.com/
+Adresse temporaire GitHub Pages : https://nomadlyportugal-bot.github.io/casse-pas-les-courses/
 
 ## Publication
 
-Le workflow `.github/workflows/deploy-pages.yml` assemble le site puis le publie sur GitHub Pages à chaque envoi sur la branche `main`.
+Les images WebP sont stockées en base64 dans `assets-b64/` car l'outil de publication utilisé n'accepte que des fichiers texte.
 
-Les images WebP sont stockées en base64 dans `assets-b64/` car l'outil de publication utilisé n'accepte que des fichiers texte. Le workflow les décode dans `_site/assets/` avant publication : le site publié contient bien les vraies images, sous `assets/`.
+Deux façons de publier sur GitHub Pages, au choix :
+
+1. **Depuis la branche** : Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`. Le fichier `sw.js` décode alors les images base64 à la volée dans le navigateur.
+2. **Avec le workflow** : créer le fichier `.github/workflows/deploy-pages.yml` (contenu fourni par Muse, l'intégration Muse n'a pas la permission GitHub « workflows » pour le pousser elle-même). Le workflow assemble le site, décode les images dans `_site/assets/` et publie sur GitHub Pages à chaque envoi sur `main`.
 
 Le fichier `CNAME` contient le domaine personnalisé `cassepaslescourses.nomadlytravel.com`.
 

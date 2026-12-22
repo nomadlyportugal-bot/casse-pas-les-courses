@@ -14,6 +14,23 @@
 <meta property="og:image" content="https://cassepaslescourses.nomadlytravel.com/assets/gab-lili-duo.webp">
 <link rel="icon" href="assets/logo-casse-pas-les-courses.webp">
 <link rel="preload" as="image" href="assets/fond-magasin.webp">
+<script>
+/* Publication GitHub Pages depuis la branche : les images y sont stockées en
+   base64 (assets-b64/). Si l'image réelle est absente, un petit service
+   worker les décode à la volée. Partout ailleurs, rien ne se déclenche. */
+(function(){
+  if(!('serviceWorker' in navigator) || navigator.serviceWorker.controller) return;
+  if(location.search.indexOf('sw=1')>-1) return;
+  fetch('assets/fond-magasin.webp',{method:'HEAD'}).then(function(r){
+    if(r.ok) return;
+    return navigator.serviceWorker.register('sw.js').then(function(){
+      return navigator.serviceWorker.ready;
+    }).then(function(){
+      location.replace(location.pathname+'?sw=1');
+    });
+  }).catch(function(){});
+})();
+</script>
 <title>Casse pas les courses</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -671,6 +688,308 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
 .welcome-login{box-shadow:0 10px 24px rgba(185,54,28,.45);}
 .welcome-signup{box-shadow:0 10px 24px rgba(29,39,57,.28);}
 .group-label,.print-head h2,.activity-title{text-shadow:0 2px 0 rgba(255,255,255,.85),0 0 14px rgba(255,255,255,.9);}
+
+/* ===== Maquettes de Franck : Inscription / Connexion ===== */
+#screen-parent.auth-mode{padding-top:calc(14px + env(safe-area-inset-top,0px));}
+#auth-panel{position:relative;}
+#auth-panel .auth-back{position:absolute;top:0;left:0;z-index:3;background:rgba(230,244,255,.94);
+  box-shadow:0 6px 16px rgba(29,39,57,.16);margin:0;}
+#auth-panel .auth-logo{width:min(84%,360px);margin:34px auto 2px;
+  filter:drop-shadow(0 6px 14px rgba(29,39,57,.25));}
+#auth-panel h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:38px;color:#16324f;
+  text-shadow:0 2px 0 rgba(255,255,255,.8);margin:2px 0 0;}
+.auth-peek{height:104px;overflow:hidden;text-align:center;margin-top:2px;position:relative;z-index:1;}
+.auth-peek img{width:min(76%,330px);height:auto;display:block;margin:0 auto;
+  filter:drop-shadow(0 8px 14px rgba(29,39,57,.20));}
+.auth-card{position:relative;z-index:2;background:#fff;border-radius:30px;
+  padding:22px 22px 24px;margin-top:-6px;box-shadow:0 18px 40px rgba(29,39,57,.18);}
+.auth-card .field{margin-top:16px;}
+.auth-card .field:first-child{margin-top:0;}
+.auth-card .field span{font-size:17px;color:#16324f;}
+.auth-card .field input{background:#fff;border:2px solid #b9cbdd;border-radius:16px;
+  padding:14px 16px;min-height:56px;font-size:17px;}
+.auth-card .field input:focus{border-color:#5d8fb8;outline:3px solid rgba(93,143,184,.25);}
+.pw-wrap{position:relative;display:block;}
+.pw-wrap input{width:100%;padding-right:54px!important;}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;color:#5d7d99;border-radius:12px;}
+.pw-eye svg{width:26px;height:26px;}
+.auth-switch{display:block;margin:18px auto 2px;font-size:16.5px;font-weight:700;color:#5d7d99;
+  padding:10px 14px;min-height:48px;}
+.auth-switch strong{color:#3d6f9e;}
+.auth-card .primary-btn{margin-top:10px;border-radius:999px;font-size:23px;padding:17px;
+  background:#f4765f;box-shadow:0 8px 20px rgba(244,118,95,.4);}
+@media (max-height:760px){
+  #auth-panel .auth-logo{width:min(70%,300px);margin-top:30px;}
+  #auth-panel h2{font-size:32px;}
+  .auth-peek{height:78px;}
+  .auth-card{padding:18px 20px 20px;}
+  .auth-card .field{margin-top:12px;}
+  .auth-card .field input{min-height:52px;padding:12px 15px;}
+}
+
+/* ===== Maquette Temps : Combien de temps ? ===== */
+#screen-parent.ready-mode .parent-head,#screen-parent.ready-mode .parent-sub{display:none!important;}
+#screen-parent.ready-mode{box-shadow:inset 0 0 0 9999px rgba(255,250,238,.30);}
+.time-hero{text-align:center;}
+.time-logo{width:min(86%,380px);display:block;margin:0 auto;
+  filter:drop-shadow(0 6px 14px rgba(29,39,57,.25));}
+.time-hero h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(38px,10.5vw,52px);
+  line-height:1.04;color:#16324f;margin:8px 0 18px;
+  text-shadow:0 2px 0 rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.9);}
+.time-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:6px;align-items:start;}
+.time-col{min-width:0;}
+.time-row{display:flex;flex-direction:column;gap:14px;}
+.time-chip{width:100%;min-height:62px;border:none;border-radius:22px;color:#fff;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:27px;font-weight:800;
+  text-shadow:0 2px 3px rgba(0,0,0,.18);transition:transform .12s,box-shadow .12s;}
+.time-chip svg{width:32px;height:32px;flex:none;}
+.time-chip .t-num{font-size:27px;}
+.time-chip .t-unit{font-size:27px;color:#fff;font-weight:800;}
+.time-chip[data-minutes="10"]{background:#f4765f;box-shadow:0 7px 0 #cf4a30,0 14px 24px rgba(29,39,57,.18);}
+.time-chip[data-minutes="20"]{background:#f5b301;box-shadow:0 7px 0 #c78f00,0 14px 24px rgba(29,39,57,.18);}
+.time-chip[data-minutes="30"]{background:#2fbfa5;box-shadow:0 7px 0 #1e8f7a,0 14px 24px rgba(29,39,57,.18);}
+.time-chip[data-minutes="60"]{background:#3d8bfd;box-shadow:0 7px 0 #2568c9,0 14px 24px rgba(29,39,57,.18);}
+.time-chip.selected{outline:4px solid #fff;outline-offset:2px;transform:scale(1.03);}
+.time-chip:active{transform:scale(.98);}
+.test-chip{border:none;background:rgba(255,255,255,.75);border-radius:999px;min-height:44px;
+  margin-top:16px;font-size:13.5px;color:#5d7d99;box-shadow:none;width:auto;padding:8px 16px;}
+.test-chip.selected{outline:3px solid #6c5ce7;background:#fff;color:var(--ink);}
+.registered-char{background:none;border:none;box-shadow:none;padding:0;margin:0;
+  display:block;text-align:center;}
+.registered-char img{width:100%;height:auto;max-height:330px;object-fit:contain;
+  filter:drop-shadow(0 12px 18px rgba(29,39,57,.25));}
+.registered-char .registered-name{font-size:24px;color:#16324f;
+  text-shadow:0 2px 0 rgba(255,255,255,.85);}
+.registered-char .registered-sub{display:none;}
+#ready-panel .settings-card{margin-top:22px;}
+@media (max-width:420px){
+  .time-chip{min-height:58px;font-size:24px;border-radius:20px;}
+  .time-chip .t-num,.time-chip .t-unit{font-size:24px;}
+  .time-row{gap:12px;}
+}
+
+/* ===== Maquettes activités : plein écran sur le magasin ===== */
+#screen-child.in-activity .sky,#screen-child.in-activity .stage{display:none;}
+#screen-child.in-activity .panel{margin-top:0;}
+#screen-child.in-activity{padding-top:calc(10px + env(safe-area-inset-top,0px));}
+.maquette-bar{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:8px;margin-bottom:12px;}
+.btn-back{width:54px;height:54px;border-radius:18px;background:#fff8ec;
+  border:2px solid #f0dcbc;box-shadow:0 6px 14px rgba(29,39,57,.14);}
+.btn-back svg{width:28px;height:28px;}
+.bar-logo{width:min(46vw,190px);justify-self:center;display:block;
+  filter:drop-shadow(0 4px 10px rgba(29,39,57,.22));}
+.timer-pill{display:inline-flex;align-items:center;gap:7px;background:#fff8ec;
+  border:2px solid #f0dcbc;border-radius:999px;padding:10px 16px;margin-right:52px;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:21px;font-weight:800;color:#7a5a38;
+  box-shadow:0 6px 14px rgba(29,39,57,.14);}
+.timer-pill svg{width:24px;height:24px;}
+
+/* Coloriage maquette : feuille blanche + crayons */
+#view-color .color-stage{border-radius:30px;border:3px solid #f0dcbc;padding:14px;
+  box-shadow:0 16px 34px rgba(29,39,57,.16);}
+#view-color .palette{background:#fff8ec;border:2px solid #f0dcbc;border-radius:26px;
+  margin-top:14px;padding:16px 12px 12px;gap:10px;flex-wrap:nowrap;
+  box-shadow:0 12px 26px rgba(29,39,57,.14);align-items:flex-end;}
+#view-color .swatch{width:38px;height:66px;border:none;border-radius:0;box-shadow:none;
+  clip-path:polygon(50% 0,88% 26%,88% 100%,12% 100%,12% 26%);
+  transition:transform .15s,filter .15s;position:relative;}
+#view-color .swatch.selected{transform:translateY(-10px) scale(1.08);outline:none;
+  filter:drop-shadow(0 0 10px rgba(255,201,60,.95));}
+#view-color .swatch.eraser{background:#f7a8b8;
+  clip-path:polygon(18% 8%,82% 8%,100% 30%,100% 92%,0 92%,0 30%);}
+#view-color .color-tools{padding-top:10px;}
+#view-color .tool-btn{background:rgba(255,248,236,.94);border:2px solid #f0dcbc;color:#7a5a38;}
+@media (max-width:420px){
+  #view-color .swatch{width:34px;height:60px;}
+  #view-color .palette{gap:7px;padding:14px 8px 10px;}
+  .timer-pill{font-size:18px;padding:8px 12px;margin-right:50px;}
+}
+
+/* Memory maquette : badge, compteur, panneau translucide, coins Gab/Lili */
+#view-memory{position:relative;}
+.memory-head{position:relative;text-align:center;flex:none;}
+.memory-back{position:absolute;left:0;top:0;z-index:3;}
+.memory-logo{width:min(52vw,215px);display:block;margin:0 auto;
+  filter:drop-shadow(0 4px 10px rgba(29,39,57,.22));}
+.memory-badge{display:inline-block;margin-top:8px;background:#fff8ec;color:#16324f;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:30px;font-weight:800;line-height:1;
+  padding:11px 38px;border:3.5px solid #f4765f;border-radius:20px;transform:rotate(-1.2deg);
+  box-shadow:0 8px 18px rgba(29,39,57,.16);}
+.memory-count{display:flex;align-items:center;gap:8px;width:max-content;margin:12px auto 4px;
+  background:#fff8ec;border-radius:999px;padding:8px 20px;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:24px;font-weight:800;color:#16324f;
+  box-shadow:0 6px 14px rgba(29,39,57,.14);}
+.memory-count svg{width:26px;height:26px;}
+.memory-panel{flex:1;min-height:0;margin-top:10px;background:rgba(255,255,255,.42);
+  border:2px solid rgba(255,255,255,.75);border-radius:30px;padding:14px;
+  box-shadow:0 16px 34px rgba(29,39,57,.14);display:flex;}
+.memory-grid{width:100%;gap:12px;align-content:stretch;}
+.mem-card{aspect-ratio:auto;min-height:0;}
+.mem-face{border-radius:18px;}
+.mem-back{background:#a5ddd2;box-shadow:inset 0 0 0 3px #fff;}
+.mem-back svg{width:88%;height:88%;opacity:1;}
+.mem-front{background:#fffaf0;box-shadow:none;border:5px solid #f4765f;}
+.mem-card.matched .mem-front{background:#e9fbef;}
+.memory-corner{position:absolute;bottom:-14px;height:96px;width:auto;z-index:5;
+  pointer-events:none;filter:drop-shadow(0 8px 12px rgba(29,39,57,.25));}
+.corner-left{left:-16px;}
+.corner-right{right:-16px;}
+#view-memory .again-btn{position:relative;z-index:6;margin-top:12px;}
+@media (max-height:760px){
+  .memory-logo{width:min(44vw,180px);}
+  .memory-badge{font-size:25px;padding:8px 30px;}
+  .memory-count{font-size:20px;margin-top:8px;padding:6px 16px;}
+  .memory-corner{height:76px;}
+}
+.mem-back{background:#a5ddd2;padding:0;overflow:hidden;}
+.mem-back img{width:100%;height:100%;object-fit:cover;display:block;}
+.mem-front img{width:82%;height:82%;object-fit:contain;display:block;}
+
+/* ===== Maquette Menu Jeux ===== */
+#screen-child .sky,#screen-child .stage{display:none;}
+#screen-child{padding-top:calc(10px + env(safe-area-inset-top,0px));}
+#screen-child .panel{margin-top:0;}
+.menu-cards{justify-content:flex-start;gap:16px;}
+.menu-head{position:relative;text-align:center;flex:none;}
+.menu-back{position:absolute;left:0;top:0;z-index:3;background:rgba(255,255,255,.92);}
+.menu-logo{width:min(88%,390px);display:block;margin:6px auto 0;
+  filter:drop-shadow(0 6px 14px rgba(29,39,57,.25));}
+.menu-title{font-family:"Baloo 2","Nunito",sans-serif;font-size:40px;color:#16324f;margin:10px 0 4px;
+  text-shadow:0 2px 0 rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.9);}
+.activity-card{border:none;border-radius:30px;min-height:96px;padding:14px 20px;color:#fff;
+  box-shadow:0 12px 26px rgba(29,39,57,.20);}
+.card-color{background:#f4765f;}
+.card-memory{background:#f5b301;}
+.card-sort{background:#2fbfa5;}
+.activity-card .a-icon{width:72px;height:72px;background:rgba(255,255,255,.92);border-radius:20px;}
+.activity-card .a-icon svg{width:58px;height:58px;}
+.a-text{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;min-width:0;}
+.activity-card .a-name{color:#fff;font-family:"Baloo 2","Nunito",sans-serif;font-size:29px;
+  text-shadow:0 2px 3px rgba(0,0,0,.16);}
+.a-play{background:rgba(255,255,255,.38);border-radius:999px;padding:3px 14px;
+  font-weight:900;font-size:15px;color:#fff;}
+.a-arrow{width:46px;height:46px;flex:none;border-radius:50%;background:rgba(255,255,255,.38);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;padding-left:3px;}
+.menu-duo{width:min(92%,420px);margin:auto auto -6px;display:block;object-fit:contain;
+  filter:drop-shadow(0 10px 18px rgba(29,39,57,.22));}
+@media (max-height:760px){
+  .menu-logo{width:min(74%,320px);}
+  .menu-title{font-size:33px;margin-top:6px;}
+  .activity-card{min-height:84px;}
+  .menu-cards{gap:12px;}
+}
+
+/* ===== Maquette Tri des courses ===== */
+.sort-badge{border-color:#f0dcbc;}
+.sort-prompt{flex:none;text-align:center;margin:12px auto 0;width:max-content;max-width:100%;
+  background:rgba(255,248,236,.95);border:2px solid #f0dcbc;border-radius:999px;
+  padding:9px 20px;font-family:"Baloo 2","Nunito",sans-serif;font-size:20px;font-weight:800;color:#16324f;
+  box-shadow:0 6px 14px rgba(29,39,57,.12);}
+.sort-stall{flex:none;margin-top:14px;background:#e8c39a;border:3px solid #c99a68;
+  border-radius:22px;padding:16px 14px 12px;position:relative;
+  box-shadow:0 14px 28px rgba(29,39,57,.18),inset 0 -14px 0 rgba(160,110,60,.35);}
+.sort-stall::before{content:"";position:absolute;left:10px;right:10px;top:8px;height:3px;
+  background:rgba(160,110,60,.35);border-radius:99px;}
+.sort-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;position:relative;}
+.sort-food{background:none;padding:4px;border-radius:20px;min-height:92px;
+  display:flex;align-items:center;justify-content:center;transition:transform .35s,opacity .35s;}
+.sort-food img{max-width:100%;max-height:88px;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 6px 8px rgba(29,39,57,.20));}
+.sort-food:active{transform:scale(.94);}
+.sort-food.wiggle{animation:wiggle .45s ease;}
+.sort-food.in-basket{transform:translateY(120px) scale(.35);opacity:0;pointer-events:none;}
+.sort-food.done{visibility:hidden;pointer-events:none;}
+.sort-basket-zone{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center;}
+.sort-friend{position:absolute;bottom:0;height:min(30dvh,230px);width:auto;z-index:1;
+  filter:drop-shadow(0 10px 16px rgba(29,39,57,.22));pointer-events:none;}
+.sort-friend.friend-left{left:-8px;}
+.sort-friend.friend-right{right:-8px;}
+.sort-basket{position:relative;z-index:2;width:min(56vw,230px);margin-bottom:6px;}
+.basket-rim{height:26px;background:#f5b301;border-radius:14px 14px 6px 6px;
+  box-shadow:0 4px 0 #c78f00;}
+.basket-body{background:#f4765f;border-radius:8px 8px 26px 26px;padding:20px 12px 24px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 -16px 0 rgba(185,54,28,.35),0 16px 28px rgba(29,39,57,.20);}
+.basket-label{background:#fff8ec;border:2px solid #f0dcbc;border-radius:14px;
+  padding:8px 18px;text-align:center;font-family:"Baloo 2","Nunito",sans-serif;
+  font-size:21px;font-weight:800;line-height:1.15;color:#7a5a38;}
+.basket-wheels{display:flex;justify-content:space-between;padding:8px 26px 0;}
+.basket-wheels span{width:26px;height:26px;border-radius:50%;background:#5d7d99;
+  border:5px solid #42506a;display:block;}
+#view-sort .again-btn{position:relative;z-index:6;margin-top:8px;}
+@media (max-height:760px){
+  .sort-food{min-height:76px;}
+  .sort-food img{max-height:72px;}
+  .sort-prompt{font-size:17px;padding:7px 16px;}
+  .basket-body{padding:14px 10px 18px;}
+  .basket-label{font-size:18px;}
+}
+
+/* ===== Maquette Fin : magasin de nuit ===== */
+#screen-end{background:#1d3a5f url(assets/fond-magasin.webp) center/cover no-repeat;
+  box-shadow:inset 0 0 0 9999px rgba(18,38,72,.72);
+  padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(20px + var(--bottom-pad));
+  justify-content:flex-start;}
+.end-logo{width:min(72%,300px);position:relative;z-index:2;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));}
+#screen-end .end-msg{font-family:"Baloo 2","Nunito",sans-serif;color:#fff3d6;
+  font-size:clamp(32px,9vw,42px);margin:10px 0 0;text-shadow:0 3px 12px rgba(0,0,0,.45);}
+.end-badge{position:relative;z-index:2;margin-top:12px;background:#fff3d6;color:#9a6a35;
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:21px;font-weight:800;
+  padding:10px 28px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.3);}
+.end-photo-wrap{position:relative;z-index:2;flex:1;min-height:0;width:100%;max-width:520px;
+  margin-top:16px;display:flex;align-items:center;}
+.end-photo{width:100%;max-height:100%;object-fit:cover;border-radius:28px;
+  border:3px solid rgba(255,243,214,.65);box-shadow:0 20px 44px rgba(0,0,0,.45);}
+.end-photo-wrap .zzz{top:-8px;right:16px;color:#fff3d6;}
+.end-quit{position:relative;z-index:2;margin-top:18px;display:inline-flex;align-items:center;gap:12px;
+  background:#5d8fb8;color:#fff;font-family:"Baloo 2","Nunito",sans-serif;font-size:27px;font-weight:800;
+  padding:16px 52px;border-radius:999px;border:3px solid #f0dcbc;
+  box-shadow:0 10px 26px rgba(0,0,0,.4);min-height:68px;}
+.end-quit svg{width:30px;height:30px;}
+.end-quit:active{transform:scale(.97);}
+
+/* ===== Maquette Choisis ton personnage + code parent ===== */
+#screen-parent.setup-mode .parent-head,#screen-parent.setup-mode .parent-sub{display:none!important;}
+#screen-parent.setup-mode{box-shadow:inset 0 0 0 9999px rgba(255,250,238,.22);}
+#setup-panel{position:relative;width:100%;max-width:560px;margin:0 auto;}
+.setup-back{position:absolute;top:0;left:0;z-index:3;background:rgba(230,244,255,.94);
+  box-shadow:0 6px 16px rgba(29,39,57,.16);margin:0;}
+.setup-logo{width:min(86%,380px);display:block;margin:36px auto 0;
+  filter:drop-shadow(0 6px 14px rgba(29,39,57,.25));}
+.setup-logo-small{width:min(68%,300px);}
+.setup-title{font-family:"Baloo 2","Nunito",sans-serif;font-size:clamp(30px,8.4vw,40px);
+  color:#16324f;text-align:center;margin:14px 0 18px;line-height:1.08;
+  text-shadow:0 2px 0 rgba(255,255,255,.85),0 0 18px rgba(255,255,255,.9);}
+.setup-cards{gap:14px;}
+.setup-cards .char-card{border-radius:30px;padding:16px 10px 14px;position:relative;
+  display:flex;flex-direction:column;align-items:center;box-shadow:0 16px 34px rgba(29,39,57,.16);
+  transition:transform .15s,box-shadow .15s;}
+.setup-cards .card-lili{background:#e3f2fb;border:3px solid #b9d9ee;}
+.setup-cards .card-gab{background:#fff3d6;border:3px solid #f0dcbc;}
+.setup-cards .char-card img{height:min(38dvh,320px);width:auto;max-width:100%;object-fit:contain;}
+.setup-cards .char-card.selected{border:4px solid #f4765f;transform:translateY(-4px) scale(1.02);
+  box-shadow:0 20px 40px rgba(244,118,95,.35);}
+.setup-cards .char-card.selected::after{content:"✓";position:absolute;top:12px;right:12px;
+  width:38px;height:38px;border-radius:50%;background:#f4765f;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;
+  box-shadow:0 6px 14px rgba(185,54,28,.4);}
+.char-badge{margin-top:12px;width:100%;text-align:center;border-radius:999px;
+  padding:12px 8px;font-family:"Baloo 2","Nunito",sans-serif;font-size:21px;font-weight:800;}
+.card-lili .char-badge{background:#eef7fd;color:#16324f;box-shadow:inset 0 0 0 2px #cfe6f5;}
+.card-gab .char-badge{background:#fffaf0;color:#8a5a2b;box-shadow:inset 0 0 0 2px #f0dcbc;}
+.setup-continue{border-radius:999px;font-size:25px;padding:18px;margin-top:22px;
+  background:#f4765f;box-shadow:0 10px 24px rgba(244,118,95,.45);}
+.setup-code-intro{color:#52617a;font-weight:750;line-height:1.5;margin:0 0 6px;font-size:15.5px;}
+@media (max-height:760px){
+  .setup-logo{width:min(72%,320px);margin-top:32px;}
+  .setup-title{font-size:29px;margin:10px 0 14px;}
+  .setup-cards .char-card img{height:min(34dvh,270px);}
+  .char-badge{font-size:18px;padding:10px 6px;}
+  .setup-continue{margin-top:16px;padding:16px;font-size:23px;}
+}
 </style>
 </head>
 <body>
@@ -718,64 +1037,89 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
       <button class="discreet-btn" id="auth-retry" type="button" hidden style="margin-top:16px">Réessayer</button>
     </div>
 
-    <form class="account-card" id="auth-panel" hidden novalidate>
+    <form id="auth-panel" hidden novalidate>
       <button class="auth-back" id="auth-back" type="button" aria-label="Retour à l’accueil">← Retour</button>
       <img class="auth-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
       <h2 id="auth-title">Inscription</h2>
-      <label class="field">
-        <span>Adresse e-mail</span>
-        <input id="auth-email" type="email" autocomplete="email" inputmode="email" required placeholder="vous@exemple.fr">
-      </label>
-      <label class="field">
-        <span>Mot de passe</span>
-        <input id="auth-password" type="password" autocomplete="new-password" required minlength="6" placeholder="6 caractères minimum">
-      </label>
-      <div class="form-message" id="auth-message" role="alert" aria-live="polite"></div>
-      <button class="primary-btn" id="auth-submit" type="submit">Créer mon compte</button>
+      <div class="auth-peek" aria-hidden="true"><img src="assets/gab-lili-duo.webp" alt=""></div>
+      <div class="auth-card">
+        <label class="field">
+          <span>Adresse e-mail</span>
+          <input id="auth-email" type="email" autocomplete="email" inputmode="email" required>
+        </label>
+        <label class="field">
+          <span>Mot de passe</span>
+          <span class="pw-wrap">
+            <input id="auth-password" type="password" autocomplete="new-password" required minlength="6">
+            <button class="pw-eye" id="pw-eye" type="button" aria-label="Afficher le mot de passe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3.2"/></svg>
+            </button>
+          </span>
+        </label>
+        <label class="field" id="auth-confirm-field">
+          <span>Confirmer le mot de passe</span>
+          <input id="auth-password-confirm" type="password" autocomplete="new-password" required minlength="6">
+        </label>
+        <div class="form-message" id="auth-message" role="alert" aria-live="polite"></div>
+        <button class="auth-switch" id="auth-switch" type="button">Déjà un compte ? <strong>Se connecter</strong></button>
+        <button class="primary-btn" id="auth-submit" type="submit">Créer mon compte</button>
+      </div>
     </form>
 
-    <form class="account-card" id="setup-panel" hidden novalidate>
-      <h2>Pour votre enfant</h2>
-      <p>Choisissez garçon ou fille. Ce choix sera enregistré sur votre compte et ne vous sera plus redemandé.</p>
-      <div class="char-row" role="radiogroup" aria-label="Garçon ou fille">
-        <button class="char-card setup-char selected" data-setup-char="boy" type="button" role="radio" aria-checked="true">
-          <img src="assets/milo.webp" alt="Gab, petit singe en chemise jean et short beige">
-          <div class="char-name">Garçon</div>
-          <div class="char-kind">avec Gab</div>
-        </button>
-        <button class="char-card setup-char" data-setup-char="girl" type="button" role="radio" aria-checked="false">
-          <img src="assets/mila.webp" alt="Lili, petite singe en salopette jean avec des couettes">
-          <div class="char-name">Fille</div>
-          <div class="char-kind">avec Lili</div>
-        </button>
+    <form id="setup-panel" hidden novalidate>
+      <div id="setup-step-char">
+        <button class="auth-back setup-back" id="setup-back" type="button" aria-label="Retour">← Retour</button>
+        <img class="setup-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+        <h2 class="setup-title">Choisis ton personnage</h2>
+        <div class="char-row setup-cards" role="radiogroup" aria-label="Garçon ou fille">
+          <button class="char-card setup-char card-lili" data-setup-char="girl" type="button" role="radio" aria-checked="false">
+            <img src="assets/mila.webp" alt="Lili, petite singe en salopette jean avec des couettes">
+            <span class="char-badge">Lili (Fille)</span>
+          </button>
+          <button class="char-card setup-char card-gab selected" data-setup-char="boy" type="button" role="radio" aria-checked="true">
+            <img src="assets/milo-bravo.webp" alt="Gab, petit singe en chemise jean qui salue">
+            <span class="char-badge">Gab (Garçon)</span>
+          </button>
+        </div>
+        <button class="primary-btn setup-continue" id="setup-continue" type="button">Continuer</button>
       </div>
-      <label class="field">
-        <span>Créez votre code parent à 4 chiffres</span>
-        <input class="code-input" id="setup-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required aria-label="Code parent à 4 chiffres">
-      </label>
-      <label class="field">
-        <span>Confirmez le code parent</span>
-        <input class="code-input" id="setup-code-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required aria-label="Confirmation du code parent">
-      </label>
-      <div class="form-message" id="setup-message" role="alert" aria-live="polite"></div>
-      <button class="primary-btn" id="setup-submit" type="submit">Enregistrer</button>
+      <div id="setup-step-code" hidden>
+        <button class="auth-back setup-back" id="setup-code-back" type="button" aria-label="Retour au choix du personnage">← Retour</button>
+        <img class="setup-logo setup-logo-small" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+        <h2 class="setup-title">Code parent</h2>
+        <div class="auth-peek" aria-hidden="true"><img src="assets/gab-lili-duo.webp" alt=""></div>
+        <div class="auth-card">
+          <p class="setup-code-intro">Créez votre code à 4 chiffres. Il sera demandé pour sortir du jeu ou prolonger le temps.</p>
+          <label class="field">
+            <span>Code parent à 4 chiffres</span>
+            <input class="code-input" id="setup-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required aria-label="Code parent à 4 chiffres">
+          </label>
+          <label class="field">
+            <span>Confirmez le code parent</span>
+            <input class="code-input" id="setup-code-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required aria-label="Confirmation du code parent">
+          </label>
+          <div class="form-message" id="setup-message" role="alert" aria-live="polite"></div>
+          <button class="primary-btn" id="setup-submit" type="submit">Enregistrer</button>
+        </div>
+      </div>
     </form>
 
     <div id="ready-panel" hidden>
-      <div class="registered-char">
-        <img id="registered-img" src="assets/milo.webp" alt="">
-        <div>
+      <div class="time-hero">
+        <img class="time-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+        <h2>Combien<br>de temps ?</h2>
+      </div>
+      <div class="time-layout">
+        <div class="time-col">
+          <div class="time-row" role="radiogroup" aria-label="Durée" id="time-row"></div>
+          <button class="test-chip" id="test-chip" type="button" aria-pressed="false">Tester la fin : 1 minute</button>
+        </div>
+        <div class="registered-char">
+          <img id="registered-img" src="assets/milo-bravo.webp" alt="">
           <div class="registered-name" id="registered-name">Gab</div>
           <div class="registered-sub" id="registered-sub">Personnage enregistré pour votre enfant.</div>
         </div>
       </div>
-
-      <div class="group-label"><span class="step">1</span>Temps accordé</div>
-      <div class="time-row" role="radiogroup" aria-label="Durée" id="time-row"></div>
-      <button class="test-chip" id="test-chip" type="button" aria-pressed="false">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>
-        Tester la fin : 1 minute
-      </button>
 
       <div class="settings-card">
         <div class="row">
@@ -867,24 +1211,37 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
 
     <div class="panel">
       <div class="menu-cards" id="menu-cards">
+        <div class="menu-head">
+          <button class="btn-home btn-back menu-back" id="menu-back" aria-label="Retour parent"><svg viewBox="0 0 24 24" fill="none" stroke="#16324f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+          <img class="menu-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+          <h2 class="menu-title">Menu Jeux</h2>
+        </div>
         <button class="activity-card card-color" data-activity="color">
-          <span class="a-icon"><svg viewBox="0 0 100 100"><path d="M50 12a38 38 0 1 0 14 73c6 0 8-4 8-8s-3-6-3-10 4-7 10-7h4a17 17 0 0 0 17-17C100 26 78 12 50 12z" fill="#fff" stroke="#161e2e" stroke-width="4"/><circle cx="32" cy="36" r="8" fill="#ff595e"/><circle cx="55" cy="27" r="8" fill="#ffc93c"/><circle cx="76" cy="42" r="8" fill="#3ec6a7"/><circle cx="30" cy="60" r="8" fill="#4dabf7"/></svg></span>
-          <span><span class="a-name">Coloriage</span><br><span class="a-sub">Touche et ça se colore</span></span>
+          <span class="a-icon"><svg viewBox="0 0 100 100"><rect x="14" y="20" width="52" height="62" rx="8" fill="#fff" stroke="#e8dcc8" stroke-width="4" transform="rotate(-6 40 51)"/><path d="M26 38q8-6 14 0t14 0M26 52q8-6 14 0t14 0" fill="none" stroke="#ff595e" stroke-width="6" stroke-linecap="round"/><path d="M62 66l22-34 10 8-24 32-12 4z" fill="#f4765f"/><path d="M84 32l4-12 8 10z" fill="#ffd9a8"/></svg></span>
+          <span class="a-text"><span class="a-name">Coloriage</span><span class="a-play">▶ Jouer</span></span>
+          <span class="a-arrow" aria-hidden="true">▶</span>
         </button>
         <button class="activity-card card-memory" data-activity="memory">
-          <span class="a-icon"><svg viewBox="0 0 100 100"><rect x="12" y="22" width="42" height="58" rx="9" fill="#8b7cf0" transform="rotate(-8 33 51)"/><rect x="46" y="18" width="42" height="58" rx="9" fill="#fff" stroke="#161e2e" stroke-width="4" transform="rotate(7 67 47)"/><path d="M67 32c-3-5-12-4-14 2-2 8 5 20 14 24 9-4 16-16 14-24-2-6-11-7-14-2z" fill="#ff595e"/><path d="M67 32q1-7 7-9" fill="none" stroke="#5a8f3e" stroke-width="4" stroke-linecap="round"/></svg></span>
-          <span><span class="a-name">Memory</span><br><span class="a-sub">Retrouve les paires</span></span>
+          <span class="a-icon"><svg viewBox="0 0 100 100"><rect x="10" y="24" width="44" height="56" rx="9" fill="#fff" stroke="#e8dcc8" stroke-width="4" transform="rotate(-8 32 52)"/><rect x="46" y="20" width="44" height="56" rx="9" fill="#bfe3f5" stroke="#fff" stroke-width="4" transform="rotate(7 68 48)"/><path d="M68 62q-14-4-16-20 12-6 20 4 6 12-4 16z" fill="#ffd93c"/><circle cx="31" cy="56" r="13" fill="#ff595e"/><path d="M31 44q1-8 8-10" fill="none" stroke="#7a4a21" stroke-width="5" stroke-linecap="round"/></svg></span>
+          <span class="a-text"><span class="a-name">Memory</span></span>
+          <span class="a-arrow" aria-hidden="true">▶</span>
         </button>
         <button class="activity-card card-sort" data-activity="sort">
-          <span class="a-icon"><svg viewBox="0 0 100 100"><path d="M28 38l14-22M72 38L58 16" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M14 40h72l-7 42a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="#f4a259"/><path d="M14 40h72l-2 12H16z" fill="#e07b39"/><path d="M36 58v20M50 58v20M64 58v20" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"/></svg></span>
-          <span><span class="a-name">Le panier</span><br><span class="a-sub">Trie les courses</span></span>
+          <span class="a-icon"><svg viewBox="0 0 100 100"><path d="M8 26h10l8 42h52l8-32H22" fill="none" stroke="#5d7d99" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="44" r="11" fill="#ff595e"/><circle cx="62" cy="42" r="11" fill="#ff9f1c"/><path d="M52 34q6-12 16-12-2 12-14 14z" fill="#57b368"/><circle cx="34" cy="84" r="7" fill="#5d7d99"/><circle cx="72" cy="84" r="7" fill="#5d7d99"/></svg></span>
+          <span class="a-text"><span class="a-name">Tri des courses</span></span>
+          <span class="a-arrow" aria-hidden="true">▶</span>
         </button>
+        <img class="menu-duo" src="assets/gab-lili-duo.webp" alt="Lili et Gab">
       </div>
 
       <div class="activity-view" id="view-color">
-        <div class="activity-bar">
-          <button class="btn-home" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 100 100"><path d="M14 48L50 16l36 32" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 44v38h48V44" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <span class="activity-title">Coloriage</span>
+        <div class="activity-bar maquette-bar">
+          <button class="btn-home btn-back" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+          <img class="bar-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+          <span class="timer-pill" aria-label="Temps restant">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>
+            <span id="color-timer">15:00</span>
+          </span>
         </div>
         <div class="color-stage" id="color-stage"></div>
         <div class="palette" id="palette"></div>
@@ -901,35 +1258,47 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
       </div>
 
       <div class="activity-view" id="view-memory">
-        <div class="activity-bar">
-          <button class="btn-home" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 100 100"><path d="M14 48L50 16l36 32" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 44v38h48V44" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <span class="activity-title">Memory</span>
-          <div class="stars-row" id="memory-stars"></div>
+        <div class="memory-head">
+          <button class="btn-home btn-back memory-back" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+          <img class="memory-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+          <span class="memory-badge">Memory</span>
+          <span class="memory-count">
+            <svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ffc93c"/></svg>
+            <span id="memory-count">0 / 6</span>
+          </span>
+          <div class="stars-row" id="memory-stars" hidden></div>
         </div>
-        <div class="memory-grid" id="memory-grid"></div>
+        <div class="memory-panel">
+          <div class="memory-grid" id="memory-grid"></div>
+        </div>
         <button class="again-btn" id="memory-again">Encore !</button>
+        <img class="memory-corner corner-left" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+        <img class="memory-corner corner-right" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
       </div>
 
       <div class="activity-view" id="view-sort">
-        <div class="activity-bar">
-          <button class="btn-home" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 100 100"><path d="M14 48L50 16l36 32" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 44v38h48V44" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <span class="activity-title">Le panier</span>
-          <div class="stars-row" id="sort-stars"></div>
+        <div class="memory-head">
+          <button class="btn-home btn-back memory-back" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6d4f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+          <img class="memory-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+          <span class="memory-badge sort-badge">Tri des courses</span>
+          <span class="memory-count">
+            <svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ffc93c"/></svg>
+            <span id="sort-count">0 / 6</span>
+          </span>
+          <div class="stars-row" id="sort-stars" hidden></div>
         </div>
-        <div class="sort-item-zone">
-          <div class="sort-item" id="sort-item"></div>
+        <p class="sort-prompt" id="sort-prompt">Mets la pomme dans le panier !</p>
+        <div class="sort-stall" id="sort-stall"></div>
+        <div class="sort-basket-zone">
+          <img class="sort-friend friend-left" src="assets/mila-bravo.webp" alt="" aria-hidden="true">
+          <div class="sort-basket" id="sort-basket">
+            <div class="basket-rim"></div>
+            <div class="basket-body"><span class="basket-label">Fruits &amp;<br>Légumes</span></div>
+            <div class="basket-wheels"><span></span><span></span></div>
+          </div>
+          <img class="sort-friend friend-right" src="assets/milo-bravo.webp" alt="" aria-hidden="true">
         </div>
         <button class="again-btn" id="sort-again">Encore !</button>
-        <div class="sort-baskets" id="sort-baskets">
-          <button class="basket-btn basket-fruits" data-basket="fruit" aria-label="Panier des fruits">
-            <svg class="basket" viewBox="0 0 100 76"><path d="M28 26L42 6M72 26L58 6" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M12 28h76l-7 38a8 8 0 0 1-8 7H27a8 8 0 0 1-8-7z" fill="#f4a259"/><path d="M12 28h76l-2 12H14z" fill="#e07b39"/><path d="M36 46v18M50 46v18M64 46v18" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"/></svg>
-            <span class="b-label"><span id="fruit-icon"></span>Fruits</span>
-          </button>
-          <button class="basket-btn basket-veg" data-basket="legume" aria-label="Panier des légumes">
-            <svg class="basket" viewBox="0 0 100 76"><path d="M28 26L42 6M72 26L58 6" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M12 28h76l-7 38a8 8 0 0 1-8 7H27a8 8 0 0 1-8-7z" fill="#f4a259"/><path d="M12 28h76l-2 12H14z" fill="#e07b39"/><path d="M36 46v18M50 46v18M64 46v18" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"/></svg>
-            <span class="b-label"><span id="veg-icon"></span>Légumes</span>
-          </button>
-        </div>
       </div>
     </div>
     <div id="dim"></div>
@@ -938,16 +1307,18 @@ body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-
   <!-- ============ ÉCRAN DE FIN ============ -->
   <section id="screen-end" class="screen" aria-label="Fin du temps">
     <div class="end-stars" id="end-stars"></div>
-    <svg class="end-moon" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M68 8a42 42 0 1 0 24 62A34 34 0 0 1 68 8z" fill="#ffe9a8"/>
-      <circle cx="40" cy="42" r="3.4" fill="#8a6d1f"/><path d="M30 56q8 6 16 1" fill="none" stroke="#8a6d1f" stroke-width="3.6" stroke-linecap="round"/>
-    </svg>
-    <div class="end-char">
+    <img class="end-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+    <p class="end-msg" id="end-msg">Bravo ! À bientôt !</p>
+    <span class="end-badge">C'est l'heure de dormir</span>
+    <div class="end-photo-wrap">
+      <img class="end-photo" src="assets/fin-dodo.webp" alt="Gab et Lili endormis sous une couverture">
       <div class="zzz" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>
-      <div class="char-anim"><img id="img-end" src="assets/milo-dort.webp" alt=""></div>
     </div>
-    <p class="end-msg" id="end-msg">C'est fini, je vais dormir.<br>À bientôt !</p>
-    <p class="end-sub" id="end-sub">Bonne nuit, Gab…</p>
+    <p class="end-sub" id="end-sub" hidden>Bonne nuit…</p>
+    <button class="end-quit" id="btn-quit" type="button">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M68 8a42 42 0 1 0 24 62A34 34 0 0 1 68 8z" fill="#ffe9a8"/></svg>
+      Quitter
+    </button>
   </section>
 
   <button id="lock-btn" aria-label="Espace parent : appuyez longuement" style="display:none">
@@ -1142,6 +1513,9 @@ function showAccountPanel(name){
   /* Connexion, inscription et chargement : fond pastel de Franck, sans
      l'ancienne bannière bleue ni la bulle explicative. */
   parentScreen.classList.toggle('auth-mode', name==='auth' || name==='loading');
+  parentScreen.classList.toggle('ready-mode', name==='ready');
+  parentScreen.classList.toggle('setup-mode', name==='setup');
+  if(name==='setup'){ $('#setup-step-char').hidden=false; $('#setup-step-code').hidden=true; }
   $('#auth-loading').hidden = name!=='loading';
   $('#auth-panel').hidden = name!=='auth';
   $('#setup-panel').hidden = name!=='setup';
@@ -1188,7 +1562,7 @@ function applyProfile(profile,preserveCodeToggle){
     $('#code-switch').classList.add('on');
     $('#code-switch').setAttribute('aria-checked','true');
   }
-  $('#registered-img').src='assets/'+state.character+'.webp';
+  $('#registered-img').src='assets/'+state.character+'-bravo.webp';
   $('#registered-img').alt=NAMES[state.character];
   $('#registered-name').textContent=NAMES[state.character];
   $('#registered-sub').textContent=(profile.child_character==='girl'?'Fille':'Garçon')+' · personnage enregistré pour votre enfant.';
@@ -1288,11 +1662,26 @@ function initAuth(firstBoot){
 function setAuthMode(mode){
   authMode=mode;
   var signup=mode==='signup';
-  $('#auth-title').textContent=signup?'Inscription':'Bon retour';
+  $('#auth-title').textContent=signup?'Inscription':'Se connecter';
   $('#auth-submit').textContent=signup?'Créer mon compte':'Se connecter';
   $('#auth-password').setAttribute('autocomplete',signup?'new-password':'current-password');
+  $('#auth-confirm-field').hidden=!signup;
+  $('#auth-password-confirm').required=signup;
+  $('#auth-switch').innerHTML=signup
+    ? 'Déjà un compte ? <strong>Se connecter</strong>'
+    : 'Pas encore de compte ? <strong>Inscription</strong>';
   setMessage('#auth-message','');
 }
+$('#auth-switch').addEventListener('click',function(){
+  setAuthMode(authMode==='signup'?'login':'signup');
+});
+$('#pw-eye').addEventListener('click',function(){
+  var input=$('#auth-password');
+  var show=input.type==='password';
+  input.type=show?'text':'password';
+  this.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');
+  input.focus();
+});
 $('#welcome-login').addEventListener('click',function(){ setAuthMode('login'); showAccountPanel('auth'); });
 $('#welcome-signup').addEventListener('click',function(){ setAuthMode('signup'); showAccountPanel('auth'); });
 $('#auth-back').addEventListener('click',function(){ if(document.activeElement) document.activeElement.blur(); setMessage('#auth-message',''); showAccountPanel('welcome'); });
@@ -1304,6 +1693,9 @@ $('#auth-panel').addEventListener('submit',function(e){
   var password=$('#auth-password').value;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setMessage('#auth-message','Entrez une adresse e-mail valide.'); return; }
   if(password.length<6){ setMessage('#auth-message','Le mot de passe doit contenir au moins 6 caractères.'); return; }
+  if(authMode==='signup' && $('#auth-password-confirm').value!==password){
+    setMessage('#auth-message','Les deux mots de passe ne sont pas identiques.'); return;
+  }
   authBusy=true;
   $('#auth-submit').disabled=true;
   $('#auth-submit').textContent=authMode==='signup'?'Création du compte…':'Connexion…';
@@ -1316,7 +1708,7 @@ $('#auth-panel').addEventListener('submit',function(e){
     $('#auth-submit').disabled=false;
     setAuthMode(authMode);
     if(result.error){ setMessage('#auth-message',friendlyAuthError(result.error)); return; }
-    $('#auth-password').value='';
+    $('#auth-password').value=''; $('#auth-password-confirm').value='';
     if(result.data && result.data.session){
       handleSession(result.data.session);
     }else if(authMode==='signup'){
@@ -1498,12 +1890,13 @@ $('#auth-retry').addEventListener('click',function(){
 
 /* ---------- Écran parent : choix ---------- */
 var timeRow=$('#time-row');
-[5,10,15,20].forEach(function(m){
+[10,20,30,60].forEach(function(m){
   var b=document.createElement('button');
   b.className='time-chip'+(m===state.minutes?' selected':'');
   b.setAttribute('role','radio'); b.setAttribute('aria-checked', m===state.minutes?'true':'false');
   b.dataset.minutes=m;
-  b.innerHTML='<div class="t-num">'+m+'</div><div class="t-unit">minutes</div>';
+  var clock='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8" fill="rgba(255,255,255,.25)"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>';
+  b.innerHTML=(m===10?clock:'')+'<span class="t-num">'+(m===60?'1':m)+'</span><span class="t-unit">'+(m===60?'heure':'min')+'</span>';
   b.addEventListener('click',function(){
     state.minutes=m; state.test=false;
     $$('#time-row .time-chip').forEach(function(c){
@@ -1560,14 +1953,17 @@ function showMenu(){
   $('#menu-cards').style.display='flex';
   $$('.activity-view').forEach(function(v){ v.classList.remove('active'); });
   $('#char-wrap').classList.add('big');
+  $('#screen-child').classList.remove('in-activity');
 }
 function openActivity(name){
   $('#menu-cards').style.display='none';
   $$('.activity-view').forEach(function(v){ v.classList.toggle('active', v.id==='view-'+name); });
   $('#char-wrap').classList.remove('big');
+  /* Maquettes coloriage et memory : plein écran, sans le soleil ni la bulle. */
+  $('#screen-child').classList.toggle('in-activity', name==='color' || name==='memory' || name==='sort');
   if(name==='color') say('Choisis une couleur et touche le dessin !');
   if(name==='memory') say('Retrouve les deux mêmes images !');
-  if(name==='sort') say('Les fruits ici, les légumes là !');
+  if(name==='sort') say('Mets les aliments dans le panier !');
 }
 $$('.activity-card').forEach(function(c){
   c.addEventListener('click',function(){ openActivity(c.dataset.activity); pop(620); });
@@ -1581,15 +1977,14 @@ $$('[data-home]').forEach(function(b){
 });
 
 /* ---------- Coloriage ---------- */
-var PALETTE=['#ff595e','#ff9f1c','#ffd93c','#57b368','#4dabf7','#8b7cf0','#ff9ecb','#a9744f'];
-var currentColor=PALETTE[0];
+var PALETTE=['#ff595e','#ffd93c','#4dabf7','#57b368','#ff9f1c','#8b7cf0'];
+var currentColor=PALETTE[1];
 var paletteEl=$('#palette');
 PALETTE.concat(['#ffffff']).forEach(function(col,i){
   var b=document.createElement('button');
-  b.className='swatch'+(i===0?' selected':'');
-  b.style.background=col;
-  b.setAttribute('aria-label', col==='#ffffff'?'Gomme blanche':'Couleur');
-  if(col==='#ffffff') b.style.borderColor='#d7e4ef';
+  b.className='swatch'+(i===1?' selected':'')+(col==='#ffffff'?' eraser':'');
+  if(col!=='#ffffff') b.style.background=col;
+  b.setAttribute('aria-label', col==='#ffffff'?'Gomme':'Crayon de couleur');
   b.addEventListener('click',function(){
     currentColor=col;
     $$('.swatch').forEach(function(s){ s.classList.toggle('selected',s===b); });
@@ -1655,7 +2050,7 @@ $('#btn-erase-all').addEventListener('click',function(){
 });
 
 /* ---------- Memory ---------- */
-var MEM_ITEMS=['pomme','banane','carotte','fromage','lait','pain'];
+var MEM_ITEMS=['pomme','banane','carotte','lait','pain','cookie'];
 function shuffle(a){
   for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
   return a;
@@ -1669,19 +2064,35 @@ function renderStars(el,total,got){
   }
 }
 var memFirst=null, memLock=false, memPairs=0;
+var MEM_BORDERS={pomme:'#f4765f',banane:'#f5b301',carotte:'#ff9f1c',lait:'#57b8c9',pain:'#3ec6a7',cookie:'#d9a05b'};
+var MEM_BACK='<svg viewBox="0 0 100 100" aria-hidden="true">'
+  +'<circle cx="18" cy="16" r="17" fill="#f6c9a8" opacity=".75"/><circle cx="88" cy="82" r="19" fill="#f6c9a8" opacity=".75"/>'
+  +'<circle cx="86" cy="14" r="13" fill="#f9dcc2" opacity=".8"/><circle cx="12" cy="88" r="14" fill="#f9dcc2" opacity=".8"/>'
+  +'<g fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".9">'
+  +'<path d="M24 30h18l-2.4 13H27zM28 30l5-8M38 30l-5-8M30 35v5M36 35v5"/>'
+  +'<path d="M62 66h18l-2.4 13H65zM66 66l5-8M76 66l-5-8M68 71v5M74 71v5"/>'
+  +'<circle cx="50" cy="50" r="9"/><path d="M50 44a6 6 0 1 1-6 6 4 4 0 1 0 4-4"/></g>'
+  +'<g fill="#ffe9a8"><path d="M70 24l2.2 5 5.3.7-3.9 3.7 1 5.2-4.6-2.6-4.6 2.6 1-5.2-3.9-3.7 5.3-.7z"/>'
+  +'<path d="M26 62l1.8 4 4.2.6-3.1 3 .8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-3 4.2-.6z"/></g>'
+  +'<path d="M84 44c-1.6-3-6-3-7.4.6C75.4 48 79 53 84 55c5-2 8.6-7 7.4-10.4C90 41.6 85.6 41 84 44z" fill="#ffffff" opacity=".85"/>'
+  +'</svg>';
+function updateMemoryCount(){
+  $('#memory-count').textContent=memPairs+' / '+MEM_ITEMS.length;
+}
 function startMemory(){
   memFirst=null; memLock=false; memPairs=0;
   renderStars($('#memory-stars'),MEM_ITEMS.length,0);
+  updateMemoryCount();
   $('#memory-again').classList.remove('show');
   var deck=shuffle(MEM_ITEMS.concat(MEM_ITEMS));
   var grid=$('#memory-grid'); grid.innerHTML='';
-  deck.forEach(function(item){
+  deck.forEach(function(item,idx){
     var card=document.createElement('button');
     card.className='mem-card'; card.dataset.item=item;
     card.setAttribute('aria-label','Carte memory');
     card.innerHTML='<span class="mem-inner">'
-      +'<span class="mem-face mem-back"><svg viewBox="0 0 100 100"><path d="M50 8l12 26 28 4-20 20 5 28-25-14-25 14 5-28L10 38l28-4z" fill="#ffe9a8"/></svg></span>'
-      +'<span class="mem-face mem-front">'+FOODS[item]+'</span></span>';
+      +'<span class="mem-face mem-back"><img src="assets/jeu-dos-carte-'+(idx%2+1)+'.webp" alt=""></span>'
+      +'<span class="mem-face mem-front" style="border-color:'+MEM_BORDERS[item]+'"><img src="assets/jeu-'+item+'.webp" alt=""></span></span>';
     card.addEventListener('click',function(){
       if(memLock || card.classList.contains('flipped')) return;
       card.classList.add('flipped'); pop(600);
@@ -1690,6 +2101,7 @@ function startMemory(){
         memFirst.classList.add('matched'); card.classList.add('matched');
         memFirst=null; memPairs++;
         renderStars($('#memory-stars'),MEM_ITEMS.length,memPairs);
+        updateMemoryCount();
         praise();
         if(memPairs===MEM_ITEMS.length){
           setTimeout(function(){ say('Tu as tout retrouvé, champion !'); },700);
@@ -1709,61 +2121,85 @@ function startMemory(){
 }
 $('#memory-again').addEventListener('click',function(){ startMemory(); say('On recommence !'); });
 
-/* ---------- Tri des courses ---------- */
-var SORT_ITEMS=[
-  {id:'pomme',type:'fruit'},{id:'banane',type:'fruit'},{id:'orange',type:'fruit'},
-  {id:'fraise',type:'fruit'},{id:'poire',type:'fruit'},
-  {id:'carotte',type:'legume'},{id:'brocoli',type:'legume'},{id:'concombre',type:'legume'},
-  {id:'champignon',type:'legume'},{id:'carotte',type:'legume'}
+/* ---------- Tri des courses : étal et panier ---------- */
+var SORT_FOODS=[
+  {id:'pomme',label:'la pomme'},{id:'banane',label:'les bananes'},
+  {id:'carotte',label:'la carotte'},{id:'orange',label:"l'orange"},
+  {id:'tomate',label:'la tomate'},{id:'pain',label:'le pain'}
 ];
-$('#fruit-icon').innerHTML='<span style="display:inline-block;width:30px;height:30px">'+FOODS.pomme+'</span>';
-$('#veg-icon').innerHTML='<span style="display:inline-block;width:30px;height:30px">'+FOODS.carotte+'</span>';
 var sortQueue=[], sortIndex=0, sortBusy=false;
+function updateSortCount(){
+  $('#sort-count').textContent=sortIndex+' / '+SORT_FOODS.length;
+}
 function startSort(){
-  sortQueue=shuffle(SORT_ITEMS.slice());
+  sortQueue=shuffle(SORT_FOODS.slice());
   sortIndex=0; sortBusy=false;
-  renderStars($('#sort-stars'),sortQueue.length,0);
+  renderStars($('#sort-stars'),SORT_FOODS.length,0);
+  updateSortCount();
   $('#sort-again').classList.remove('show');
-  $('#sort-baskets').style.display='grid';
-  showSortItem();
-}
-function showSortItem(){
-  var el=$('#sort-item');
-  el.className='sort-item';
-  el.innerHTML=FOODS[sortQueue[sortIndex].id];
-}
-$$('.basket-btn').forEach(function(btn){
-  btn.addEventListener('click',function(){
-    if(sortBusy || sortIndex>=sortQueue.length) return;
-    var item=sortQueue[sortIndex];
-    var el=$('#sort-item');
-    if(btn.dataset.basket===item.type){
-      sortBusy=true;
-      el.classList.add(btn.dataset.basket==='fruit'?'to-left':'to-right');
-      pop(840);
-      sortIndex++;
-      renderStars($('#sort-stars'),sortQueue.length,sortIndex);
-      setTimeout(function(){
-        sortBusy=false;
-        if(sortIndex>=sortQueue.length){
-          el.className='sort-item';
-          el.innerHTML='<span style="width:72%;height:72%;display:block">'+STAR+'</span>';
-          say('Le panier est plein, bravo !');
-          praise();
-          $('#sort-again').classList.add('show');
-        }else{
-          showSortItem();
-          if(sortIndex%3===0) praise();
-        }
-      },480);
-    }else{
-      el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
-      say('Essaie l\'autre panier !');
-      pop(380);
-    }
+  var stall=$('#sort-stall');
+  stall.innerHTML='<div class="sort-grid"></div>';
+  var grid=stall.firstChild;
+  shuffle(SORT_FOODS.slice()).forEach(function(food){
+    var b=document.createElement('button');
+    b.className='sort-food'; b.dataset.food=food.id; b.type='button';
+    b.setAttribute('aria-label',food.label);
+    b.innerHTML='<img src="assets/jeu-'+food.id+'.webp" alt="">';
+    b.addEventListener('click',function(){ pickSortFood(b,food); });
+    grid.appendChild(b);
   });
+  askSortFood();
+}
+function askSortFood(){
+  if(sortIndex>=sortQueue.length){
+    $('#sort-prompt').textContent='Le panier est plein, bravo !';
+    return;
+  }
+  $('#sort-prompt').textContent='Mets '+sortQueue[sortIndex].label+' dans le panier !';
+}
+function pickSortFood(btn,food){
+  if(sortBusy || sortIndex>=sortQueue.length) return;
+  if(food.id!==sortQueue[sortIndex].id){
+    btn.classList.remove('wiggle'); void btn.offsetWidth; btn.classList.add('wiggle');
+    pop(380);
+    return;
+  }
+  sortBusy=true;
+  btn.classList.add('in-basket');
+  pop(840); setTimeout(function(){ pop(1040); },150);
+  sortIndex++;
+  renderStars($('#sort-stars'),SORT_FOODS.length,sortIndex);
+  updateSortCount();
+  setTimeout(function(){
+    btn.classList.add('done');
+    sortBusy=false;
+    if(sortIndex>=sortQueue.length){
+      askSortFood();
+      praise();
+      $('#sort-again').classList.add('show');
+    }else{
+      askSortFood();
+      if(sortIndex%2===0) praise();
+    }
+  },420);
+}
+$('#sort-again').addEventListener('click',function(){ startSort(); });
+$('#menu-back').addEventListener('click',function(){ requestParentAccess(); });
+$('#setup-continue').addEventListener('click',function(){
+  $('#setup-step-char').hidden=true;
+  $('#setup-step-code').hidden=false;
+  $('#screen-parent').scrollTop=0;
 });
-$('#sort-again').addEventListener('click',function(){ startSort(); say('On remplit encore le panier !'); });
+$('#setup-code-back').addEventListener('click',function(){
+  $('#setup-step-code').hidden=true;
+  $('#setup-step-char').hidden=false;
+  $('#screen-parent').scrollTop=0;
+});
+$('#setup-back').addEventListener('click',function(){
+  if(supabaseClient) supabaseClient.auth.signOut();
+  resetAccountUI();
+});
+$('#btn-quit').addEventListener('click',function(){ requestParentAccess(); });
 
 /* ---------- Minuteur soleil → lune ---------- */
 function windMs(){ return Math.min(60000, state.totalMs/3); }
@@ -1771,6 +2207,8 @@ function tick(){
   if(!state.running) return;
   var remaining=state.endAt-Date.now();
   if(remaining<=0){ finishSession(); return; }
+  var tSec=Math.ceil(remaining/1000);
+  $('#color-timer').textContent=Math.floor(tSec/60)+':'+('0'+(tSec%60)).slice(-2);
   var p=1-(remaining/state.totalMs);
   p=Math.max(0,Math.min(1,p));
   var sun=$('#sun');
@@ -1815,8 +2253,7 @@ function stopTimer(){
 function finishSession(){
   stopTimer();
   state.ended=true;
-  $('#img-end').src='assets/'+state.character+'-dort.webp';
-  $('#end-msg').innerHTML='C\'est fini, je vais dormir.<br>À bientôt !';
+  $('#end-msg').textContent='Bravo ! À bientôt !';
   $('#end-sub').textContent='Bonne nuit, '+NAMES[state.character]+'…';
   showScreen('screen-end');
   pop(520); setTimeout(function(){ pop(392); },350);
