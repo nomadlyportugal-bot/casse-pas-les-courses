@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4765f">
+<meta name="description" content="Casse pas les courses : le parent choisit un temps, l’enfant colorie et joue calmement avec Gab ou Lili, puis le personnage va dormir en douceur.">
+<link rel="canonical" href="https://cassepaslescourses.nomadlytravel.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Casse pas les courses">
+<meta property="og:description" content="L’écran qui a une fin, avec Gab et Lili.">
+<meta property="og:url" content="https://cassepaslescourses.nomadlytravel.com/">
+<meta property="og:image" content="https://cassepaslescourses.nomadlytravel.com/assets/gab-lili-duo.webp">
+<link rel="icon" href="assets/logo-casse-pas-les-courses.webp">
+<title>Casse pas les courses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2739; --ink-soft:#5b6577;
+  --sky:#edf3fd; --page:#f7f8fa;
+  --coral:#e94f30; --coral-dark:#cf3c1f;
+  --sun:#f5b301; --mint:#0b8f7a; --violet:#6c5ce7; --pink:#f27bb1;
+  --card:#ffffff; --line:#e3e7ee;
+  --radius:24px;
+  --breath:2.6s;
+  --bottom-pad:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; color:var(--ink);
+  background:var(--page);
+  overscroll-behavior:none;
+}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+h1,h2,.display{font-family:"Plus Jakarta Sans",system-ui,sans-serif;}
+#app{max-width:640px; margin:0 auto; height:100dvh; position:relative; overflow:hidden;}
+.screen{display:none; height:100%; flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ---------- Écran parent ---------- */
+#screen-parent{overflow-y:auto; padding:22px 18px calc(26px + var(--bottom-pad));}
+.parent-head{text-align:center; margin:6px 0 4px;}
+.parent-head h1{font-size:clamp(34px,9vw,46px); line-height:1.02; margin:0; font-weight:800; letter-spacing:.2px;}
+.parent-head h1 .accent{color:var(--coral-dark);}
+.promise{display:inline-block; margin-top:10px; background:var(--ink); color:#fff; font-weight:800;
+  padding:7px 16px; border-radius:999px; font-size:15px;}
+.parent-sub{text-align:center; color:var(--ink-soft); font-weight:600; margin:12px 8px 20px; font-size:15.5px; line-height:1.45;}
+.group-label{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:700; font-size:19px; margin:20px 2px 10px;}
+.char-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.char-card{background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+  padding:14px 10px 10px; text-align:center; transition:border-color .15s, transform .15s, box-shadow .15s;}
+.char-card img{height:170px; width:auto; max-width:100%; object-fit:contain; pointer-events:none;}
+.char-card .char-name{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:22px; margin-top:4px;}
+.char-card.selected{border-color:var(--coral); box-shadow:0 10px 24px rgba(22,30,46,.08); transform:translateY(-2px);}
+.chip-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.chip{background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:12px 4px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:6px; font-weight:800; font-size:14.5px;
+  transition:border-color .15s, transform .15s;}
+.chip svg{width:34px; height:34px;}
+.chip.selected{border-color:var(--mint); box-shadow:0 10px 24px rgba(22,30,46,.08); transform:translateY(-2px);}
+.time-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.time-chip{background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:12px 2px 10px;
+  text-align:center; transition:border-color .15s, transform .15s;}
+.time-chip .t-num{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:28px; line-height:1;}
+.time-chip .t-unit{font-size:13px; font-weight:800; color:var(--ink-soft);}
+.time-chip.selected{border-color:var(--sun); box-shadow:0 10px 24px rgba(22,30,46,.08); transform:translateY(-2px);}
+.test-chip{width:100%; margin-top:10px; border:1.5px dashed #c9d2de; border-radius:20px; background:#fff;
+  padding:12px; font-weight:800; font-size:15px; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; gap:8px; min-height:52px;}
+.test-chip.selected{border-color:var(--violet); color:var(--ink); background:#fff; box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.settings-card{background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:16px; margin-top:20px;}
+.settings-card .row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:6px 0;}
+.settings-card .row + .row{border-top:2px solid #eef1f6; margin-top:8px; padding-top:14px;}
+.settings-card .lbl{font-weight:800; font-size:16px;}
+.settings-card .hint{color:var(--ink-soft); font-size:13.5px; font-weight:600; line-height:1.4; margin-top:2px;}
+  border:1.5px solid var(--line); border-radius:16px; padding:8px 4px 8px 10px; color:var(--ink); background:#f8f9fb;}
+.switch{position:relative; width:64px; height:38px; flex:none; border-radius:999px; background:#d7e4ef; transition:background .2s;}
+.switch::after{content:""; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%;
+  background:#fff; box-shadow:0 2px 6px rgba(22,30,46,.25); transition:left .2s;}
+.switch.on{background:var(--mint);}
+.switch.on::after{left:30px;}
+#btn-start{width:100%; margin-top:24px; background:var(--coral); color:#fff; font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-size:26px; font-weight:800; padding:18px; border-radius:999px;
+  box-shadow:0 10px 24px rgba(22,30,46,.08); transition:transform .12s;}
+#btn-start:active{transform:scale(.98);}
+.reassure{text-align:center; color:var(--ink-soft); font-weight:700; font-size:13.5px; margin-top:16px; line-height:1.6;}
+.print-jump{display:flex; align-items:center; justify-content:center; gap:9px; margin:2px auto 4px;
+  background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:11px 20px;
+  font-weight:800; font-size:15.5px; color:var(--ink); box-shadow:0 6px 14px rgba(22,30,46,.08); min-height:50px;}
+.print-jump svg{width:24px; height:24px; flex:none;}
+.print-jump .pj-arrow{color:var(--coral-dark); font-size:18px; line-height:1;}
+
+/* ---------- Coloriages à imprimer ---------- */
+.print-section{margin-top:36px; padding-top:26px; border-top:1px solid var(--line);}
+.print-head{text-align:center;}
+.print-head h2{font-size:clamp(27px,7vw,34px); font-weight:800; margin:0; line-height:1.1;}
+.print-head h2 .accent{color:var(--coral-dark);}
+.print-head p{color:var(--ink-soft); font-weight:600; font-size:15px; line-height:1.5; margin:10px 6px 18px;}
+.print-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;}
+.print-card{min-width:0; background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:12px;
+  display:flex; flex-direction:column; gap:10px;}
+.print-preview{padding:0; border-radius:16px; background:#fff; box-shadow:0 10px 24px rgba(22,30,46,.08);
+  aspect-ratio:4/5; display:block; width:100%; overflow:hidden;}
+.print-preview svg{width:100%; height:100%; display:block;}
+.print-preview img{width:100%; height:100%; object-fit:contain; display:block; background:#fff;}
+.new-badge{position:absolute; top:8px; left:8px; z-index:2; background:var(--coral); color:#fff;
+  font-weight:800; font-size:12.5px; line-height:1; padding:6px 11px; border-radius:999px;
+  box-shadow:0 6px 14px rgba(22,30,46,.18); pointer-events:none;}
+.print-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-weight:800; font-size:18px; text-align:center; line-height:1.15;}
+.dl-btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  background:var(--mint); color:#fff; font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-weight:800; font-size:16.5px; padding:12px 8px; border-radius:999px; min-height:50px;
+  box-shadow:0 10px 24px rgba(22,30,46,.08); transition:transform .12s;}
+.dl-btn:active{transform:scale(.97);}
+.dl-btn svg{width:21px; height:21px; flex:none;}
+.print-note{text-align:center; color:var(--ink-soft); font-weight:700; font-size:13.5px; line-height:1.6; margin-top:16px;}
+.lib-count{display:inline-block; margin-top:4px; background:var(--ink); color:#fff; font-weight:800;
+  padding:7px 16px; border-radius:999px; font-size:15px;}
+.lib-search{width:100%; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink);
+  border:1.5px solid var(--line); border-radius:999px; padding:14px 20px; background:#fff; margin-bottom:12px;}
+.lib-search:focus{outline:none; border-color:var(--mint);}
+.lib-chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:14px;}
+.lib-chip{background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:8px 14px;
+  font-weight:800; font-size:14px; color:var(--ink-soft); min-height:44px; transition:border-color .12s, background .12s, color .12s;}
+.lib-chip.selected{border-color:var(--coral); background:#fff1ec; color:var(--ink);}
+.lib-chip .chip-n{opacity:.55; font-size:12.5px;}
+.lib-status{text-align:center; color:var(--ink-soft); font-weight:800; font-size:14.5px; margin:2px 0 14px;}
+.print-card{position:relative; transition:border-color .12s, box-shadow .12s;}
+.print-card.chosen{border-color:var(--mint); box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.chosen-badge{position:absolute; top:8px; right:8px; z-index:2; width:38px; height:38px; border-radius:50%;
+  background:var(--mint); color:#fff; display:none; align-items:center; justify-content:center;
+  box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.chosen-badge svg{width:22px; height:22px;}
+.print-card.chosen .chosen-badge{display:flex;}
+.print-theme{text-align:center; font-weight:800; font-size:12.5px; letter-spacing:.4px;
+  text-transform:uppercase; color:var(--coral-dark);}
+.print-title{min-height:44px; display:flex; align-items:center; justify-content:center;}
+.card-actions{display:grid; grid-template-columns:1fr 52px; gap:9px;}
+.choose-btn{display:flex; align-items:center; justify-content:center; gap:7px; border-radius:999px;
+  padding:12px 6px; min-height:50px; font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-weight:800; font-size:16px; background:#f1f4f8; color:var(--ink); border:1.5px solid var(--line);
+  transition:background .12s, border-color .12s, color .12s;}
+.choose-btn svg{width:20px; height:20px; flex:none;}
+.print-card.chosen .choose-btn{background:var(--mint); border-color:var(--mint); color:#fff;}
+.icon-dl{display:flex; align-items:center; justify-content:center; border-radius:999px; min-height:50px;
+  background:var(--ink); color:#fff; box-shadow:0 8px 16px rgba(22,30,46,.25); transition:transform .12s;}
+.icon-dl:active{transform:scale(.94);}
+.icon-dl svg{width:22px; height:22px;}
+.lib-more{display:block; margin:18px auto 4px; background:var(--coral); color:#fff;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:19px;
+  padding:15px 34px; border-radius:999px; min-height:56px;
+  box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.lib-empty{text-align:center; color:var(--ink-soft); font-weight:700; font-size:16px; line-height:1.55;
+  background:#fff; border:1.5px dashed #c9d2de; border-radius:var(--radius); padding:26px 18px; grid-column:1/-1;}
+.selection-bar{position:sticky; bottom:calc(10px + var(--bottom-pad)); z-index:30; margin-top:20px;
+  background:var(--ink); color:#fff; border-radius:26px; padding:16px;
+  box-shadow:0 18px 36px rgba(22,30,46,.4); display:none;}
+.selection-bar.show{display:block;}
+.selection-bar .sel-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  font-weight:800; font-size:19px; text-align:center;}
+.selection-bar .sel-sub{text-align:center; color:#c3d2e8; font-weight:700; font-size:13.5px; margin:4px 0 12px; line-height:1.45;}
+.selection-bar .dl-btn{background:var(--coral); box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.sel-clear{display:block; margin:10px auto 0; color:#c3d2e8; font-weight:800; font-size:14.5px; padding:8px 16px; min-height:44px;}
+#print-overlay .sheet{max-width:520px;}
+.print-big{background:#fff; border-radius:18px; box-shadow:0 10px 24px rgba(22,30,46,.08); padding:8px; margin-bottom:16px;}
+.print-big svg{width:100%; height:auto; max-height:58dvh; display:block;}
+.print-big img{width:100%; height:auto; max-height:58dvh; object-fit:contain; display:block;}
+#print-sheet{display:none;}
+@media print{
+  body{background:#fff;}
+  #app{display:none !important;}
+  #print-sheet{display:block;}
+  .print-page{page-break-after:always; break-after:page; text-align:center; padding:6mm 4mm;}
+  .print-page:last-child{page-break-after:auto; break-after:auto;}
+  .print-page h2{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:26pt; margin:0 0 6mm; color:#161e2e;}
+  .print-page svg{width:100%; height:auto; max-height:235mm;}
+  .print-page img{width:100%; height:auto; max-height:235mm; object-fit:contain;}
+  .print-page .print-foot{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:700; color:#5b6577; margin-top:5mm; font-size:11pt;}
+}
+@page{size:A4; margin:10mm;}
+
+/* ---------- Écran enfant ---------- */
+#screen-child{position:relative; padding:0 14px calc(14px + var(--bottom-pad));}
+#dim{position:absolute; inset:0; background:#141c38; opacity:0; pointer-events:none; z-index:40; transition:opacity .6s linear;}
+.sky{position:relative; height:96px; flex:none;}
+.sky .arc{position:absolute; left:6%; right:6%; bottom:6px; width:88%; height:82px;}
+#sun{position:absolute; width:52px; height:52px; margin:-26px 0 0 -26px; z-index:2; will-change:left,top;}
+#moon{position:absolute; right:2%; bottom:2px; width:44px; height:44px; opacity:.25; transition:opacity 1s;}
+.sky-star{position:absolute; color:#fff; opacity:0; transition:opacity 1.2s; pointer-events:none;}
+.sky-star svg,.end-star svg{width:100%; height:100%; display:block;}
+.stage{display:flex; align-items:flex-end; gap:10px; flex:none; padding:2px 2px 0;}
+.char-wrap{position:relative; flex:none; width:118px; height:168px; transition:width .4s, height .4s, transform 3s ease;}
+.char-wrap.big{width:168px; height:240px;}
+.char-wrap img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:bottom center; pointer-events:none;}
+.char-wrap .img-sleepy{opacity:0;}
+.char-wrap .img-bravo{opacity:0; transition:opacity .35s ease;}
+.char-anim{position:absolute; inset:0; animation:breathe var(--breath) ease-in-out infinite; transform-origin:50% 100%;}
+@keyframes breathe{0%,100%{transform:translateY(0) scaleY(1);}50%{transform:translateY(-5px) scaleY(1.012);}}
+.char-anim.jump{animation:jump .65s ease;}
+@keyframes jump{0%{transform:translateY(0);}35%{transform:translateY(-26px) rotate(-3deg);}60%{transform:translateY(0);}80%{transform:translateY(-10px);}100%{transform:translateY(0);}}
+.char-wrap.tired .char-anim{animation-duration:5.2s;}
+.char-wrap.tired{transform:rotate(-2.5deg);}
+.bubble{position:relative; background:#fff; border-radius:22px; padding:13px 16px; margin-bottom:26px;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:700; font-size:19px; line-height:1.3; flex:1;
+  box-shadow:0 6px 16px rgba(22,30,46,.10);}
+.bubble::before{content:""; position:absolute; left:-9px; bottom:22px; width:18px; height:18px; background:#fff;
+  border-radius:4px; transform:rotate(45deg);}
+.panel{flex:1; min-height:0; display:flex; flex-direction:column; margin-top:10px;}
+.menu-cards{display:flex; flex-direction:column; gap:13px; flex:1; justify-content:center;}
+.activity-card{display:flex; align-items:center; gap:16px; text-align:left; border-radius:28px; padding:18px 20px;
+  min-height:96px; box-shadow:0 10px 24px rgba(22,30,46,.08); transition:transform .12s;}
+.activity-card:active{transform:scale(.975);}
+.activity-card .a-icon{width:64px; height:64px; flex:none; background:rgba(255,255,255,.85); border-radius:20px;
+  display:flex; align-items:center; justify-content:center;}
+.activity-card .a-icon svg{width:44px; height:44px;}
+.activity-card .a-name{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:25px; line-height:1.1; color:var(--ink);}
+.activity-card .a-sub{font-weight:700; font-size:14.5px; color:rgba(22,30,46,.62);}
+.card-color{background:#ffe7ef;}
+.card-memory{background:#e1ecfd;}
+.card-sort{background:#e0f2e4;}
+.activity-view{display:none; flex:1; min-height:0; flex-direction:column;}
+.activity-view.active{display:flex;}
+.activity-bar{display:flex; align-items:center; gap:12px; margin-bottom:10px;}
+.btn-home{width:58px; height:58px; flex:none; border-radius:19px; background:#fff; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 14px rgba(22,30,46,.12);}
+.btn-home svg{width:32px; height:32px;}
+.activity-title{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:23px;}
+.stars-row{margin-left:auto; display:flex; gap:2px; flex-wrap:wrap; justify-content:flex-end; max-width:46%;}
+.stars-row svg{width:20px; height:20px; display:block;}
+.stars-row .off{opacity:.22;}
+
+/* coloriage */
+.color-stage{flex:1; min-height:0; background:#fff; border-radius:28px; display:flex; align-items:center; justify-content:center;
+  padding:10px; box-shadow:0 10px 22px rgba(22,30,46,.10);}
+.color-stage svg{width:100%; height:100%; max-height:100%;}
+.zone{cursor:pointer; transition:fill .25s;}
+.palette{display:flex; gap:9px; justify-content:center; padding:14px 2px 4px; flex-wrap:wrap;}
+.swatch{width:52px; height:52px; border-radius:50%; border:4px solid #fff; box-shadow:0 4px 10px rgba(22,30,46,.22);
+  transition:transform .12s; flex:none;}
+.swatch.selected{transform:scale(1.18); outline:4px solid var(--ink); outline-offset:2px;}
+.color-tools{display:flex; gap:10px; justify-content:center; padding-top:10px; flex-wrap:wrap;}
+.tool-btn{background:#fff; border-radius:999px; padding:11px 20px; font-weight:800; font-size:15.5px;
+  box-shadow:0 5px 12px rgba(22,30,46,.12); display:flex; align-items:center; gap:8px; min-height:48px;}
+.tool-btn svg{width:22px; height:22px;}
+
+/* memory */
+.memory-grid{flex:1; min-height:0; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-content:center;}
+.mem-card{aspect-ratio:1/1.08; perspective:600px; padding:0;}
+.mem-inner{position:relative; width:100%; height:100%; transition:transform .45s; transform-style:preserve-3d; display:block;}
+.mem-card.flipped .mem-inner{transform:rotateY(180deg);}
+.mem-face{position:absolute; inset:0; border-radius:22px; display:flex; align-items:center; justify-content:center;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;}
+.mem-back{background:var(--violet); box-shadow:0 8px 20px rgba(22,30,46,.10);}
+.mem-back svg{width:46%; height:46%; opacity:.92;}
+.mem-front{background:#fff; transform:rotateY(180deg); box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.mem-front svg{width:72%; height:72%;}
+.mem-card.matched .mem-front{background:#e9fbef; box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.mem-card.matched{animation:pop .5s ease;}
+@keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.09);}100%{transform:scale(1);}}
+
+/* tri */
+.sort-item-zone{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;}
+.sort-item{width:min(46vw,190px); aspect-ratio:1; background:#fff; border-radius:36px; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 14px 28px rgba(22,30,46,.14); transition:transform .45s ease, opacity .45s ease;}
+.sort-item svg{width:78%; height:78%;}
+.sort-item.wiggle{animation:wiggle .45s ease;}
+@keyframes wiggle{0%,100%{transform:rotate(0);}25%{transform:rotate(-5deg);}75%{transform:rotate(5deg);}}
+.sort-item.to-left{transform:translate(-34vw,26vh) scale(.25) rotate(-14deg); opacity:.25;}
+.sort-item.to-right{transform:translate(34vw,26vh) scale(.25) rotate(14deg); opacity:.25;}
+.sort-baskets{display:grid; grid-template-columns:1fr 1fr; gap:14px; padding-bottom:4px;}
+.basket-btn{border-radius:28px; padding:12px 8px 10px; display:flex; flex-direction:column; align-items:center; gap:2px;
+  box-shadow:0 10px 24px rgba(22,30,46,.08); transition:transform .12s;}
+.basket-btn:active{transform:scale(.96);}
+.basket-btn svg.basket{width:86px; height:64px;}
+.basket-btn .b-label{display:flex; align-items:center; gap:7px; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:20px;}
+.basket-btn .b-label svg{width:30px; height:30px;}
+.basket-fruits{background:#ffe7ef;}
+.basket-veg{background:#e0f2e4;}
+.again-btn{align-self:center; margin-top:14px; background:var(--coral); color:#fff; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800;
+  font-size:21px; padding:14px 34px; border-radius:999px; box-shadow:0 10px 24px rgba(22,30,46,.08); display:none;}
+.again-btn.show{display:block;}
+
+/* verrou parent */
+#lock-btn{position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); right:12px; z-index:60;
+  width:46px; height:46px; border-radius:50%; background:#fff;
+  touch-action:none; user-select:none; -webkit-user-select:none;}
+#lock-ring{position:absolute; inset:0; border-radius:50%; pointer-events:none; border:1.5px solid transparent; border-top-color:var(--coral); opacity:calc(var(--hold,0)*4); transform:rotate(calc(var(--hold,0)*1turn));}
+#lock-btn .lock-core{position:absolute; inset:5px; border-radius:50%; background:rgba(255,255,255,.75);
+  display:flex; align-items:center; justify-content:center;}
+#lock-btn svg{width:20px; height:20px; opacity:.6;}
+
+/* ---------- Écran de fin ---------- */
+#screen-end{position:relative; align-items:center; text-align:center; padding:20px 22px calc(24px + var(--bottom-pad));
+  background:#141b2e; color:#fff; overflow:hidden;}
+.end-stars{position:absolute; inset:0; pointer-events:none;}
+.end-star{position:absolute; animation:twinkle 2.6s ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.25; transform:scale(.8);}50%{opacity:1; transform:scale(1.15);}}
+.end-moon{width:74px; height:74px; margin-top:14px; position:relative; z-index:1;}
+.end-char{position:relative; width:min(58vw,250px); height:min(72vw,330px); margin-top:6px; z-index:1;}
+.end-char img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:bottom center;}
+.end-char .char-anim{animation-duration:5.5s;}
+.zzz{position:absolute; top:2%; right:-6%; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; color:#cdd9ff; z-index:2;}
+.zzz span{position:absolute; animation:floatz 3.4s ease-in-out infinite; opacity:0;}
+.zzz span:nth-child(1){font-size:26px; animation-delay:0s;}
+.zzz span:nth-child(2){font-size:36px; left:24px; top:-26px; animation-delay:1.1s;}
+.zzz span:nth-child(3){font-size:48px; left:56px; top:-58px; animation-delay:2.2s;}
+@keyframes floatz{0%{opacity:0; transform:translateY(8px);}35%{opacity:1;}100%{opacity:0; transform:translateY(-16px);}}
+.end-msg{font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:clamp(27px,7.4vw,36px); line-height:1.22; margin:14px 0 0; position:relative; z-index:1;}
+.end-sub{color:#b9c6ea; font-weight:700; font-size:16.5px; margin-top:10px; position:relative; z-index:1;}
+
+/* ---------- Overlays parent ---------- */
+.overlay{position:fixed; inset:0; z-index:100; background:rgba(20,28,56,.62); display:none;
+  align-items:center; justify-content:center; padding:20px;}
+.overlay.open{display:flex;}
+.sheet{background:#fff; border-radius:30px; padding:26px 22px; width:100%; max-width:380px; text-align:center;
+  box-shadow:0 24px 50px rgba(0,0,0,.35); max-height:92dvh; overflow-y:auto;}
+.sheet h2{margin:0 0 6px; font-size:25px; font-weight:800;}
+.sheet p{color:var(--ink-soft); font-weight:600; margin:0 0 16px; font-size:15px; line-height:1.45;}
+.pin-dots{display:flex; gap:14px; justify-content:center; margin:8px 0 20px;}
+.pin-dot{width:20px; height:20px; border-radius:50%; border:1.5px solid #c8d9e8; background:#fff; transition:background .12s;}
+.pin-dot.filled{background:var(--ink); border-color:var(--ink);}
+.pin-dots.shake{animation:wiggle .4s ease;}
+.keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:11px; max-width:280px; margin:0 auto;}
+.key{height:64px; border-radius:20px; background:#f1f4f8; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-size:27px; font-weight:800;
+  display:flex; align-items:center; justify-content:center; transition:background .1s, transform .1s;}
+.key:active{background:#dceefb; transform:scale(.95);}
+.key svg{width:28px; height:28px;}
+.sheet .cancel-link{margin-top:18px; font-weight:800; color:var(--ink-soft); font-size:15.5px; padding:10px 18px; min-height:44px;}
+.parent-actions{display:flex; flex-direction:column; gap:12px; margin-top:6px;}
+.pa-btn{border-radius:20px; padding:17px; font-family:"Plus Jakarta Sans",system-ui,sans-serif; font-weight:800; font-size:19px; text-align:center;}
+.pa-extend{background:var(--mint); color:#fff; box-shadow:0 10px 24px rgba(22,30,46,.08);}
+.pa-resume{background:#f1f4f8; color:var(--ink);}
+.pa-stop{background:#fff; color:var(--coral-dark); border:1.5px solid #ffd9cf;}
+@media (prefers-reduced-motion: reduce){
+  .char-anim,.end-star,.zzz span{animation:none !important;}
+  .zzz span{opacity:.9;}
+}
+@media (min-width:700px){
+  .char-card img{height:200px;}
+  .char-wrap.big{width:190px; height:272px;}
+}
+
+/* ===== Système visuel 2026 : couleurs pleines, 70-25-5 ===== */
+body{letter-spacing:-.01em;}
+h1,h2,.display{letter-spacing:-.03em;}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(232,72,42,.45); outline-offset:2px;}
+#screen-parent{padding:30px 20px calc(30px + var(--bottom-pad));}
+.parent-head{text-align:left; margin:0;}
+.parent-head h1{font-size:clamp(38px,10vw,52px); line-height:.98;}
+.promise{margin-top:16px; padding:8px 14px; font-size:13.5px; letter-spacing:.01em;}
+.parent-sub{text-align:left; margin:16px 0 18px; font-size:15.5px; font-weight:500; max-width:34em;}
+.print-jump{margin:0 0 6px; box-shadow:none; padding:12px 18px;}
+.group-label{font-size:17px; font-weight:800; letter-spacing:-.02em; margin:28px 0 12px;}
+.char-card,.chip,.time-chip,.settings-card,.print-card{box-shadow:0 8px 24px rgba(22,30,46,.05);}
+.char-card{padding:18px 10px 14px;}
+.char-card .char-name{font-size:20px; letter-spacing:-.02em;}
+.char-card.selected,.chip.selected,.test-chip.selected{border-color:var(--ink); background:#fff3ef; transform:none; box-shadow:0 8px 24px rgba(22,30,46,.07);}
+.chip{border-radius:18px; padding:14px 4px 12px; font-size:13.5px;}
+.time-chip{border-radius:18px; padding:14px 2px 12px;}
+.time-chip .t-num{font-size:26px; letter-spacing:-.03em;}
+.time-chip.selected{border-color:var(--ink); background:var(--ink); color:#fff; transform:none; box-shadow:none;}
+.time-chip.selected .t-unit{color:#c3cad6;}
+.test-chip{border-radius:18px; background:#fff;}
+.settings-card{padding:8px 18px;}
+.settings-card .row{padding:14px 0;}
+.settings-card .row + .row{border-top:1px solid var(--line); margin-top:0; padding-top:14px;}
+.settings-card .lbl{font-size:15.5px; letter-spacing:-.01em;}
+.settings-card .hint{font-weight:500;}
+.switch{background:#d9dee7;}
+.switch.on{background:var(--ink);}
+#btn-start{margin-top:28px; font-size:20px; letter-spacing:-.01em; padding:19px; border-radius:18px; box-shadow:none;}
+#btn-start:active{transform:scale(.985);}
+.reassure{font-weight:600; font-size:13px;}
+.print-section{margin-top:44px; padding-top:34px;}
+.print-head{text-align:left;}
+.print-head h2{font-size:clamp(30px,8vw,40px); letter-spacing:-.03em;}
+.print-head p{margin:12px 0 18px; font-weight:500;}
+.lib-count{margin-top:14px; font-size:13.5px; padding:8px 14px;}
+.lib-search{border-radius:16px; padding:15px 18px; font-weight:600;}
+.lib-search:focus{border-color:var(--ink);}
+.lib-chip{border-radius:999px; font-size:13.5px; padding:9px 14px;}
+.lib-chip.selected{border-color:var(--ink); background:var(--ink); color:#fff;}
+.print-card{border-radius:20px; padding:12px;}
+.print-preview{border-radius:12px; box-shadow:none; border:1px solid #eef1f6;}
+.print-theme{font-size:11px; letter-spacing:.08em; color:var(--ink-soft);}
+.print-title{font-size:16.5px; letter-spacing:-.01em;}
+.choose-btn{border-radius:14px; font-size:15px; background:#f1f4f8;}
+.icon-dl{border-radius:14px; box-shadow:none;}
+.dl-btn{border-radius:14px; font-size:15.5px;}
+.lib-more{border-radius:16px; font-size:17px; box-shadow:none;}
+.selection-bar{border-radius:20px; box-shadow:0 16px 40px rgba(22,30,46,.22);}
+.selection-bar .sel-sub,.sel-clear{color:#aeb8c8;}
+#screen-child{background:var(--sky);}
+.sky .arc path{stroke:#ffffff;}
+.bubble{border-radius:20px; font-size:18px; letter-spacing:-.01em; box-shadow:0 8px 24px rgba(22,30,46,.07);}
+.activity-card{border-radius:24px; border:1px solid rgba(22,30,46,.05); box-shadow:none; min-height:100px;}
+.activity-card .a-icon{background:#fff; border-radius:18px;}
+.activity-card .a-name{font-size:23px; letter-spacing:-.02em;}
+.activity-card .a-sub{font-weight:600; color:rgba(22,30,46,.58);}
+.btn-home,.tool-btn{border:1px solid rgba(22,30,46,.06); box-shadow:none;}
+.btn-home{border-radius:18px;}
+.color-stage{border-radius:24px; box-shadow:0 8px 24px rgba(22,30,46,.06);}
+.swatch{border:3px solid #fff; box-shadow:0 4px 12px rgba(22,30,46,.14);}
+.mem-face{border-radius:20px;}
+.mem-front{box-shadow:inset 0 0 0 1.5px var(--line);}
+.mem-card.matched .mem-front{background:#e4f4ef; box-shadow:inset 0 0 0 2px var(--mint);}
+.sort-item{border-radius:28px; box-shadow:0 12px 28px rgba(22,30,46,.08);}
+.basket-btn{border-radius:24px; border:1px solid rgba(22,30,46,.05); box-shadow:none;}
+.again-btn{border-radius:16px; font-size:19px; box-shadow:none;}
+#lock-btn{background:#fff; box-shadow:0 6px 18px rgba(22,30,46,.12);}
+#lock-btn .lock-core{background:#fff;}
+#screen-end{background:#141b2e;}
+.end-msg{letter-spacing:-.02em;}
+.end-sub{color:#aeb8c8; font-weight:600;}
+.overlay{background:rgba(16,22,38,.55);}
+.sheet{border-radius:24px; box-shadow:0 24px 60px rgba(16,22,38,.28);}
+.sheet h2{letter-spacing:-.02em;}
+.sheet p{font-weight:500;}
+.key{border-radius:16px; background:#f1f4f8; font-size:24px;}
+.key:active{background:#e3e8f0;}
+.pa-btn{border-radius:16px; font-size:17px;}
+.pa-extend{box-shadow:none;}
+.pa-stop{border:1.5px solid #f3c4b8;}
+
+/* Simple, claire, rapide, précise, douce */
+#screen-parent{padding-top:24px;}
+.parent-head h1{font-size:clamp(36px,9.5vw,48px);}
+.parent-sub{margin:14px 0 4px; line-height:1.5;}
+.group-label{display:flex; align-items:center; gap:10px; margin:26px 0 12px;}
+.step{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; flex:none;
+  border-radius:50%; background:var(--ink); color:#fff; font-size:14px; font-weight:800; letter-spacing:0;}
+.char-card img{height:148px;}
+.char-card.selected,.chip.selected{border:2px solid var(--coral); background:#fff4f0;}
+.chip{min-height:84px; justify-content:center;}
+.time-chip{min-height:78px; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.test-chip{min-height:56px;}
+#btn-start{min-height:66px; margin-top:26px; border-radius:20px; font-size:21px;}
+.reassure{text-align:left; margin-top:14px; line-height:1.55;}
+.settings-card{margin-top:26px;}
+.print-jump{width:100%; margin-top:16px; min-height:56px; border-radius:20px;}
+.activity-card{min-height:106px;}
+@media (min-width:700px){ .char-card img{height:190px;} }
+
+/* ---------- Compte parent Supabase ---------- */
+[hidden]{display:none!important;}
+.account-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:22px;box-shadow:0 8px 24px rgba(22,30,46,.05);}
+.account-card h2{font-size:25px;line-height:1.12;margin:0 0 8px;}
+.account-card p{color:var(--ink-soft);font-weight:600;line-height:1.5;margin:0 0 16px;}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f1f4f8;border-radius:16px;padding:6px;margin-bottom:18px;}
+.auth-tab{border-radius:12px;padding:12px 8px;font-weight:800;color:var(--ink-soft);min-height:50px;}
+.auth-tab.selected{background:var(--ink);color:#fff;}
+.field{display:block;margin-top:14px;}
+.field span{display:block;font-weight:800;font-size:14.5px;margin:0 0 7px;}
+.field input{width:100%;font:inherit;font-size:17px;font-weight:650;color:var(--ink);background:#f8f9fb;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;min-height:56px;}
+.field input:focus{outline:none;border-color:var(--ink);background:#fff;}
+.field input.code-input{text-align:center;font-size:26px;font-weight:800;letter-spacing:10px;padding-left:26px;}
+.primary-btn{width:100%;margin-top:20px;background:var(--coral);color:#fff;font-size:19px;font-weight:800;padding:17px;border-radius:18px;min-height:62px;}
+.primary-btn:disabled,#btn-start:disabled{opacity:.55;cursor:wait;}
+.form-message{display:none;margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:750;line-height:1.45;font-size:14.5px;}
+.form-message.show{display:block;}
+.form-message.error{background:#fff1ec;color:#9c2d16;}
+.form-message.success{background:#e4f4ef;color:#075f50;}
+.loading-box{text-align:center;padding:34px 18px;color:var(--ink-soft);font-weight:800;}
+.spinner{width:38px;height:38px;border-radius:50%;border:5px solid #e3e7ee;border-top-color:var(--coral);margin:0 auto 14px;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.char-card .char-kind{font-weight:800;color:var(--ink-soft);font-size:14px;margin-top:2px;}
+.registered-char{display:flex;align-items:center;gap:16px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-top:22px;box-shadow:0 8px 24px rgba(22,30,46,.05);}
+.registered-char img{width:82px;height:104px;object-fit:contain;flex:none;}
+.registered-char .registered-name{font-size:27px;font-weight:800;line-height:1.05;}
+.registered-char .registered-sub{color:var(--ink-soft);font-weight:700;margin-top:5px;line-height:1.4;}
+.account-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--ink-soft);font-weight:700;font-size:13.5px;}
+.account-line span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.discreet-btn{flex:none;font-weight:800;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:10px 15px;min-height:46px;}
+.pin-error{min-height:22px;color:#9c2d16!important;font-weight:800!important;margin:-8px 0 10px!important;}
+.settings-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px;}
+.settings-choice button{border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:10px 6px;font-weight:800;}
+.settings-choice img{height:96px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;}
+.settings-choice button.selected{border:2px solid var(--coral);background:#fff4f0;}
+.sheet .field{text-align:left;}
+.logout-btn{width:100%;margin-top:12px;border:1.5px solid #f3c4b8;color:var(--coral-dark);background:#fff;border-radius:16px;padding:15px;font-weight:800;font-size:16px;min-height:54px;}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none;}}
+@media (max-width:640px) and (max-height:860px){
+  #screen-parent{padding-top:16px;padding-bottom:calc(88px + var(--bottom-pad));}
+  .parent-head h1{font-size:34px;}
+  .promise{margin-top:10px;padding:6px 12px;font-size:12.5px;}
+  .parent-sub{margin:10px 0 2px;font-size:14.5px;line-height:1.4;}
+  .account-card{margin-top:14px;padding:16px;}
+  .account-card h2{font-size:23px;}
+  .account-card p{margin-bottom:12px;font-size:14.5px;line-height:1.42;}
+  .auth-tabs{margin-bottom:12px;}
+  .auth-tab{min-height:46px;padding:10px 8px;}
+  .field{margin-top:10px;}
+  .field span{margin-bottom:5px;}
+  .field input{min-height:50px;padding:12px 14px;}
+  .primary-btn{margin-top:14px;min-height:56px;padding:14px;}
+}
+
+/* ===== Accueil enfantin Gab et Lili : couleurs pleines, aucun dégradé ===== */
+body{background:#bfe8ff;font-family:"Nunito","Plus Jakarta Sans",system-ui,sans-serif;}
+#screen-parent{background:#eaf8ff;padding:18px 16px calc(28px + var(--bottom-pad));overflow-anchor:none;}
+#screen-parent>*{overflow-anchor:none;}
+.parent-head{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  align-items:center;gap:4px;background:#cdeffd;border:4px solid #fff;border-radius:38px;
+  padding:20px 16px 14px;box-shadow:0 14px 30px rgba(29,39,57,.12);}
+.hero-copy,.hero-friends{position:relative;z-index:2;}
+.parent-head h1{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-size:clamp(36px,9.5vw,52px);
+  line-height:.92;letter-spacing:-.02em;color:var(--ink);}
+.parent-head .word-coral{color:var(--coral-dark);}
+.parent-head .word-mint{color:var(--mint);}
+.promise{margin-top:14px;background:#ffd93c;color:var(--ink);border:3px solid #fff;border-radius:999px;
+  padding:7px 13px;font-family:"Baloo 2","Nunito",sans-serif;font-size:15px;transform:rotate(-2deg);
+  box-shadow:0 5px 0 rgba(29,39,57,.14);}
+.hero-cart{display:flex;align-items:center;justify-content:center;width:58px;height:52px;margin-top:16px;
+  background:#fff;border-radius:20px;transform:rotate(3deg);box-shadow:0 7px 16px rgba(29,39,57,.12);}
+.hero-cart svg{width:42px;height:36px;}
+.hero-friends{display:flex;align-items:flex-end;justify-content:center;min-width:0;}
+.hero-friend{margin:0;text-align:center;min-width:0;}
+.hero-friend img{display:block;height:168px;width:auto;max-width:100%;object-fit:contain;pointer-events:none;}
+.friend-gab{margin-right:-14px;z-index:1;}
+.friend-lili{z-index:2;}
+.hero-friend figcaption{display:inline-block;margin-top:-8px;position:relative;z-index:3;color:#fff;
+  font-family:"Baloo 2","Nunito",sans-serif;font-weight:800;font-size:17px;line-height:1;
+  padding:7px 15px;border:3px solid #fff;border-radius:999px;box-shadow:0 5px 12px rgba(29,39,57,.16);}
+.friend-gab figcaption{background:#2f80ed;transform:rotate(-3deg);}
+.friend-lili figcaption{background:#f27bb1;transform:rotate(3deg);}
+.hero-sun{position:absolute;z-index:1;top:10px;right:12px;width:58px;height:58px;}
+.hero-star{position:absolute;z-index:1;width:24px;height:24px;}
+.star-one{left:12px;top:12px;transform:rotate(-12deg);}
+.star-two{right:76px;bottom:18px;width:19px;height:19px;transform:rotate(14deg);}
+.hero-cloud{position:absolute;z-index:0;background:#fff;border-radius:999px;opacity:.92;}
+.hero-cloud::before,.hero-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%;}
+.cloud-one{width:86px;height:28px;left:-24px;bottom:24px;}
+.cloud-one::before{width:42px;height:42px;left:16px;top:-22px;}
+.cloud-one::after{width:30px;height:30px;right:12px;top:-14px;}
+.cloud-two{width:72px;height:24px;right:54px;top:18px;opacity:.75;}
+.cloud-two::before{width:34px;height:34px;left:14px;top:-17px;}
+.cloud-two::after{width:24px;height:24px;right:10px;top:-11px;}
+.parent-sub{background:#fff;border:3px solid #fff;border-radius:24px;padding:13px 16px;margin:14px 0 0;
+  color:#42506a;font-size:15.5px;font-weight:800;line-height:1.42;box-shadow:0 9px 22px rgba(29,39,57,.08);}
+.account-card{margin-top:16px;border:4px solid #fff;border-radius:34px;padding:20px;
+  box-shadow:0 14px 30px rgba(29,39,57,.11);}
+.account-card h2{font-family:"Baloo 2","Nunito",sans-serif;font-size:30px;line-height:1.05;color:var(--ink);}
+.account-card p{font-weight:750;color:#52617a;}
+.auth-tabs{background:#e6f4ff;border-radius:999px;padding:6px;gap:6px;}
+.auth-tab{border-radius:999px;font-family:"Baloo 2","Nunito",sans-serif;font-size:18px;color:#52617a;}
+.auth-tab.selected{background:var(--coral);color:#fff;box-shadow:0 5px 0 #b9361c;}
+.field span{font-size:15.5px;font-weight:900;color:var(--ink);}
+.field input{background:#f7fcff;border:3px solid #d7eaf7;border-radius:22px;padding:15px 17px;font-weight:800;}
+.field input:focus{border-color:var(--mint);background:#fff;outline:3px solid rgba(11,143,122,.18);outline-offset:1px;}
+.primary-btn{background:var(--coral);border-radius:999px;font-family:"Baloo 2","Nunito",sans-serif;
+  font-size:22px;padding:16px;box-shadow:0 7px 0 #b9361c;transition:transform .1s,box-shadow .1s;}
+.primary-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #b9361c;}
+.form-message{border-radius:20px;padding:13px 15px;font-weight:850;}
+.form-message.error{background:#ffe9e2;color:#9c2d16;border:2px solid #ffc9b8;}
+.form-message.success{background:#dff7ef;color:#075f50;border:2px solid #a9e6d5;}
+.char-card{border:3px solid #d7eaf7;border-radius:32px;background:#f7fcff;box-shadow:none;}
+.char-card.selected{border:4px solid var(--coral);background:#fff1e8;}
+.char-card .char-name{font-family:"Baloo 2","Nunito",sans-serif;font-size:24px;}
+.registered-char{border:4px solid #fff;border-radius:34px;background:#fff3c4;box-shadow:0 12px 26px rgba(29,39,57,.10);}
+.registered-char .registered-name{font-family:"Baloo 2","Nunito",sans-serif;font-size:32px;}
+.group-label{font-family:"Baloo 2","Nunito",sans-serif;font-size:21px;}
+.step{background:var(--coral);width:32px;height:32px;font-size:16px;box-shadow:0 4px 0 #b9361c;}
+.time-chip{border:3px solid #d7eaf7;border-radius:26px;background:#fff;}
+.time-chip .t-num{font-family:"Baloo 2","Nunito",sans-serif;}
+.time-chip.selected{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 6px 0 #076b5a;}
+.time-chip.selected .t-unit{color:#dff7ef;}
+.test-chip{border:3px dashed #8fc7e8;border-radius:24px;background:#fff;color:#42506a;}
+.test-chip.selected{border-color:var(--violet);background:#f0edff;}
+.settings-card{border:4px solid #fff;border-radius:32px;box-shadow:0 12px 26px rgba(29,39,57,.09);}
+.switch.on{background:var(--mint);}
+#btn-start{border-radius:999px;font-family:"Baloo 2","Nunito",sans-serif;font-size:25px;
+  box-shadow:0 8px 0 #b9361c;}
+#btn-start:active{transform:translateY(4px);box-shadow:0 4px 0 #b9361c;}
+.print-jump{background:#ffd93c;border:3px solid #fff;border-radius:999px;box-shadow:0 7px 0 rgba(29,39,57,.14);
+  font-family:"Baloo 2","Nunito",sans-serif;font-size:18px;}
+.reassure{font-weight:800;color:#52617a;}
+.discreet-btn{border:3px solid #d7eaf7;border-radius:999px;background:#fff;}
+@media (max-width:420px){
+  #screen-parent{padding-left:12px;padding-right:12px;}
+  .parent-head{padding:17px 12px 12px;border-radius:34px;}
+  .parent-head h1{font-size:32px;}
+  .hero-friend img{height:142px;}
+  .hero-cart{width:50px;height:46px;margin-top:12px;}
+  .account-card{padding:18px 16px;}
+}
+@media (max-width:640px) and (max-height:860px){
+  #screen-parent{padding-top:12px;}
+  .parent-head{padding:14px 12px 10px;}
+  .parent-head h1{font-size:31px;}
+  .promise{margin-top:10px;font-size:13.5px;padding:6px 11px;}
+  .hero-cart{display:none;}
+  .hero-friend img{height:124px;}
+  .hero-sun{width:46px;height:46px;}
+  .parent-sub{margin-top:10px;padding:10px 13px;font-size:14.5px;}
+  .account-card{margin-top:12px;padding:16px;}
+  .account-card h2{font-size:27px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .promise,.hero-cart,.friend-gab figcaption,.friend-lili figcaption{transform:none;}
+}
+
+/* ===== Écran d'accueil maquette Franck : titre énorme + Lili et Gab en grand + 2 boutons ===== */
+#screen-parent.welcome-mode{padding:0;overflow:hidden;background:#e7f5e9;}
+#screen-parent.welcome-mode .parent-head,
+#screen-parent.welcome-mode .parent-sub,
+#screen-parent.welcome-mode #auth-loading,
+#screen-parent.welcome-mode #auth-panel,
+#screen-parent.welcome-mode #setup-panel,
+#screen-parent.welcome-mode #ready-panel,
+#screen-parent.welcome-mode #btn-jump-print,
+#screen-parent.welcome-mode .print-section{display:none!important;}
+#welcome-panel{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:#f7f0e2 url(assets/fond-accueil.webp) center/cover no-repeat;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 0 0;}
+#welcome-panel[hidden]{display:none!important;}
+.welcome-logo-wrap{position:relative;z-index:2;margin:2px 0 0;text-align:center;flex:none;}
+.welcome-logo{display:block;width:min(96vw,600px);max-height:27dvh;object-fit:contain;margin:0 auto;pointer-events:none;}
+.welcome-duo{position:relative;z-index:2;flex:1;min-height:0;width:100%;max-width:610px;margin:0 auto;
+  padding:2px 4px 0;object-fit:contain;object-position:center bottom;display:block;pointer-events:none;}
+.welcome-actions{position:relative;z-index:2;flex:none;width:100%;max-width:560px;margin:0 auto;
+  padding:12px 22px calc(20px + var(--bottom-pad));display:flex;flex-direction:column;gap:14px;}
+.welcome-btn{width:100%;min-height:64px;border-radius:999px;font-family:"Baloo 2","Nunito",sans-serif;
+  font-size:26px;font-weight:800;line-height:1;transition:transform .1s;}
+.welcome-btn:active{transform:scale(.98);}
+.welcome-login{background:#f4765f;color:#fff;box-shadow:0 10px 22px rgba(244,118,95,.35);}
+.welcome-signup{background:#fff;color:#5d8fb8;box-shadow:0 10px 22px rgba(29,39,57,.10);}
+/* Formulaires connexion / inscription : même fond pastel, logo en petit, rien d'autre */
+#screen-parent.auth-mode{background:#f7f0e2 url(assets/fond-accueil.webp) center top/cover no-repeat;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + var(--bottom-pad));}
+#screen-parent.auth-mode .parent-head,
+#screen-parent.auth-mode .parent-sub,
+#screen-parent.auth-mode #welcome-panel,
+#screen-parent.auth-mode #setup-panel,
+#screen-parent.auth-mode #ready-panel,
+#screen-parent.auth-mode #btn-jump-print,
+#screen-parent.auth-mode .print-section{display:none!important;}
+#screen-parent.auth-mode #auth-panel,
+#screen-parent.auth-mode #auth-loading{width:100%;max-width:520px;margin:0 auto;flex:none;}
+.auth-logo{display:block;width:min(62%,240px);height:auto;object-fit:contain;margin:2px auto 10px;pointer-events:none;}
+#auth-panel h2{text-align:center;font-size:32px;margin:0 0 6px;}
+.auth-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:10px 16px 10px 12px;
+  border-radius:999px;background:#e6f4ff;color:#42506a;font-family:"Baloo 2","Nunito",sans-serif;
+  font-size:17px;font-weight:800;min-height:48px;}
+.auth-back:active{transform:scale(.97);}
+@media (max-height:700px){
+  #welcome-panel{padding-top:calc(12px + env(safe-area-inset-top,0px));}
+  .welcome-logo{max-height:22dvh;}
+  .welcome-actions{gap:11px;padding-top:8px;padding-bottom:calc(14px + var(--bottom-pad));}
+  .welcome-btn{min-height:56px;font-size:23px;}
+  .auth-duo{height:88px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ ÉCRAN PARENT ============ -->
+  <section id="screen-parent" class="screen active welcome-mode" aria-label="Réglages parent">
+    <div id="welcome-panel">
+      <h1 class="welcome-logo-wrap"><img class="welcome-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses"></h1>
+      <img class="welcome-duo" src="assets/gab-lili-duo.webp" alt="Lili en salopette et Gab qui fait coucou">
+      <div class="welcome-actions">
+        <button class="welcome-btn welcome-login" id="welcome-login" type="button">Se connecter</button>
+        <button class="welcome-btn welcome-signup" id="welcome-signup" type="button">Inscription</button>
+      </div>
+    </div>
+    <div class="parent-head">
+      <svg class="hero-sun" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#ffb703" stroke-width="7" stroke-linecap="round"><path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l9 9M74 74l9 9M83 17l-9 9M26 74l-9 9"/></g><circle cx="50" cy="50" r="27" fill="#ffc93c"/><circle cx="41" cy="47" r="3.6" fill="#8a5a00"/><circle cx="59" cy="47" r="3.6" fill="#8a5a00"/><path d="M40 57q10 8 20 0" fill="none" stroke="#8a5a00" stroke-width="4" stroke-linecap="round"/></svg>
+      <span class="hero-cloud cloud-one" aria-hidden="true"></span>
+      <span class="hero-cloud cloud-two" aria-hidden="true"></span>
+      <svg class="hero-star star-one" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ff8fab"/></svg>
+      <svg class="hero-star star-two" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#6c5ce7"/></svg>
+      <div class="hero-copy">
+        <h1>Casse <span class="word-coral">pas</span><br>les <span class="word-mint">courses</span></h1>
+        <span class="promise">L'écran qui a une fin</span>
+        <span class="hero-cart" aria-hidden="true">
+          <svg viewBox="0 0 64 52"><path d="M4 6h7l6 28h34l6-20H15" fill="none" stroke="#1d2739" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="44" r="5" fill="#e94f30"/><circle cx="47" cy="44" r="5" fill="#0b8f7a"/><path d="M25 22h24" stroke="#f5b301" stroke-width="6" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="hero-friends" aria-label="Gab et Lili">
+        <figure class="hero-friend friend-gab">
+          <img src="assets/milo-bravo.webp" alt="Gab, petit singe qui fait coucou">
+          <figcaption>Gab</figcaption>
+        </figure>
+        <figure class="hero-friend friend-lili">
+          <img src="assets/mila-bravo.webp" alt="Lili, petite singe qui fait coucou">
+          <figcaption>Lili</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="parent-sub" id="parent-sub">Créez votre compte, choisissez garçon ou fille une seule fois, puis lancez le temps accordé à votre enfant.</p>
+
+    <div class="account-card loading-box" id="auth-loading" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="auth-loading-text">Chargement de votre compte…</span><br>
+      <button class="discreet-btn" id="auth-retry" type="button" hidden style="margin-top:16px">Réessayer</button>
+    </div>
+
+    <form class="account-card" id="auth-panel" hidden novalidate>
+      <button class="auth-back" id="auth-back" type="button" aria-label="Retour à l’accueil">← Retour</button>
+      <img class="auth-logo" src="assets/logo-casse-pas-les-courses.webp" alt="Casse pas les courses">
+      <h2 id="auth-title">Inscription</h2>
+      <label class="field">
+        <span>Adresse e-mail</span>
+        <input id="auth-email" type="email" autocomplete="email" inputmode="email" required placeholder="vous@exemple.fr">
+      </label>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input id="auth-password" type="password" autocomplete="new-password" required minlength="6" placeholder="6 caractères minimum">
+      </label>
+      <div class="form-message" id="auth-message" role="alert" aria-live="polite"></div>
+      <button class="primary-btn" id="auth-submit" type="submit">Créer mon compte</button>
+    </form>
+
+    <form class="account-card" id="setup-panel" hidden novalidate>
+      <h2>Pour votre enfant</h2>
+      <p>Choisissez garçon ou fille. Ce choix sera enregistré sur votre compte et ne vous sera plus redemandé.</p>
+      <div class="char-row" role="radiogroup" aria-label="Garçon ou fille">
+        <button class="char-card setup-char selected" data-setup-char="boy" type="button" role="radio" aria-checked="true">
+          <img src="assets/milo.webp" alt="Gab, petit singe en chemise jean et short beige">
+          <div class="char-name">Garçon</div>
+          <div class="char-kind">avec Gab</div>
+        </button>
+        <button class="char-card setup-char" data-setup-char="girl" type="button" role="radio" aria-checked="false">
+          <img src="assets/mila.webp" alt="Lili, petite singe en salopette jean avec des couettes">
+          <div class="char-name">Fille</div>
+          <div class="char-kind">avec Lili</div>
+        </button>
+      </div>
+      <label class="field">
+        <span>Créez votre code parent à 4 chiffres</span>
+        <input class="code-input" id="setup-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required aria-label="Code parent à 4 chiffres">
+      </label>
+      <label class="field">
+        <span>Confirmez le code parent</span>
+        <input class="code-input" id="setup-code-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" required aria-label="Confirmation du code parent">
+      </label>
+      <div class="form-message" id="setup-message" role="alert" aria-live="polite"></div>
+      <button class="primary-btn" id="setup-submit" type="submit">Enregistrer</button>
+    </form>
+
+    <div id="ready-panel" hidden>
+      <div class="registered-char">
+        <img id="registered-img" src="assets/milo.webp" alt="">
+        <div>
+          <div class="registered-name" id="registered-name">Gab</div>
+          <div class="registered-sub" id="registered-sub">Personnage enregistré pour votre enfant.</div>
+        </div>
+      </div>
+
+      <div class="group-label"><span class="step">1</span>Temps accordé</div>
+      <div class="time-row" role="radiogroup" aria-label="Durée" id="time-row"></div>
+      <button class="test-chip" id="test-chip" type="button" aria-pressed="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>
+        Tester la fin : 1 minute
+      </button>
+
+      <div class="settings-card">
+        <div class="row">
+          <div>
+            <div class="lbl">Activer le code parent</div>
+            <div class="hint">Le code sera demandé pour sortir du jeu ou prolonger de 5 minutes.</div>
+          </div>
+          <button class="switch on" id="code-switch" type="button" role="switch" aria-checked="true" aria-label="Activer le code parent"></button>
+        </div>
+        <div class="row">
+          <div>
+            <div class="lbl">Petits sons doux</div>
+            <div class="hint">Coupés par défaut.</div>
+          </div>
+          <button class="switch" id="sound-switch" type="button" role="switch" aria-checked="false" aria-label="Petits sons doux"></button>
+        </div>
+      </div>
+
+      <button id="btn-start" type="button">Commencer</button>
+      <p class="reassure">Sans pub. Le soleil descend vers la lune, sans chiffres pour votre enfant.</p>
+      <div class="account-line">
+        <span id="account-email"></span>
+        <button class="discreet-btn" id="btn-settings" type="button">Réglages parent</button>
+      </div>
+    </div>
+
+    <button class="print-jump" id="btn-jump-print" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1.5" fill="#fff"/></svg>
+      <span id="print-jump-label">26 coloriages à imprimer</span>
+      <span class="pj-arrow" aria-hidden="true">↓</span>
+    </button>
+
+    <div class="print-section" id="print-section" hidden>
+      <div class="print-head">
+        <h2>Coloriages<br>à <span class="accent">imprimer</span></h2>
+        <span class="lib-count" id="lib-count">La bibliothèque se prépare…</span>
+        <p>26 modèles à imprimer : 14 dessins aux traits fins, simples et doux, plus les 12 scènes de Gab et Lili fournies par Franck, déguisements, spaghettis, feuilles, salle de bain, peinture, lit, jardin, pile de livres, cabane de coussins, café, crêpes et supermarché. À imprimer en A4 pour la maison, sans écran. Touchez un dessin pour le voir en grand, choisissez-en plusieurs et téléchargez le livret.</p>
+      </div>
+      <input class="lib-search" id="lib-search" type="search" placeholder="Chercher : licorne, astronaute, Gab…" aria-label="Chercher un coloriage">
+      <div class="lib-chips" id="lib-chips" role="group" aria-label="Thèmes de coloriage"></div>
+      <p class="lib-status" id="lib-status" aria-live="polite"></p>
+      <div class="print-grid" id="print-grid"></div>
+      <button class="lib-more" id="lib-more" style="display:none">Voir plus de coloriages</button>
+      <div class="selection-bar" id="selection-bar">
+        <div class="sel-title" id="sel-title">0 coloriage choisi</div>
+        <p class="sel-sub">Le livret se télécharge en un fichier : ouvrez-le, puis imprimez. Un dessin par page A4, fond blanc, sans l'application autour.</p>
+        <button class="dl-btn" id="sel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10L12 15.5 17.5 10"/><path d="M4 19h16"/></svg>
+          Télécharger le livret à imprimer
+        </button>
+        <button class="sel-clear" id="sel-clear">Tout décocher</button>
+      </div>
+      <p class="print-note">Chaque dessin peut aussi se télécharger seul, en image A4, avec le bouton flèche de sa carte.</p>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN ENFANT ============ -->
+  <section id="screen-child" class="screen" aria-label="Jeux">
+    <div class="sky" aria-hidden="true">
+      <svg class="arc" viewBox="0 0 100 30" preserveAspectRatio="none">
+        <path d="M2 29 Q50 -14 98 29" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-dasharray="0.1 4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div id="sky-stars"></div>
+      <svg id="sun" viewBox="0 0 100 100">
+        <g stroke="#ffb703" stroke-width="7" stroke-linecap="round">
+          <path d="M50 4v13M50 83v13M4 50h13M83 50h13M17 17l9 9M74 74l9 9M83 17l-9 9M26 74l-9 9"/>
+        </g>
+        <circle cx="50" cy="50" r="27" fill="#ffc93c"/>
+        <circle cx="41" cy="47" r="3.6" fill="#8a5a00"/><circle cx="59" cy="47" r="3.6" fill="#8a5a00"/>
+        <path d="M40 57q10 8 20 0" fill="none" stroke="#8a5a00" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="33" cy="55" r="4.5" fill="#ffb703" opacity=".65"/><circle cx="67" cy="55" r="4.5" fill="#ffb703" opacity=".65"/>
+      </svg>
+      <svg id="moon" viewBox="0 0 100 100">
+        <path d="M68 8a42 42 0 1 0 24 62A34 34 0 0 1 68 8z" fill="#ffe9a8"/>
+        <circle cx="40" cy="42" r="3.4" fill="#8a6d1f"/><path d="M30 56q8 6 16 1" fill="none" stroke="#8a6d1f" stroke-width="3.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="stage">
+      <div class="char-wrap big" id="char-wrap">
+        <div class="char-anim" id="char-anim">
+          <img class="img-awake" id="img-awake" src="assets/milo.webp" alt="">
+          <img class="img-sleepy" id="img-sleepy" src="assets/milo-dodo.webp" alt="">
+          <img class="img-bravo" id="img-bravo" src="assets/milo-bravo.webp" alt="">
+        </div>
+      </div>
+      <div class="bubble" id="bubble">Salut ! On joue ensemble ?</div>
+    </div>
+
+    <div class="panel">
+      <div class="menu-cards" id="menu-cards">
+        <button class="activity-card card-color" data-activity="color">
+          <span class="a-icon"><svg viewBox="0 0 100 100"><path d="M50 12a38 38 0 1 0 14 73c6 0 8-4 8-8s-3-6-3-10 4-7 10-7h4a17 17 0 0 0 17-17C100 26 78 12 50 12z" fill="#fff" stroke="#161e2e" stroke-width="4"/><circle cx="32" cy="36" r="8" fill="#ff595e"/><circle cx="55" cy="27" r="8" fill="#ffc93c"/><circle cx="76" cy="42" r="8" fill="#3ec6a7"/><circle cx="30" cy="60" r="8" fill="#4dabf7"/></svg></span>
+          <span><span class="a-name">Coloriage</span><br><span class="a-sub">Touche et ça se colore</span></span>
+        </button>
+        <button class="activity-card card-memory" data-activity="memory">
+          <span class="a-icon"><svg viewBox="0 0 100 100"><rect x="12" y="22" width="42" height="58" rx="9" fill="#8b7cf0" transform="rotate(-8 33 51)"/><rect x="46" y="18" width="42" height="58" rx="9" fill="#fff" stroke="#161e2e" stroke-width="4" transform="rotate(7 67 47)"/><path d="M67 32c-3-5-12-4-14 2-2 8 5 20 14 24 9-4 16-16 14-24-2-6-11-7-14-2z" fill="#ff595e"/><path d="M67 32q1-7 7-9" fill="none" stroke="#5a8f3e" stroke-width="4" stroke-linecap="round"/></svg></span>
+          <span><span class="a-name">Memory</span><br><span class="a-sub">Retrouve les paires</span></span>
+        </button>
+        <button class="activity-card card-sort" data-activity="sort">
+          <span class="a-icon"><svg viewBox="0 0 100 100"><path d="M28 38l14-22M72 38L58 16" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M14 40h72l-7 42a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="#f4a259"/><path d="M14 40h72l-2 12H16z" fill="#e07b39"/><path d="M36 58v20M50 58v20M64 58v20" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"/></svg></span>
+          <span><span class="a-name">Le panier</span><br><span class="a-sub">Trie les courses</span></span>
+        </button>
+      </div>
+
+      <div class="activity-view" id="view-color">
+        <div class="activity-bar">
+          <button class="btn-home" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 100 100"><path d="M14 48L50 16l36 32" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 44v38h48V44" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="activity-title">Coloriage</span>
+        </div>
+        <div class="color-stage" id="color-stage"></div>
+        <div class="palette" id="palette"></div>
+        <div class="color-tools">
+          <button class="tool-btn" id="btn-other-drawing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>
+            Autre dessin
+          </button>
+          <button class="tool-btn" id="btn-erase-all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l8.5-8.5a2.1 2.1 0 0 1 3 0l3 3a2.1 2.1 0 0 1 0 3L12 20H7l-2-2a2.1 2.1 0 0 1 0-3z"/><path d="M5 21h14"/></svg>
+            Tout effacer
+          </button>
+        </div>
+      </div>
+
+      <div class="activity-view" id="view-memory">
+        <div class="activity-bar">
+          <button class="btn-home" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 100 100"><path d="M14 48L50 16l36 32" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 44v38h48V44" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="activity-title">Memory</span>
+          <div class="stars-row" id="memory-stars"></div>
+        </div>
+        <div class="memory-grid" id="memory-grid"></div>
+        <button class="again-btn" id="memory-again">Encore !</button>
+      </div>
+
+      <div class="activity-view" id="view-sort">
+        <div class="activity-bar">
+          <button class="btn-home" data-home aria-label="Retour aux jeux"><svg viewBox="0 0 100 100"><path d="M14 48L50 16l36 32" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 44v38h48V44" fill="none" stroke="#161e2e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="activity-title">Le panier</span>
+          <div class="stars-row" id="sort-stars"></div>
+        </div>
+        <div class="sort-item-zone">
+          <div class="sort-item" id="sort-item"></div>
+        </div>
+        <button class="again-btn" id="sort-again">Encore !</button>
+        <div class="sort-baskets" id="sort-baskets">
+          <button class="basket-btn basket-fruits" data-basket="fruit" aria-label="Panier des fruits">
+            <svg class="basket" viewBox="0 0 100 76"><path d="M28 26L42 6M72 26L58 6" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M12 28h76l-7 38a8 8 0 0 1-8 7H27a8 8 0 0 1-8-7z" fill="#f4a259"/><path d="M12 28h76l-2 12H14z" fill="#e07b39"/><path d="M36 46v18M50 46v18M64 46v18" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"/></svg>
+            <span class="b-label"><span id="fruit-icon"></span>Fruits</span>
+          </button>
+          <button class="basket-btn basket-veg" data-basket="legume" aria-label="Panier des légumes">
+            <svg class="basket" viewBox="0 0 100 76"><path d="M28 26L42 6M72 26L58 6" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M12 28h76l-7 38a8 8 0 0 1-8 7H27a8 8 0 0 1-8-7z" fill="#f4a259"/><path d="M12 28h76l-2 12H14z" fill="#e07b39"/><path d="M36 46v18M50 46v18M64 46v18" stroke="#c96a2e" stroke-width="5" stroke-linecap="round"/></svg>
+            <span class="b-label"><span id="veg-icon"></span>Légumes</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="dim"></div>
+  </section>
+
+  <!-- ============ ÉCRAN DE FIN ============ -->
+  <section id="screen-end" class="screen" aria-label="Fin du temps">
+    <div class="end-stars" id="end-stars"></div>
+    <svg class="end-moon" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M68 8a42 42 0 1 0 24 62A34 34 0 0 1 68 8z" fill="#ffe9a8"/>
+      <circle cx="40" cy="42" r="3.4" fill="#8a6d1f"/><path d="M30 56q8 6 16 1" fill="none" stroke="#8a6d1f" stroke-width="3.6" stroke-linecap="round"/>
+    </svg>
+    <div class="end-char">
+      <div class="zzz" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>
+      <div class="char-anim"><img id="img-end" src="assets/milo-dort.webp" alt=""></div>
+    </div>
+    <p class="end-msg" id="end-msg">C'est fini, je vais dormir.<br>À bientôt !</p>
+    <p class="end-sub" id="end-sub">Bonne nuit, Gab…</p>
+  </section>
+
+  <button id="lock-btn" aria-label="Espace parent : appuyez longuement" style="display:none">
+    <span id="lock-ring"></span>
+    <span class="lock-core">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#161e2e" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </span>
+  </button>
+
+  <div class="overlay" id="pin-overlay" role="dialog" aria-modal="true" aria-label="Code parent">
+    <div class="sheet">
+      <h2>Espace parent</h2>
+      <p id="pin-intro">Entrez votre code à 4 chiffres.</p>
+      <p class="pin-error" id="pin-error" role="alert" aria-live="polite"></p>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="keypad" id="keypad"></div>
+      <button class="cancel-link" id="pin-cancel">Annuler</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="parent-overlay" role="dialog" aria-modal="true" aria-label="Menu parent">
+    <div class="sheet">
+      <h2 id="parent-menu-title">Session en cours</h2>
+      <p id="parent-menu-sub"></p>
+      <div class="parent-actions">
+        <button class="pa-btn pa-extend" id="pa-extend">Prolonger de 5 minutes</button>
+        <button class="pa-btn pa-resume" id="pa-resume">Reprendre le jeu</button>
+        <button class="pa-btn pa-stop" id="pa-stop">Terminer et revenir aux réglages</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="overlay" id="settings-overlay" role="dialog" aria-modal="true" aria-label="Réglages parent">
+    <div class="sheet">
+      <h2>Réglages parent</h2>
+      <p>Changez le personnage ou le code parent. Tout est enregistré sur votre compte.</p>
+      <div class="settings-choice" role="radiogroup" aria-label="Changer garçon ou fille">
+        <button class="settings-char selected" data-settings-char="boy" type="button" role="radio" aria-checked="true">
+          <img src="assets/milo.webp" alt=""><span>Garçon · Gab</span>
+        </button>
+        <button class="settings-char" data-settings-char="girl" type="button" role="radio" aria-checked="false">
+          <img src="assets/mila.webp" alt=""><span>Fille · Lili</span>
+        </button>
+      </div>
+      <label class="field">
+        <span>Nouveau code parent (laissez vide pour garder l’actuel)</span>
+        <input class="code-input" id="settings-code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" aria-label="Nouveau code parent">
+      </label>
+      <label class="field">
+        <span>Confirmez le nouveau code</span>
+        <input class="code-input" id="settings-code-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" aria-label="Confirmation du nouveau code parent">
+      </label>
+      <div class="form-message" id="settings-message" role="alert" aria-live="polite"></div>
+      <button class="primary-btn" id="settings-save" type="button">Enregistrer les réglages</button>
+      <button class="logout-btn" id="btn-logout" type="button">Se déconnecter</button>
+      <button class="cancel-link" id="settings-close" type="button">Fermer</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="print-overlay" role="dialog" aria-modal="true" aria-label="Coloriage en grand">
+    <div class="sheet">
+      <h2 id="print-big-title">Coloriage</h2>
+      <p>Téléchargez l'image, puis imprimez-la depuis votre téléphone ou votre ordinateur, en format A4.</p>
+      <div class="print-big" id="print-big"></div>
+      <button class="dl-btn" id="print-big-dl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10L12 15.5 17.5 10"/><path d="M4 19h16"/></svg>
+        Télécharger ce coloriage
+      </button>
+      <button class="choose-btn" id="print-big-choose" style="width:100%; margin-top:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Ajouter à ma sélection
+      </button>
+      <button class="cancel-link" id="print-big-close">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Livret imprimé quand le parent imprime la page depuis son navigateur -->
+<div id="print-sheet" aria-hidden="true"></div>
+
+<script src="assets/supabase-2.121.0.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+var FOODS = {
+  pomme:'<svg viewBox="0 0 100 100"><path d="M50 34c-4-8-18-9-24 1-8 13 2 40 14 50 5 4 9 2 10 0 1 2 5 4 10 0 12-10 22-37 14-50-6-10-20-9-24-1z" fill="#ff595e"/><path d="M50 34q0-12 8-18" fill="none" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/><path d="M58 16q14-8 22 2-8 12-22 6z" fill="#57b368"/><ellipse cx="36" cy="52" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(-18 36 52)"/></svg>',
+  banane:'<svg viewBox="0 0 100 100"><path d="M18 22q4 44 52 58 10 3 14-3-40-6-56-50-2-7-10-5z" fill="#ffd93c"/><path d="M24 30q10 34 44 44" fill="none" stroke="#e8b93c" stroke-width="5" stroke-linecap="round"/><path d="M18 22q-3-8 4-12 6 4 4 12z" fill="#7a4a21"/></svg>',
+  orange:'<svg viewBox="0 0 100 100"><circle cx="50" cy="58" r="34" fill="#ff9f1c"/><path d="M50 26q0-10 7-15" fill="none" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/><path d="M57 12q15-7 22 3-9 11-22 5z" fill="#57b368"/><circle cx="38" cy="50" r="3" fill="#e8850c"/><circle cx="60" cy="66" r="3" fill="#e8850c"/><circle cx="52" cy="44" r="3" fill="#e8850c"/><ellipse cx="36" cy="46" rx="6" ry="10" fill="#fff" opacity=".4" transform="rotate(-20 36 46)"/></svg>',
+  fraise:'<svg viewBox="0 0 100 100"><path d="M50 90C34 76 22 60 24 44c1-10 12-14 26-14s25 4 26 14c2 16-10 32-26 46z" fill="#ff4d6d"/><path d="M28 36q10-14 22-6 12-8 22 6-12 4-22 2-10 2-22-2z" fill="#57b368"/><path d="M50 30q0-10 6-15" fill="none" stroke="#3e8e4f" stroke-width="5" stroke-linecap="round"/><g fill="#ffe3ec"><ellipse cx="38" cy="52" rx="2.6" ry="4"/><ellipse cx="54" cy="50" rx="2.6" ry="4"/><ellipse cx="66" cy="58" rx="2.6" ry="4"/><ellipse cx="46" cy="66" rx="2.6" ry="4"/><ellipse cx="58" cy="72" rx="2.6" ry="4"/></g></svg>',
+  poire:'<svg viewBox="0 0 100 100"><path d="M50 30c8 0 11 8 14 16 8 6 12 14 12 24 0 14-11 22-26 22S24 84 24 70c0-10 4-18 12-24 3-8 6-16 14-16z" fill="#a7c957"/><path d="M50 30q0-12 7-17" fill="none" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/><path d="M57 14q14-8 22 2-8 12-22 6z" fill="#57b368"/><ellipse cx="38" cy="64" rx="5" ry="9" fill="#fff" opacity=".4" transform="rotate(-16 38 64)"/></svg>',
+  carotte:'<svg viewBox="0 0 100 100"><path d="M38 34q-6-18 2-26 6 8 8 18 2-12 10-18 4 10-2 22 8-8 16-8-2 12-14 18z" fill="#57b368"/><path d="M34 40q16-8 32 0L54 90q-4 6-8 0z" fill="#ff8c42"/><path d="M42 56h12M46 70h10" stroke="#e06f1f" stroke-width="5" stroke-linecap="round"/></svg>',
+  brocoli:'<svg viewBox="0 0 100 100"><path d="M42 58h16l4 32H38z" fill="#8fce6e"/><circle cx="32" cy="44" r="17" fill="#3e9b4f"/><circle cx="68" cy="44" r="17" fill="#3e9b4f"/><circle cx="50" cy="30" r="20" fill="#46b35c"/><circle cx="42" cy="26" r="4" fill="#2f7d3e"/><circle cx="60" cy="38" r="4" fill="#2f7d3e"/><circle cx="30" cy="46" r="3.4" fill="#2f7d3e"/></svg>',
+  concombre:'<svg viewBox="0 0 100 100"><rect x="22" y="14" width="34" height="74" rx="17" fill="#3e9b4f" transform="rotate(24 39 51)"/><path d="M34 22q-4 30 2 58M48 20q-4 32 2 60" stroke="#8fce6e" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(24 39 51)"/><path d="M62 12q8-6 14 0-4 8-13 6z" fill="#57b368"/></svg>',
+  champignon:'<svg viewBox="0 0 100 100"><path d="M14 52a36 30 0 0 1 72 0z" fill="#e4572e"/><path d="M36 52h28l4 34a6 6 0 0 1-6 7H38a6 6 0 0 1-6-7z" fill="#fff1e0"/><circle cx="36" cy="36" r="7" fill="#fff" opacity=".85"/><circle cx="62" cy="28" r="5.5" fill="#fff" opacity=".85"/><circle cx="70" cy="44" r="4.5" fill="#fff" opacity=".85"/></svg>',
+  fromage:'<svg viewBox="0 0 100 100"><path d="M10 66L88 30q6-3 6 5v30q0 8-8 8H18q-8 0-8-7z" fill="#ffd93c"/><circle cx="40" cy="58" r="8" fill="#f2b705"/><circle cx="68" cy="52" r="6" fill="#f2b705"/><circle cx="82" cy="64" r="4.6" fill="#f2b705"/><circle cx="24" cy="64" r="4.6" fill="#f2b705"/></svg>',
+  lait:'<svg viewBox="0 0 100 100"><path d="M38 22h24v10l8 12v42a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8V44l8-12z" fill="#eaf6ff" stroke="#bcd9ef" stroke-width="3"/><rect x="38" y="10" width="24" height="13" rx="4" fill="#4dabf7"/><path d="M30 58h40v28a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8z" fill="#fff"/><circle cx="50" cy="74" r="10" fill="#ffd9e8"/><path d="M44 74q6-8 12 0-6 7-12 0z" fill="#ff9ecb"/></svg>',
+  pain:'<svg viewBox="0 0 100 100"><path d="M14 62q-4-24 20-30l34-8q20-4 24 12 3 16-14 22l-40 12q-20 4-24-8z" fill="#e8a558"/><path d="M34 44l8 10M52 38l8 10M70 34l8 10" stroke="#c47f35" stroke-width="6" stroke-linecap="round"/></svg>'
+};
+var STAR = '<svg viewBox="0 0 100 100"><path d="M50 6l13 28 30 4-22 21 6 30-27-15-27 15 6-30L7 38l30-4z" fill="#ffc93c" stroke="#e8a90c" stroke-width="4" stroke-linejoin="round"/></svg>';
+
+var state = {
+  character:'milo', minutes:10, test:false,
+  user:null, profile:null, setupCharacter:'boy', settingsCharacter:'boy',
+  codeEnabled:true, sound:false,
+  running:false, ended:false, totalMs:0, endAt:0, timerId:null,
+  windWarned:false, wakeLock:null
+};
+var NAMES = { milo:'Gab', mila:'Lili' };
+/* Préchargement des 4 versions de chaque personnage : fondus sans à-coup. */
+['milo','mila'].forEach(function(c){
+  ['','-bravo','-dodo','-dort'].forEach(function(suffix){
+    var im=new Image(); im.src='assets/'+c+suffix+'.webp';
+  });
+});
+var PRAISES = ['Bravo !','Super !','Magnifique !','Tu es très fort !','Joli travail !','Waouh !'];
+
+var audioCtx = null;
+function pop(freq){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=freq||660;
+    g.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.12,audioCtx.currentTime+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.35);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+0.4);
+  }catch(e){}
+}
+var bravoTimeout=null;
+function wave(ms){
+  var img=$('#img-bravo');
+  img.style.opacity='1';
+  if(bravoTimeout) clearTimeout(bravoTimeout);
+  bravoTimeout=setTimeout(function(){ img.style.opacity='0'; }, ms||1500);
+}
+function praise(){
+  $('#bubble').textContent = PRAISES[Math.floor(Math.random()*PRAISES.length)];
+  var anim=$('#char-anim');
+  anim.classList.remove('jump'); void anim.offsetWidth; anim.classList.add('jump');
+  /* Main levée pour le bravo, sauf quand le sommeil arrive déjà. */
+  var remaining = state.running ? state.endAt-Date.now() : Infinity;
+  if(remaining > Math.min(60000, state.totalMs/3)) wave(1500);
+  pop(760); setTimeout(function(){ pop(980); },140);
+}
+function say(text){ $('#bubble').textContent = text; }
+
+
+/* ---------- Compte parent Supabase ---------- */
+var SUPABASE_URL='https://ihiqcekaodegcepxqcxf.supabase.co';
+var SUPABASE_PUBLISHABLE_KEY='sb_publishable_uQ4_Zo72BGJy-kXI_iVWhA_3v7BuOsu';
+/* Diagnostic du 22/12/2026 : l'URL, la clé publishable et le CORS Supabase
+   répondent correctement hors espace. Dans le cadre d'audit de l'espace, le
+   POST /auth/v1/signup est refusé par la politique de sortie avant tout octet
+   réseau. Aucun faux compte local ne doit masquer ce blocage : il faut soit
+   autoriser cet hôte en sortie, soit passer par un relais serveur. */
+function supabaseFetch(input,init){
+  var options=init||{};
+  /* Appel public sans cookies : évite qu'un cadre intégré ou un bloqueur
+     transforme la requête Supabase en requête avec identifiants. */
+  options.credentials='omit';
+  options.mode='cors';
+  options.cache='no-store';
+  return fetch(input,options);
+}
+var supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+  auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'casse-pas-les-courses-auth' },
+  global:{ fetch:supabaseFetch }
+}) : null;
+var authMode='signup';
+var authBusy=false;
+var profileLoadFor=null;
+var profileLoadSeq=0;
+
+function setMessage(id,text,type){
+  var el=$(id);
+  el.textContent=text||'';
+  el.className='form-message'+(text?' show '+(type||'error'):'');
+}
+function showAccountPanel(name){
+  var parentScreen=$('#screen-parent');
+  $('#welcome-panel').hidden = name!=='welcome';
+  parentScreen.classList.toggle('welcome-mode', name==='welcome');
+  /* Connexion, inscription et chargement : fond pastel de Franck, sans
+     l'ancienne bannière bleue ni la bulle explicative. */
+  parentScreen.classList.toggle('auth-mode', name==='auth' || name==='loading');
+  $('#auth-loading').hidden = name!=='loading';
+  $('#auth-panel').hidden = name!=='auth';
+  $('#setup-panel').hidden = name!=='setup';
+  $('#ready-panel').hidden = name!=='ready';
+  var showPrint = name==='ready';
+  $('#btn-jump-print').hidden=!showPrint;
+  $('#print-section').hidden=!showPrint;
+  if(name==='setup') $('#parent-sub').textContent='Encore une petite étape : le personnage et votre code parent seront enregistrés sur votre compte.';
+  if(name==='ready') $('#parent-sub').textContent='Choisissez le temps, puis touchez Commencer. À la fin, le personnage va dormir en douceur.';
+  if(name==='welcome' || name==='auth' || name==='loading' || name==='setup'){
+    parentScreen.scrollTop=0;
+    window.scrollTo(0,0);
+    requestAnimationFrame(function(){ parentScreen.scrollTop=0; window.scrollTo(0,0); });
+  }
+}
+function showLoading(text,canRetry){
+  showAccountPanel('loading');
+  $('#auth-loading-text').textContent=text||'Chargement de votre compte…';
+  $('#auth-retry').hidden=!canRetry;
+  $('.spinner').style.display=canRetry?'none':'block';
+}
+function friendlyAuthError(error){
+  var msg=String((error&&error.message)||'').toLowerCase();
+  if(msg.indexOf('invalid login credentials')>-1) return 'E-mail ou mot de passe incorrect.';
+  if(msg.indexOf('already registered')>-1 || msg.indexOf('already exists')>-1) return 'Un compte existe déjà avec cet e-mail. Revenez en arrière puis touchez Se connecter.';
+  if(msg.indexOf('password')>-1) return 'Le mot de passe doit contenir au moins 6 caractères.';
+  if(msg.indexOf('invalid email')>-1 || msg.indexOf('email address')>-1) return 'Cette adresse e-mail semble incorrecte.';
+  if(msg.indexOf('rate limit')>-1 || msg.indexOf('too many')>-1) return 'Trop de tentatives. Attendez un peu puis réessayez.';
+  if(msg.indexOf('fetch')>-1 || msg.indexOf('network')>-1 || msg.indexOf('load failed')>-1){
+    if(navigator.onLine===false) return 'Pas de connexion internet. Reconnectez-vous puis réessayez.';
+    return 'Connexion au service de compte impossible. Vérifiez votre connexion puis réessayez.';
+  }
+  return 'Une erreur est survenue. Réessayez dans un instant.';
+}
+function characterFromProfile(profile){
+  return profile && profile.child_character==='girl' ? 'mila' : 'milo';
+}
+function applyProfile(profile,preserveCodeToggle){
+  state.profile=profile;
+  state.character=characterFromProfile(profile);
+  state.settingsCharacter=profile.child_character;
+  if(!preserveCodeToggle){
+    state.codeEnabled=true;
+    $('#code-switch').classList.add('on');
+    $('#code-switch').setAttribute('aria-checked','true');
+  }
+  $('#registered-img').src='assets/'+state.character+'.webp';
+  $('#registered-img').alt=NAMES[state.character];
+  $('#registered-name').textContent=NAMES[state.character];
+  $('#registered-sub').textContent=(profile.child_character==='girl'?'Fille':'Garçon')+' · personnage enregistré pour votre enfant.';
+  $('#account-email').textContent=state.user ? state.user.email : '';
+  showScreen('screen-parent');
+  showAccountPanel('ready');
+  if(!preserveCodeToggle) $('#screen-parent').scrollTop=0;
+}
+function resetAccountUI(){
+  state.user=null;
+  state.profile=null;
+  profileLoadFor=null;
+  $('#auth-password').value='';
+  $('#setup-code').value='';
+  $('#setup-code-confirm').value='';
+  $('#settings-code').value='';
+  $('#settings-code-confirm').value='';
+  $('#settings-overlay').classList.remove('open');
+  closePin();
+  closeParentMenu();
+  stopTimer();
+  state.ended=false;
+  releaseWakeLock();
+  showScreen('screen-parent');
+  showAccountPanel('welcome');
+  $('#screen-parent').scrollTop=0;
+}
+function loadProfile(user){
+  var seq=++profileLoadSeq;
+  profileLoadFor=user.id;
+  showLoading('Chargement de votre compte…',false);
+  return supabaseClient.from('parent_profiles')
+    .select('id,child_character,parent_code_hash,created_at,updated_at')
+    .eq('id',user.id)
+    .maybeSingle()
+    .then(function(result){
+      if(seq!==profileLoadSeq || !state.user || state.user.id!==user.id) return;
+      profileLoadFor=null;
+      if(result.error){
+        showLoading('Impossible de charger votre compte. Réessayez dans un instant.',true);
+        return;
+      }
+      if(result.data){
+        applyProfile(result.data,false);
+      }else{
+        state.profile=null;
+        showScreen('screen-parent');
+        showAccountPanel('setup');
+        $('#screen-parent').scrollTop=0;
+      }
+    })
+    .catch(function(){
+      if(seq!==profileLoadSeq) return;
+      profileLoadFor=null;
+      showLoading('Impossible de charger votre compte. Réessayez dans un instant.',true);
+    });
+}
+function handleSession(session){
+  var user=session && session.user ? session.user : null;
+  if(!user){
+    if(state.user) resetAccountUI();
+    /* Si Franck a déjà ouvert le formulaire pendant la vérification du
+       compte, on ne le renvoie pas à l'accueil sous ses doigts. */
+    else if($('#auth-panel').hidden){ showScreen('screen-parent'); showAccountPanel('welcome'); $('#screen-parent').scrollTop=0; }
+    return;
+  }
+  if(state.user && state.user.id===user.id && (state.profile || profileLoadFor===user.id)){
+    state.user=user;
+    $('#account-email').textContent=user.email||'';
+    return;
+  }
+  state.user=user;
+  state.profile=null;
+  loadProfile(user);
+}
+function initAuth(firstBoot){
+  if(!supabaseClient){
+    showLoading('Le service de compte ne s’est pas chargé. Réessayez dans un instant.',true);
+    return;
+  }
+  /* Au premier affichage, la maquette de Franck reste à l'écran pendant la
+     vérification du compte : pas d'écran de chargement avant elle. */
+  if(!firstBoot) showLoading('Chargement de votre compte…',false);
+  supabaseClient.auth.getSession().then(function(result){
+    if(result.error){
+      if($('#auth-panel').hidden) showLoading('Impossible de vérifier votre compte. Réessayez.',true);
+      return;
+    }
+    handleSession(result.data.session);
+  }).catch(function(){
+    if($('#auth-panel').hidden) showLoading('Impossible de vérifier votre compte. Réessayez dans un instant.',true);
+  });
+  supabaseClient.auth.onAuthStateChange(function(event,session){
+    setTimeout(function(){ handleSession(session); },0);
+  });
+}
+function setAuthMode(mode){
+  authMode=mode;
+  var signup=mode==='signup';
+  $('#auth-title').textContent=signup?'Inscription':'Bon retour';
+  $('#auth-submit').textContent=signup?'Créer mon compte':'Se connecter';
+  $('#auth-password').setAttribute('autocomplete',signup?'new-password':'current-password');
+  setMessage('#auth-message','');
+}
+$('#welcome-login').addEventListener('click',function(){ setAuthMode('login'); showAccountPanel('auth'); });
+$('#welcome-signup').addEventListener('click',function(){ setAuthMode('signup'); showAccountPanel('auth'); });
+$('#auth-back').addEventListener('click',function(){ if(document.activeElement) document.activeElement.blur(); setMessage('#auth-message',''); showAccountPanel('welcome'); });
+$('#auth-panel').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(authBusy) return;
+  if(!supabaseClient){ setMessage('#auth-message','Le service de compte ne s’est pas chargé. Réessayez dans un instant.'); return; }
+  var email=$('#auth-email').value.trim();
+  var password=$('#auth-password').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setMessage('#auth-message','Entrez une adresse e-mail valide.'); return; }
+  if(password.length<6){ setMessage('#auth-message','Le mot de passe doit contenir au moins 6 caractères.'); return; }
+  authBusy=true;
+  $('#auth-submit').disabled=true;
+  $('#auth-submit').textContent=authMode==='signup'?'Création du compte…':'Connexion…';
+  setMessage('#auth-message','');
+  var request = authMode==='signup'
+    ? supabaseClient.auth.signUp({email:email,password:password})
+    : supabaseClient.auth.signInWithPassword({email:email,password:password});
+  request.then(function(result){
+    authBusy=false;
+    $('#auth-submit').disabled=false;
+    setAuthMode(authMode);
+    if(result.error){ setMessage('#auth-message',friendlyAuthError(result.error)); return; }
+    $('#auth-password').value='';
+    if(result.data && result.data.session){
+      handleSession(result.data.session);
+    }else if(authMode==='signup'){
+      setAuthMode('login');
+      $('#auth-email').value=email;
+      setMessage('#auth-message','Compte créé. Connectez-vous pour continuer.','success');
+    }else{
+      setMessage('#auth-message','Connexion impossible. Réessayez.');
+    }
+  }).catch(function(error){
+    authBusy=false;
+    $('#auth-submit').disabled=false;
+    setAuthMode(authMode);
+    setMessage('#auth-message',friendlyAuthError(error));
+  });
+});
+function onlyDigits(input){
+  input.addEventListener('input',function(){
+    this.value=this.value.replace(/\D/g,'').slice(0,4);
+  });
+}
+['#setup-code','#setup-code-confirm','#settings-code','#settings-code-confirm'].forEach(function(id){ onlyDigits($(id)); });
+$$('.setup-char').forEach(function(card){
+  card.addEventListener('click',function(){
+    state.setupCharacter=card.dataset.setupChar;
+    $$('.setup-char').forEach(function(c){
+      c.classList.toggle('selected',c===card);
+      c.setAttribute('aria-checked',c===card?'true':'false');
+    });
+  });
+});
+function hashParentCode(code){
+  if(!state.user) return Promise.reject(new Error('no-user'));
+  if(!window.crypto || !crypto.subtle) return Promise.reject(new Error('crypto-unavailable'));
+  var bytes=new TextEncoder().encode(state.user.id+':'+code);
+  return crypto.subtle.digest('SHA-256',bytes).then(function(buffer){
+    return Array.prototype.map.call(new Uint8Array(buffer),function(b){
+      return ('0'+b.toString(16)).slice(-2);
+    }).join('');
+  });
+}
+function verifyParentCode(code){
+  if(!state.user || !state.profile || !state.profile.parent_code_hash) return Promise.resolve(false);
+  return hashParentCode(code).then(function(hash){
+    return hash===state.profile.parent_code_hash;
+  });
+}
+$('#setup-panel').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(authBusy || !state.user) return;
+  var code=$('#setup-code').value;
+  var confirm=$('#setup-code-confirm').value;
+  if(code.length!==4){ setMessage('#setup-message','Choisissez un code parent à 4 chiffres.'); return; }
+  if(code!==confirm){ setMessage('#setup-message','Les deux codes ne sont pas identiques.'); return; }
+  authBusy=true;
+  $('#setup-submit').disabled=true;
+  $('#setup-submit').textContent='Enregistrement…';
+  setMessage('#setup-message','');
+  hashParentCode(code).then(function(hash){
+    return supabaseClient.from('parent_profiles').insert({
+      id:state.user.id,
+      child_character:state.setupCharacter,
+      parent_code_hash:hash
+    }).select('id,child_character,parent_code_hash,created_at,updated_at').single();
+  }).then(function(result){
+    authBusy=false;
+    $('#setup-submit').disabled=false;
+    $('#setup-submit').textContent='Enregistrer';
+    if(result.error){
+      if(String(result.error.code)==='23505'){ loadProfile(state.user); return; }
+      setMessage('#setup-message','Enregistrement impossible. Réessayez dans un instant.');
+      return;
+    }
+    $('#setup-code').value='';
+    $('#setup-code-confirm').value='';
+    applyProfile(result.data,false);
+  }).catch(function(){
+    authBusy=false;
+    $('#setup-submit').disabled=false;
+    $('#setup-submit').textContent='Enregistrer';
+    setMessage('#setup-message','Enregistrement impossible. Réessayez dans un instant.');
+  });
+});
+$('#code-switch').addEventListener('click',function(){
+  state.codeEnabled=!state.codeEnabled;
+  this.classList.toggle('on',state.codeEnabled);
+  this.setAttribute('aria-checked',state.codeEnabled?'true':'false');
+});
+function syncSettingsChoice(){
+  $$('.settings-char').forEach(function(c){
+    var selected=c.dataset.settingsChar===state.settingsCharacter;
+    c.classList.toggle('selected',selected);
+    c.setAttribute('aria-checked',selected?'true':'false');
+  });
+}
+$$('.settings-char').forEach(function(card){
+  card.addEventListener('click',function(){
+    state.settingsCharacter=card.dataset.settingsChar;
+    syncSettingsChoice();
+  });
+});
+function openSettings(){
+  if(!state.user || !state.profile) return;
+  state.settingsCharacter=state.profile.child_character;
+  syncSettingsChoice();
+  $('#settings-code').value='';
+  $('#settings-code-confirm').value='';
+  setMessage('#settings-message','');
+  $('#settings-overlay').classList.add('open');
+}
+$('#btn-settings').addEventListener('click',function(){ openPin('settings'); });
+$('#settings-close').addEventListener('click',function(){
+  $('#settings-overlay').classList.remove('open');
+});
+$('#settings-save').addEventListener('click',function(){
+  if(authBusy || !state.user || !state.profile) return;
+  var code=$('#settings-code').value;
+  var confirm=$('#settings-code-confirm').value;
+  if(code && code.length!==4){ setMessage('#settings-message','Le nouveau code doit contenir 4 chiffres.'); return; }
+  if(code!==confirm){ setMessage('#settings-message','Les deux codes ne sont pas identiques.'); return; }
+  authBusy=true;
+  $('#settings-save').disabled=true;
+  $('#settings-save').textContent='Enregistrement…';
+  setMessage('#settings-message','');
+  var prepare=code ? hashParentCode(code) : Promise.resolve(null);
+  prepare.then(function(hash){
+    var update={
+      child_character:state.settingsCharacter,
+      updated_at:new Date().toISOString()
+    };
+    if(hash) update.parent_code_hash=hash;
+    return supabaseClient.from('parent_profiles').update(update).eq('id',state.user.id)
+      .select('id,child_character,parent_code_hash,created_at,updated_at').single();
+  }).then(function(result){
+    authBusy=false;
+    $('#settings-save').disabled=false;
+    $('#settings-save').textContent='Enregistrer les réglages';
+    if(result.error){
+      setMessage('#settings-message','Enregistrement impossible. Réessayez dans un instant.');
+      return;
+    }
+    $('#settings-code').value='';
+    $('#settings-code-confirm').value='';
+    applyProfile(result.data,true);
+    setMessage('#settings-message','Réglages enregistrés.','success');
+  }).catch(function(){
+    authBusy=false;
+    $('#settings-save').disabled=false;
+    $('#settings-save').textContent='Enregistrer les réglages';
+    setMessage('#settings-message','Enregistrement impossible. Réessayez dans un instant.');
+  });
+});
+$('#btn-logout').addEventListener('click',function(){
+  if(authBusy || !supabaseClient) return;
+  authBusy=true;
+  $('#btn-logout').disabled=true;
+  $('#btn-logout').textContent='Déconnexion…';
+  supabaseClient.auth.signOut().then(function(result){
+    authBusy=false;
+    $('#btn-logout').disabled=false;
+    $('#btn-logout').textContent='Se déconnecter';
+    if(result.error){
+      setMessage('#settings-message','Déconnexion impossible. Réessayez dans un instant.');
+      return;
+    }
+    setAuthMode('login');
+    resetAccountUI();
+  }).catch(function(){
+    authBusy=false;
+    $('#btn-logout').disabled=false;
+    $('#btn-logout').textContent='Se déconnecter';
+    setMessage('#settings-message','Déconnexion impossible. Réessayez dans un instant.');
+  });
+});
+$('#auth-retry').addEventListener('click',function(){
+  if(state.user) loadProfile(state.user);
+  else initAuth();
+});
+
+/* ---------- Écran parent : choix ---------- */
+var timeRow=$('#time-row');
+[5,10,15,20].forEach(function(m){
+  var b=document.createElement('button');
+  b.className='time-chip'+(m===state.minutes?' selected':'');
+  b.setAttribute('role','radio'); b.setAttribute('aria-checked', m===state.minutes?'true':'false');
+  b.dataset.minutes=m;
+  b.innerHTML='<div class="t-num">'+m+'</div><div class="t-unit">minutes</div>';
+  b.addEventListener('click',function(){
+    state.minutes=m; state.test=false;
+    $$('#time-row .time-chip').forEach(function(c){
+      c.classList.toggle('selected',c===b);
+      c.setAttribute('aria-checked',c===b?'true':'false');
+    });
+    $('#test-chip').classList.remove('selected');
+    $('#test-chip').setAttribute('aria-pressed','false');
+  });
+  timeRow.appendChild(b);
+});
+$('#test-chip').addEventListener('click',function(){
+  state.test=true;
+  $$('#time-row .time-chip').forEach(function(c){ c.classList.remove('selected'); c.setAttribute('aria-checked','false'); });
+  this.classList.add('selected'); this.setAttribute('aria-pressed','true');
+});
+$('#sound-switch').addEventListener('click',function(){
+  state.sound=!state.sound;
+  this.classList.toggle('on',state.sound);
+  this.setAttribute('aria-checked',state.sound?'true':'false');
+  if(state.sound) pop(880);
+});
+/* ---------- Étoiles ---------- */
+(function(){
+  var wrap=$('#sky-stars');
+  for(var i=0;i<14;i++){
+    var s=document.createElement('span');
+    s.className='sky-star'; s.innerHTML=STAR;
+    var size=10+Math.random()*12;
+    s.style.width=size+'px'; s.style.height=size+'px';
+    s.style.left=(4+Math.random()*90)+'%';
+    s.style.top=(Math.random()*52)+'%';
+    wrap.appendChild(s);
+  }
+  var end=$('#end-stars');
+  for(var j=0;j<42;j++){
+    var e=document.createElement('span');
+    e.className='end-star'; e.innerHTML=STAR;
+    var sz=8+Math.random()*16;
+    e.style.width=sz+'px'; e.style.height=sz+'px';
+    e.style.left=(Math.random()*96)+'%';
+    e.style.top=(Math.random()*92)+'%';
+    e.style.animationDelay=(Math.random()*2.6)+'s';
+    end.appendChild(e);
+  }
+})();
+
+/* ---------- Navigation ---------- */
+function showScreen(id){
+  $$('.screen').forEach(function(s){ s.classList.toggle('active', s.id===id); });
+  $('#lock-btn').style.display = (id==='screen-parent') ? 'none' : 'flex';
+}
+function showMenu(){
+  $('#menu-cards').style.display='flex';
+  $$('.activity-view').forEach(function(v){ v.classList.remove('active'); });
+  $('#char-wrap').classList.add('big');
+}
+function openActivity(name){
+  $('#menu-cards').style.display='none';
+  $$('.activity-view').forEach(function(v){ v.classList.toggle('active', v.id==='view-'+name); });
+  $('#char-wrap').classList.remove('big');
+  if(name==='color') say('Choisis une couleur et touche le dessin !');
+  if(name==='memory') say('Retrouve les deux mêmes images !');
+  if(name==='sort') say('Les fruits ici, les légumes là !');
+}
+$$('.activity-card').forEach(function(c){
+  c.addEventListener('click',function(){ openActivity(c.dataset.activity); pop(620); });
+});
+$$('[data-home]').forEach(function(b){
+  b.addEventListener('click',function(){
+    showMenu();
+    say('À quoi on joue maintenant ?');
+    pop(520);
+  });
+});
+
+/* ---------- Coloriage ---------- */
+var PALETTE=['#ff595e','#ff9f1c','#ffd93c','#57b368','#4dabf7','#8b7cf0','#ff9ecb','#a9744f'];
+var currentColor=PALETTE[0];
+var paletteEl=$('#palette');
+PALETTE.concat(['#ffffff']).forEach(function(col,i){
+  var b=document.createElement('button');
+  b.className='swatch'+(i===0?' selected':'');
+  b.style.background=col;
+  b.setAttribute('aria-label', col==='#ffffff'?'Gomme blanche':'Couleur');
+  if(col==='#ffffff') b.style.borderColor='#d7e4ef';
+  b.addEventListener('click',function(){
+    currentColor=col;
+    $$('.swatch').forEach(function(s){ s.classList.toggle('selected',s===b); });
+    pop(700);
+  });
+  paletteEl.appendChild(b);
+});
+var OUTLINE='stroke="#161e2e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+var DRAWINGS=[
+  '<svg viewBox="0 0 320 300" role="img" aria-label="Panier de courses à colorier">'
+  +'<circle class="zone" cx="46" cy="46" r="30" fill="#fff" '+OUTLINE+'/>'
+  +'<g stroke="#161e2e" stroke-width="5" stroke-linecap="round"><path d="M46 4v8M46 80v8M4 46h8M80 46h8M16 16l6 6M70 70l6 6M76 16l-6 6M22 70l-6 6"/></g>'
+  +'<path class="zone" d="M212 58a26 22 0 0 1 50-6 20 18 0 0 1 16 18 18 16 0 0 1-16 16h-48a20 18 0 0 1-14-14 22 20 0 0 1 12-14z" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M96 150q-6-44 34-52 8 30-6 52z" fill="#fff" '+OUTLINE+'/>'
+  +'<circle class="zone" cx="150" cy="128" r="34" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M166 76q22-12 34 2-12 18-34 10z" fill="#fff" '+OUTLINE+'/>'
+  +'<circle class="zone" cx="216" cy="136" r="30" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M52 168h216l-18 104a14 14 0 0 1-14 12H84a14 14 0 0 1-14-12z" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M52 168h216l-5 34H57z" fill="#fff" '+OUTLINE+'/>'
+  +'<path d="M108 218v48M160 218v48M212 218v48" stroke="#161e2e" stroke-width="5" stroke-linecap="round"/>'
+  +'</svg>',
+  '<svg viewBox="0 0 320 300" role="img" aria-label="Maison à colorier">'
+  +'<circle class="zone" cx="272" cy="44" r="28" fill="#fff" '+OUTLINE+'/>'
+  +'<g stroke="#161e2e" stroke-width="5" stroke-linecap="round"><path d="M272 4v8M272 76v8M232 44h8M304 44h8"/></g>'
+  +'<path class="zone" d="M34 66a24 20 0 0 1 46-6 18 16 0 0 1 14 16 16 15 0 0 1-14 15H36a18 16 0 0 1-12-13 20 18 0 0 1 10-12z" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M70 150L160 66l90 84z" fill="#fff" '+OUTLINE+'/>'
+  +'<rect class="zone" x="92" y="150" width="136" height="116" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M140 266v-58a20 20 0 0 1 40 0v58z" fill="#fff" '+OUTLINE+'/>'
+  +'<circle cx="170" cy="238" r="5" fill="#161e2e"/>'
+  +'<rect class="zone" x="104" y="168" width="34" height="34" rx="6" fill="#fff" '+OUTLINE+'/>'
+  +'<rect class="zone" x="188" y="168" width="34" height="34" rx="6" fill="#fff" '+OUTLINE+'/>'
+  +'<circle class="zone" cx="42" cy="196" r="34" fill="#fff" '+OUTLINE+'/>'
+  +'<path class="zone" d="M34 266l4-42h8l4 42z" fill="#fff" '+OUTLINE+'/>'
+  +'<circle class="zone" cx="282" cy="246" r="13" fill="#fff" '+OUTLINE+'/>'
+  +'<path d="M282 259v22" stroke="#161e2e" stroke-width="5" stroke-linecap="round"/>'
+  +'<path d="M10 284h300" stroke="#161e2e" stroke-width="5" stroke-linecap="round"/>'
+  +'</svg>'
+];
+var drawingIndex=0, coloredCount=0;
+function renderDrawing(){
+  $('#color-stage').innerHTML=DRAWINGS[drawingIndex];
+  coloredCount=0;
+  $$('#color-stage .zone').forEach(function(z){
+    z.addEventListener('click',function(){
+      var was=z.getAttribute('fill');
+      z.setAttribute('fill',currentColor);
+      pop(880);
+      if(was==='#fff' && currentColor!=='#ffffff'){
+        coloredCount++;
+        if(coloredCount===4) praise();
+        if(coloredCount===8) say('Quel beau dessin !');
+      }
+    });
+  });
+}
+renderDrawing();
+$('#btn-other-drawing').addEventListener('click',function(){
+  drawingIndex=(drawingIndex+1)%DRAWINGS.length;
+  renderDrawing(); pop(620);
+});
+$('#btn-erase-all').addEventListener('click',function(){
+  renderDrawing(); pop(440);
+});
+
+/* ---------- Memory ---------- */
+var MEM_ITEMS=['pomme','banane','carotte','fromage','lait','pain'];
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function renderStars(el,total,got){
+  el.innerHTML='';
+  for(var i=0;i<total;i++){
+    var s=document.createElement('span');
+    s.innerHTML=STAR; if(i>=got) s.className='off';
+    el.appendChild(s);
+  }
+}
+var memFirst=null, memLock=false, memPairs=0;
+function startMemory(){
+  memFirst=null; memLock=false; memPairs=0;
+  renderStars($('#memory-stars'),MEM_ITEMS.length,0);
+  $('#memory-again').classList.remove('show');
+  var deck=shuffle(MEM_ITEMS.concat(MEM_ITEMS));
+  var grid=$('#memory-grid'); grid.innerHTML='';
+  deck.forEach(function(item){
+    var card=document.createElement('button');
+    card.className='mem-card'; card.dataset.item=item;
+    card.setAttribute('aria-label','Carte memory');
+    card.innerHTML='<span class="mem-inner">'
+      +'<span class="mem-face mem-back"><svg viewBox="0 0 100 100"><path d="M50 8l12 26 28 4-20 20 5 28-25-14-25 14 5-28L10 38l28-4z" fill="#ffe9a8"/></svg></span>'
+      +'<span class="mem-face mem-front">'+FOODS[item]+'</span></span>';
+    card.addEventListener('click',function(){
+      if(memLock || card.classList.contains('flipped')) return;
+      card.classList.add('flipped'); pop(600);
+      if(!memFirst){ memFirst=card; return; }
+      if(memFirst.dataset.item===card.dataset.item){
+        memFirst.classList.add('matched'); card.classList.add('matched');
+        memFirst=null; memPairs++;
+        renderStars($('#memory-stars'),MEM_ITEMS.length,memPairs);
+        praise();
+        if(memPairs===MEM_ITEMS.length){
+          setTimeout(function(){ say('Tu as tout retrouvé, champion !'); },700);
+          $('#memory-again').classList.add('show');
+        }
+      }else{
+        memLock=true;
+        var a=memFirst; memFirst=null;
+        setTimeout(function(){
+          a.classList.remove('flipped'); card.classList.remove('flipped');
+          memLock=false;
+        },950);
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+$('#memory-again').addEventListener('click',function(){ startMemory(); say('On recommence !'); });
+
+/* ---------- Tri des courses ---------- */
+var SORT_ITEMS=[
+  {id:'pomme',type:'fruit'},{id:'banane',type:'fruit'},{id:'orange',type:'fruit'},
+  {id:'fraise',type:'fruit'},{id:'poire',type:'fruit'},
+  {id:'carotte',type:'legume'},{id:'brocoli',type:'legume'},{id:'concombre',type:'legume'},
+  {id:'champignon',type:'legume'},{id:'carotte',type:'legume'}
+];
+$('#fruit-icon').innerHTML='<span style="display:inline-block;width:30px;height:30px">'+FOODS.pomme+'</span>';
+$('#veg-icon').innerHTML='<span style="display:inline-block;width:30px;height:30px">'+FOODS.carotte+'</span>';
+var sortQueue=[], sortIndex=0, sortBusy=false;
+function startSort(){
+  sortQueue=shuffle(SORT_ITEMS.slice());
+  sortIndex=0; sortBusy=false;
+  renderStars($('#sort-stars'),sortQueue.length,0);
+  $('#sort-again').classList.remove('show');
+  $('#sort-baskets').style.display='grid';
+  showSortItem();
+}
+function showSortItem(){
+  var el=$('#sort-item');
+  el.className='sort-item';
+  el.innerHTML=FOODS[sortQueue[sortIndex].id];
+}
+$$('.basket-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    if(sortBusy || sortIndex>=sortQueue.length) return;
+    var item=sortQueue[sortIndex];
+    var el=$('#sort-item');
+    if(btn.dataset.basket===item.type){
+      sortBusy=true;
+      el.classList.add(btn.dataset.basket==='fruit'?'to-left':'to-right');
+      pop(840);
+      sortIndex++;
+      renderStars($('#sort-stars'),sortQueue.length,sortIndex);
+      setTimeout(function(){
+        sortBusy=false;
+        if(sortIndex>=sortQueue.length){
+          el.className='sort-item';
+          el.innerHTML='<span style="width:72%;height:72%;display:block">'+STAR+'</span>';
+          say('Le panier est plein, bravo !');
+          praise();
+          $('#sort-again').classList.add('show');
+        }else{
+          showSortItem();
+          if(sortIndex%3===0) praise();
+        }
+      },480);
+    }else{
+      el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
+      say('Essaie l\'autre panier !');
+      pop(380);
+    }
+  });
+});
+$('#sort-again').addEventListener('click',function(){ startSort(); say('On remplit encore le panier !'); });
+
+/* ---------- Minuteur soleil → lune ---------- */
+function windMs(){ return Math.min(60000, state.totalMs/3); }
+function tick(){
+  if(!state.running) return;
+  var remaining=state.endAt-Date.now();
+  if(remaining<=0){ finishSession(); return; }
+  var p=1-(remaining/state.totalMs);
+  p=Math.max(0,Math.min(1,p));
+  var sun=$('#sun');
+  sun.style.left=(8+84*p)+'%';
+  sun.style.top=(82-64*Math.sin(Math.PI*p))+'px';
+  sun.style.opacity=String(1-Math.max(0,(p-0.86)/0.14)*0.85);
+  $('#moon').style.opacity=String(0.25+0.75*p);
+  $$('.sky-star').forEach(function(s){
+    s.style.opacity = p>0.45 ? String(Math.min(0.95,(p-0.45)*1.8)) : '0';
+  });
+  var wind=windMs();
+  var wp = remaining<wind ? 1-(remaining/wind) : 0;
+  $('#img-sleepy').style.opacity=String(wp);
+  $('#img-awake').style.opacity=String(1-wp);
+  $('#dim').style.opacity=String(wp*0.34);
+  var wrap=$('#char-wrap');
+  if(wp>0.04){
+    wrap.classList.add('tired');
+    if(!state.windWarned){
+      state.windWarned=true;
+      say('Encore un petit peu, je commence à avoir sommeil…');
+    }
+  }else{
+    wrap.classList.remove('tired');
+    if(remaining>wind+4000) state.windWarned=false;
+  }
+  document.documentElement.style.setProperty('--breath',(2.6+wp*2.6)+'s');
+}
+function startTimer(minutes){
+  state.totalMs=minutes*60000;
+  state.endAt=Date.now()+state.totalMs;
+  state.running=true; state.ended=false; state.windWarned=false;
+  if(state.timerId) clearInterval(state.timerId);
+  tick();
+  state.timerId=setInterval(tick,250);
+}
+function stopTimer(){
+  state.running=false;
+  if(state.timerId) clearInterval(state.timerId);
+  state.timerId=null;
+}
+function finishSession(){
+  stopTimer();
+  state.ended=true;
+  $('#img-end').src='assets/'+state.character+'-dort.webp';
+  $('#end-msg').innerHTML='C\'est fini, je vais dormir.<br>À bientôt !';
+  $('#end-sub').textContent='Bonne nuit, '+NAMES[state.character]+'…';
+  showScreen('screen-end');
+  pop(520); setTimeout(function(){ pop(392); },350);
+  releaseWakeLock();
+}
+function requestWakeLock(){
+  try{
+    if('wakeLock' in navigator){
+      navigator.wakeLock.request('screen').then(function(wl){ state.wakeLock=wl; }).catch(function(){});
+    }
+  }catch(e){}
+}
+function releaseWakeLock(){
+  try{ if(state.wakeLock){ state.wakeLock.release(); state.wakeLock=null; } }catch(e){}
+}
+
+/* ---------- Démarrage ---------- */
+$('#btn-start').addEventListener('click',function(){
+  if(!state.user || !state.profile) return;
+  $('#img-awake').src='assets/'+state.character+'.webp';
+  $('#img-sleepy').src='assets/'+state.character+'-dodo.webp';
+  $('#img-bravo').src='assets/'+state.character+'-bravo.webp';
+  $('#img-awake').style.opacity='1';
+  $('#img-sleepy').style.opacity='0';
+  $('#img-bravo').style.opacity='0';
+  $('#dim').style.opacity='0';
+  $('#char-wrap').classList.remove('tired');
+  showMenu();
+  startMemory();
+  startSort();
+  renderDrawing();
+  say('Salut, moi c\'est '+NAMES[state.character]+' ! On joue ensemble ?');
+  showScreen('screen-child');
+  startTimer(state.test?1:state.minutes);
+  wave(1800);
+  requestWakeLock();
+  pop(880);
+});
+
+/* ---------- Verrouillage parent ---------- */
+var holdStart=null, holdRaf=null;
+var lockBtn=$('#lock-btn');
+function holdLoop(){
+  if(!holdStart) return;
+  var p=(Date.now()-holdStart)/1200;
+  lockBtn.style.setProperty('--hold',String(Math.min(1,p)));
+  if(p>=1){ cancelHold(); requestParentAccess(); return; }
+  holdRaf=requestAnimationFrame(holdLoop);
+}
+function cancelHold(){
+  holdStart=null;
+  if(holdRaf) cancelAnimationFrame(holdRaf);
+  lockBtn.style.setProperty('--hold','0');
+}
+lockBtn.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  holdStart=Date.now();
+  holdRaf=requestAnimationFrame(holdLoop);
+});
+['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+  lockBtn.addEventListener(ev,cancelHold);
+});
+lockBtn.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+
+var pinEntry='';
+var pinMode='session';
+var pinBusy=false;
+function renderPinDots(){
+  $$('#pin-dots .pin-dot').forEach(function(d,i){
+    d.classList.toggle('filled', i<pinEntry.length);
+  });
+}
+function openPin(mode){
+  pinMode=mode||'session';
+  pinEntry=''; pinBusy=false; renderPinDots();
+  $('#pin-error').textContent='';
+  $('#pin-intro').textContent = pinMode==='settings'
+    ? 'Entrez votre code parent actuel pour ouvrir les réglages.'
+    : 'Entrez votre code à 4 chiffres.';
+  $('#pin-overlay').classList.add('open');
+}
+function closePin(){ $('#pin-overlay').classList.remove('open'); pinEntry=''; }
+function requestParentAccess(){
+  if(!state.user || !state.profile) return;
+  if(state.codeEnabled) openPin('session');
+  else openParentMenu();
+}
+function rejectPin(message){
+  var dots=$('#pin-dots');
+  dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+  $('#pin-error').textContent=message||'Code incorrect. Réessayez.';
+  pinEntry=''; pinBusy=false; renderPinDots();
+}
+(function buildKeypad(){
+  var pad=$('#keypad');
+  ['1','2','3','4','5','6','7','8','9','','0','del'].forEach(function(k){
+    var b=document.createElement('button');
+    b.className='key'; b.type='button';
+    if(k===''){ b.style.visibility='hidden'; b.disabled=true; }
+    else if(k==='del'){
+      b.setAttribute('aria-label','Effacer');
+      b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#161e2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg>';
+    } else b.textContent=k;
+    b.addEventListener('click',function(){
+      if(pinBusy) return;
+      if(k==='del'){ pinEntry=pinEntry.slice(0,-1); renderPinDots(); return; }
+      if(pinEntry.length>=4) return;
+      pinEntry+=k; renderPinDots(); pop(700);
+      if(pinEntry.length===4){
+        pinBusy=true;
+        var entered=pinEntry;
+        setTimeout(function(){
+          verifyParentCode(entered).then(function(ok){
+            pinBusy=false;
+            if(!ok){ rejectPin(); return; }
+            var mode=pinMode;
+            closePin();
+            if(mode==='settings') openSettings();
+            else openParentMenu();
+          }).catch(function(){
+            rejectPin('Vérification impossible. Réessayez.');
+          });
+        },180);
+      }
+    });
+    pad.appendChild(b);
+  });
+})();
+$('#pin-cancel').addEventListener('click',closePin);
+
+function openParentMenu(){
+  var title=$('#parent-menu-title'), sub=$('#parent-menu-sub');
+  if(state.ended){
+    title.textContent='Temps terminé';
+    sub.textContent=NAMES[state.character]+' dort. Vous pouvez prolonger de 5 minutes ou revenir aux réglages.';
+    $('#pa-resume').style.display='none';
+  }else{
+    var remaining=Math.max(0,state.endAt-Date.now());
+    var mins=Math.floor(remaining/60000), secs=Math.floor((remaining%60000)/1000);
+    title.textContent='Session en cours';
+    sub.textContent='Il reste environ '+mins+' min '+(secs<10?'0':'')+secs+' s. Le minuteur continue pendant que vous êtes ici.';
+    $('#pa-resume').style.display='block';
+  }
+  $('#parent-overlay').classList.add('open');
+}
+function closeParentMenu(){ $('#parent-overlay').classList.remove('open'); }
+$('#pa-resume').addEventListener('click',closeParentMenu);
+$('#pa-extend').addEventListener('click',function(){
+  closeParentMenu();
+  if(state.ended){
+    $('#img-awake').style.opacity='1';
+    $('#img-sleepy').style.opacity='0';
+    $('#dim').style.opacity='0';
+    $('#char-wrap').classList.remove('tired');
+    showMenu();
+    say('Encore un petit peu alors !');
+    showScreen('screen-child');
+    startTimer(5);
+    requestWakeLock();
+  }else{
+    state.endAt+=5*60000;
+    state.totalMs+=5*60000;
+    tick();
+  }
+  pop(880);
+});
+$('#pa-stop').addEventListener('click',function(){
+  closeParentMenu();
+  stopTimer();
+  state.ended=false;
+  releaseWakeLock();
+  showScreen('screen-parent');
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible' && state.running){ tick(); requestWakeLock(); }
+});
+/* Si le système ralentit les minuteurs en arrière-plan, chaque toucher
+   recalcule le temps restant : la fin arrive toujours à l'heure. */
+document.addEventListener('pointerdown',function(){
+  if(state.running) tick();
+},true);
+/* Clavier uniquement (le toucher de l'enfant ne déclenche rien) :
+   Entrée sur le cadenas ouvre le code parent. */
+lockBtn.addEventListener('keydown',function(e){
+  if(e.key==='Enter' || e.key===' '){ e.preventDefault(); requestParentAccess(); }
+});
+initAuth(true);
+/* ---------- Bibliothèque de coloriages à imprimer ----------
+   26 modèles : 14 dessins aux traits fins et 12 scènes Gab et Lili
+   fournies par Franck. Personnages originaux, aucun personnage de licence.
+   Pour ajouter un dessin envoyé par Franck : déposer le fichier dans
+   assets/, puis ajouter une ligne dans LIB ci-dessous avec son thème
+   (theme + label), son titre, le chemin img et des mots-clés kw.
+   Les filtres, les compteurs et le bouton d'accueil se mettent à jour
+   tout seuls ; un thème n'apparaît que s'il a au moins un dessin. */
+(function(){
+var LIB=[
+ {theme:'kpop',label:'Idoles pop',title:'Idole pop au micro',img:'assets/coloriage-nouveau-idole-pop.webp',kw:'chanteuse concert musique kpop star'},
+ {theme:'princesses',label:'Princesses',title:'Princesse et son oiseau',img:'assets/coloriage-nouveau-princesse.webp',kw:'chateau couronne robe oiseau'},
+ {theme:'heros',label:'Héros et héroïnes',title:'Héroïne qui vole',img:'assets/coloriage-nouveau-heroine.webp',kw:'super cape mission ciel heroine'},
+ {theme:'animaux',label:'Animaux mignons',title:'Panda roux et son panier',img:'assets/coloriage-nouveau-panda-roux.webp',kw:'panda roux panier pommes fleurs'},
+ {theme:'licornes',label:'Licornes',title:'Licorne sur un nuage',img:'assets/coloriage-nouveau-licorne.webp',kw:'nuage arc-en-ciel ailes licorne'},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili font les courses',img:'assets/coloriage-nouveau-milo-mila.webp',kw:'singe caddie supermarche courses gab lili'},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili se déguisent',img:'assets/coloriage-milo-mila-deguisements.webp',kw:'singe deguisements coffre chapeaux masques couronne gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili et les spaghettis',img:'assets/coloriage-milo-mila-spaghettis.webp',kw:'singe spaghettis pates cuisine table repas gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili dans les feuilles',img:'assets/coloriage-milo-mila-feuilles.webp',kw:'singe feuilles automne parc rateau arbre gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili dans la salle de bain',img:'assets/coloriage-milo-mila-salle-de-bain.webp',kw:'singe salle de bain bain bulles canard papier gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili font de la peinture',img:'assets/coloriage-milo-mila-peinture.webp',kw:'singe peinture pinceaux atelier couleurs gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili sautent sur le lit',img:'assets/coloriage-milo-mila-lit.webp',kw:'singe lit chambre coussins plumes sauter gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili dans le jardin',img:'assets/coloriage-milo-mila-jardin.webp',kw:'singe jardin eau tuyau tartes bassine gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili et la pile de livres',img:'assets/coloriage-milo-mila-livres.webp',kw:'singe livres pile lecture attente gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili et la cabane de coussins',img:'assets/coloriage-milo-mila-salon.webp',kw:'singe salon cabane coussins canape maison livre gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili au café',img:'assets/coloriage-milo-mila-cafe.webp',kw:'singe cafe boissons assiettes table restaurant gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili font des crêpes',img:'assets/coloriage-milo-mila-cuisine.webp',kw:'singe cuisine crepes poele farine oeufs gab lili nouveau',isNew:true},
+ {theme:'milo',label:'Gab et Lili',title:'Gab et Lili au supermarché',img:'assets/coloriage-milo-mila-supermarche.webp',kw:'singe supermarche caddie bananes courses magasin gab lili nouveau',isNew:true},
+ {theme:'dragons',label:'Dragons gentils',title:'Dragon gentil et ses fleurs',img:'assets/coloriage-nouveau-dragon.webp',kw:'bebe dragon fleurs'},
+ {theme:'dinos',label:'Dinosaures',title:'Bébé tricératops',img:'assets/coloriage-nouveau-dinosaure.webp',kw:'triceratops bebe feuille dinosaure'},
+ {theme:'mer',label:'Mer et sirènes',title:'Sirène et l’étoile de mer',img:'assets/coloriage-nouveau-sirene.webp',kw:'sirene etoile de mer poisson ocean'},
+ {theme:'robots',label:'Robots',title:'Robot qui dit bonjour',img:'assets/coloriage-nouveau-robot.webp',kw:'robot coeur fleur bonjour'},
+ {theme:'vehicules',label:'Véhicules',title:'Petit camion des courses',img:'assets/coloriage-vehicules-camion.webp',kw:'camion voiture livraison sacs courses oiseau soleil nouveau',isNew:true},
+ {theme:'espace',label:'Espace',title:'Petit astronaute et sa planète',img:'assets/coloriage-espace-astronaute.webp',kw:'astronaute fusee planete lune etoiles espace nouveau',isNew:true},
+ {theme:'ferme',label:'Ferme',title:'Petite vache et son poussin',img:'assets/coloriage-ferme-vache.webp',kw:'vache poussin ferme prairie fleurs nouveau',isNew:true},
+ {theme:'nature',label:'Nature',title:'Pommier souriant et petit renard',img:'assets/coloriage-nature-pommier.webp',kw:'pommier arbre pommes renard oiseau nid nature nouveau',isNew:true}
+];
+var THEMES=[],counts={};
+LIB.forEach(function(it,i){
+  it.id=i;
+  it.search=(it.title+' '+it.label+' '+it.kw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(!counts[it.theme]){counts[it.theme]=0;THEMES.push({id:it.theme,label:it.label});}
+  counts[it.theme]++;
+});
+/* ---------- Interface ---------- */
+var grid=document.getElementById('print-grid'),chipsEl=document.getElementById('lib-chips'),
+    statusEl=document.getElementById('lib-status'),moreBtn=document.getElementById('lib-more'),
+    searchEl=document.getElementById('lib-search'),selBar=document.getElementById('selection-bar');
+var activeTheme='tout',query='',shown=24,selected={},current=null;
+document.getElementById('lib-count').textContent=LIB.length+' coloriages exclusifs à imprimer';
+document.getElementById('print-jump-label').textContent=LIB.length+' coloriages à imprimer';
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function filtered(){
+  return LIB.filter(function(it){
+    return (activeTheme==='tout'||it.theme===activeTheme)&&(!query||it.search.indexOf(query)>-1);
+  });
+}
+function renderChips(){
+  var html='<button class="lib-chip'+(activeTheme==='tout'?' selected':'')+'" data-theme="tout">Tout <span class="chip-n">'+LIB.length+'</span></button>';
+  THEMES.forEach(function(th){
+    html+='<button class="lib-chip'+(activeTheme===th.id?' selected':'')+'" data-theme="'+th.id+'">'+esc(th.label)+' <span class="chip-n">'+counts[th.id]+'</span></button>';
+  });
+  chipsEl.innerHTML=html;
+}
+function mediaHtml(it){
+  return '<img src="'+it.img+'" alt="Coloriage : '+esc(it.title)+'" loading="lazy" decoding="async">';
+}
+function cardHtml(it){
+  var chosen=!!selected[it.id];
+  return '<article class="print-card'+(chosen?' chosen':'')+'" data-id="'+it.id+'">'
+    +(it.isNew?'<span class="new-badge">Nouveau</span>':'')
+    +'<span class="chosen-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'
+    +'<button class="print-preview" data-act="view" aria-label="Voir en grand : '+esc(it.title)+'">'+mediaHtml(it)+'</button>'
+    +'<div class="print-theme">'+esc(it.label)+'</div>'
+    +'<div class="print-title">'+esc(it.title)+'</div>'
+    +'<div class="card-actions">'
+    +'<button class="choose-btn" data-act="choose">'+(chosen
+      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Choisi'
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Choisir')
+    +'</button>'
+    +'<button class="icon-dl" data-act="dl" aria-label="Télécharger '+esc(it.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10L12 15.5 17.5 10"/><path d="M4 19h16"/></svg></button>'
+    +'</div></article>';
+}
+function render(){
+  var list=filtered();
+  statusEl.textContent=list.length===0?'':list.length+' coloriage'+(list.length>1?'s':'')
+    +(activeTheme==='tout'?' dans toute la bibliothèque':' dans ce thème')
+    +' · '+Math.min(shown,list.length)+' affiché'+(Math.min(shown,list.length)>1?'s':'');
+  grid.innerHTML=list.length?list.slice(0,shown).map(cardHtml).join('')
+    :'<div class="lib-empty">Aucun coloriage trouvé pour cette recherche.<br>Essayez « licorne », « astronaute » ou « Gab ».</div>';
+  moreBtn.style.display=list.length>shown?'block':'none';
+  if(list.length>shown)moreBtn.textContent='Voir plus de coloriages ('+(list.length-shown)+' restants)';
+}
+function updateSel(){
+  var n=Object.keys(selected).length;
+  selBar.classList.toggle('show',n>0);
+  document.getElementById('sel-title').textContent=n+' coloriage'+(n>1?'s':'')+' choisi'+(n>1?'s':'');
+}
+function toggleChoose(id){
+  if(selected[id])delete selected[id];else selected[id]=true;
+  updateSel();render();
+  if(current&&current.id===id)syncOverlayChoose();
+}
+chipsEl.addEventListener('click',function(e){
+  var b=e.target.closest('[data-theme]');if(!b)return;
+  activeTheme=b.getAttribute('data-theme');shown=24;renderChips();render();
+});
+var searchTimer=null;
+searchEl.addEventListener('input',function(){
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(function(){
+    query=searchEl.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    shown=24;render();
+  },160);
+});
+moreBtn.addEventListener('click',function(){shown+=24;render();});
+grid.addEventListener('click',function(e){
+  var card=e.target.closest('.print-card');if(!card)return;
+  var it=LIB[+card.getAttribute('data-id')];
+  var act=(e.target.closest('[data-act]')||{}).getAttribute?e.target.closest('[data-act]').getAttribute('data-act'):'view';
+  if(act==='choose')toggleChoose(it.id);
+  else if(act==='dl')downloadPng(it);
+  else openPreview(it);
+});
+function syncOverlayChoose(){
+  var b=document.getElementById('print-big-choose');
+  var chosen=current&&selected[current.id];
+  b.innerHTML=chosen
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg> Dans ma sélection (toucher pour retirer)'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Ajouter à ma sélection';
+}
+function openPreview(it){
+  current=it;
+  document.getElementById('print-big-title').textContent=it.title;
+  document.getElementById('print-big').innerHTML=mediaHtml(it);
+  syncOverlayChoose();
+  document.getElementById('print-overlay').classList.add('open');
+}
+document.getElementById('print-big-close').addEventListener('click',function(){
+  document.getElementById('print-overlay').classList.remove('open');
+});
+document.getElementById('print-overlay').addEventListener('click',function(e){
+  if(e.target===this)this.classList.remove('open');
+});
+document.getElementById('print-big-dl').addEventListener('click',function(){if(current)downloadPng(current);});
+document.getElementById('print-big-choose').addEventListener('click',function(){if(current)toggleChoose(current.id);});
+document.getElementById('sel-clear').addEventListener('click',function(){selected={};updateSel();render();});
+document.getElementById('btn-jump-print').addEventListener('click',function(){
+  document.getElementById('print-section').scrollIntoView({behavior:'smooth'});
+});
+function slug(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function saveBlob(blob,name){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+function downloadPng(it){
+  var url=it.img,revoke=false;
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas');c.width=1240;c.height=1754;
+    var x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,1240,1754);
+    x.fillStyle='#161e2e';x.textAlign='center';
+    x.font='800 54px "Plus Jakarta Sans",system-ui,sans-serif';
+    x.fillText(it.title,620,110,1120);
+    /* dessin centré dans la zone, proportions gardées, jamais déformé */
+    var bw=1080,bh=1350,s=Math.min(bw/img.naturalWidth,bh/img.naturalHeight);
+    var w=img.naturalWidth*s,h=img.naturalHeight*s;
+    x.drawImage(img,80+(bw-w)/2,160+(bh-h)/2,w,h);
+    x.fillStyle='#5b6577';x.font='700 34px "Plus Jakarta Sans",system-ui,sans-serif';
+    x.fillText('Casse pas les courses · '+it.label,620,1610);
+    if(revoke)URL.revokeObjectURL(url);
+    c.toBlob(function(b){if(b)saveBlob(b,'coloriage-'+slug(it.title)+'.png');},'image/png');
+  };
+  img.onerror=function(){if(revoke)URL.revokeObjectURL(url);};
+  img.src=url;
+}
+function imageDataUrl(src){
+  /* Le livret est un fichier autonome : l'image y est intégrée en base64,
+     sinon elle disparaîtrait une fois le fichier ouvert hors de l'appli. */
+  return fetch(src).then(function(r){
+    if(!r.ok)throw new Error('image introuvable');
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve,reject){
+      var fr=new FileReader();
+      fr.onload=function(){resolve(fr.result);};
+      fr.onerror=reject;
+      fr.readAsDataURL(blob);
+    });
+  }).catch(function(){
+    return new Promise(function(resolve){
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');
+          c.width=img.naturalWidth;c.height=img.naturalHeight;
+          var x=c.getContext('2d');
+          x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+          x.drawImage(img,0,0);
+          resolve(c.toDataURL('image/png'));
+        }catch(e){resolve(src);}
+      };
+      img.onerror=function(){resolve(src);};
+      img.src=src;
+    });
+  });
+}
+function bookletHtml(items,dataUrls){
+  var pages=items.map(function(it){
+    var art='<img src="'+((dataUrls&&dataUrls[it.id])||it.img)+'" alt="Coloriage : '+esc(it.title)+'">';
+    return '<section class="page"><h2>'+esc(it.title)+'</h2>'+art
+      +'<p>Casse pas les courses · '+esc(it.label)+'</p></section>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+    +'<title>Livret de coloriages à imprimer</title><style>'
+    +'body{font-family:system-ui,sans-serif;margin:0;background:#eef1f6}'
+    +'.bar{position:sticky;top:0;background:#161e2e;color:#fff;padding:14px;text-align:center}'
+    +'.bar button{background:#ff7a59;color:#fff;border:0;border-radius:999px;padding:13px 30px;font-size:18px;font-weight:800;cursor:pointer}'
+    +'.page{background:#fff;max-width:760px;margin:18px auto;padding:28px;text-align:center;box-sizing:border-box}'
+    +'.page h2{color:#161e2e;margin:0 0 14px}.page svg,.page img{width:100%;height:auto}.page p{color:#5b6577;font-weight:700}'
+    +'@page{size:A4;margin:10mm}'
+    +'@media print{body{background:#fff}.bar{display:none}.page{max-width:none;margin:0;padding:0;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.page svg,.page img{max-height:232mm;object-fit:contain}}'
+    +'</style></head><body><div class="bar">Livret de '+items.length+' page'+(items.length>1?'s':'')+' : imprimez depuis le menu de votre navigateur, un dessin par page A4.</div>'
+    +pages+'</body></html>';
+}
+document.getElementById('sel-download').addEventListener('click',function(){
+  var items=Object.keys(selected).map(function(id){return LIB[+id];});
+  if(!items.length)return;
+  document.getElementById('print-sheet').innerHTML=items.map(function(it){
+    return '<section class="print-page"><h2>'+esc(it.title)+'</h2>'+mediaHtml(it)
+      +'<p class="print-foot">Casse pas les courses · '+esc(it.label)+'</p></section>';
+  }).join('');
+  var dataUrls={};
+  Promise.all(items.filter(function(it){return it.img;}).map(function(it){
+    return imageDataUrl(it.img).then(function(url){dataUrls[it.id]=url;});
+  })).then(function(){
+    saveBlob(new Blob([bookletHtml(items,dataUrls)],{type:'text/html;charset=utf-8'}),
+      'livret-coloriages-'+items.length+'-pages.html');
+  });
+});
+renderChips();render();updateSel();
+window.__libCounts={total:LIB.length,perTheme:counts};
+})();
+})();
+</script>
+</body>
+</html>
